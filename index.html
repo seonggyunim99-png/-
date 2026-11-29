@@ -253,6 +253,7 @@
     .tbl-wrap { overflow-x: auto; }
     .ctbl { width: 100%; border-collapse: collapse; font-size: 13px; }
     .ctbl th, .ctbl td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: middle; }
+    .ctbl.wrapj td.j { white-space: normal; word-break: normal; }
     .ctbl th { background: var(--inner); color: var(--muted); font-weight: 700; white-space: nowrap; }
     .ctbl td small { color: var(--muted); font-size: 11px; }
     .ctbl td.j { font-family: var(--jp); font-size: 15px; color: var(--text); font-weight: 700; white-space: nowrap; }
@@ -1043,6 +1044,16 @@
           <div>○ えきの そばに コンビニが あります (역 근처)</div>
           <div class="x">주의: 5과 단어 そば(메밀국수)와 소리가 같아요! <span class="jp">そばに します</span> = 소바로 할게요</div>
         </div>
+        <p><b>조사 <span class="jp">～に</span> vs <span class="jp">～へ</span></b> (수업 필기: 조사 차이)</p>
+        <div class="tbl-wrap"><table class="ctbl wrapj">
+          <tr><th></th><th class="j">～に</th><th class="j">～へ <small>[e]</small></th></tr>
+          <tr><td>핵심</td><td><b>점</b>: 있는 곳·도착하는 곳</td><td><b>방향</b>: ~쪽으로, ~에게</td></tr>
+          <tr><td>위치 (5과)</td><td class="j" data-say="がっこうの となりに あります">がっこうの となりに あります ○</td><td>✕ (へ あります는 안 돼요)</td></tr>
+          <tr><td>선택 (5과)</td><td class="j" data-say="そばに します">そばに します ○</td><td>✕</td></tr>
+          <tr><td>편지 (4과)</td><td>✕</td><td class="j" data-say="りこちゃんえ">りこちゃんへ ○ (리코에게)</td></tr>
+          <tr><td>이동 (6과 いく·くる)</td><td class="j" data-say="がっこうに いきます">がっこうに いきます ○<br><small>도착점을 강조</small></td><td class="j" data-say="がっこうえ いきます">がっこうへ いきます ○<br><small>가는 방향을 강조</small></td></tr>
+        </table></div>
+        <div class="rule">있다(あります·います)·하겠다(～に します)는 <span class="jp">に</span>만! 편지 받는 사람은 <span class="jp">へ</span>만! 가다·오다는 둘 다 OK</div>
       </div>
     </details>
 
@@ -1343,7 +1354,7 @@ const RAW = [
   [5,'としょかん','図書館','토쇼칸','명사','도서관',''],
   [5,'がっこう','学校','각코-','명사','학교',''],
   [5,'どこ','','도코','대명사','어디','～は どこですか / ～は どこに ありますか'],
-  [5,'～に','','~니','조사','~에, ~(으)로','위치 뒤에 に (いすの うえに), 선택 ～に します','に'],
+  [5,'～に','','~니','조사','~에, ~(으)로','위치 뒤에 に (いすの うえに), 선택 ～に します. へ와 차이: に는 점(있는 곳·도착점), へ는 방향 (수업 필기)','に'],
   [5,'こうえん','公園','코-엔','명사','공원',''],
   [5,'いぬ','犬','이누','명사','개',''],
   [5,'～に します','','~니 시마스','관용 표현','~(으)로 하겠습니다','何に しますか → そばに します (반말: ～に する)','にします'],
@@ -2761,6 +2772,8 @@ const examState = () => {
   return st;
 };
 let examWrongOnly = false, examArm = null;
+// 두 번 눌러 확인: 예전 타이머가 새 확인을 지우지 않게 매번 타이머를 새로 걸기
+const examArmFor = kind => { examArm = kind; clearTimeout(examArmFor.t); examArmFor.t = setTimeout(() => { examArm = null; }, 4000); };
 const examPartQs = (set, p) => set.qs.slice((p - 1) * EXAM_PER, p * EXAM_PER).map((q, j) => ({ q, no: (p - 1) * EXAM_PER + j + 1 }));
 const examParts = set => Math.ceil(set.qs.length / EXAM_PER);
 
@@ -2846,7 +2859,7 @@ $('#examArea').addEventListener('click', e => {
   if (e.target.closest('#examGrade')) {
     const left = items.filter(x => !st.ans[x.q.id]).length;
     if (left > 0 && examArm !== 'grade') {
-      examArm = 'grade'; setTimeout(() => { examArm = null; }, 4000);
+      examArmFor('grade');
       toast(`아직 ${left}문제를 안 풀었어요. 한 번 더 누르면 채점해요`); return;
     }
     examArm = null; st.graded[p] = true; examWrongOnly = false; save(); renderExam(); examTop();
@@ -2855,7 +2868,7 @@ $('#examArea').addEventListener('click', e => {
   if (e.target.closest('#examNext')) { st.part = p + 1; examWrongOnly = false; save(); renderExam(); examTop(); return; }
   if (e.target.closest('#examWrong')) { examWrongOnly = !examWrongOnly; renderExam(); return; }
   if (e.target.closest('#examReset')) {
-    if (examArm !== 'reset') { examArm = 'reset'; setTimeout(() => { examArm = null; }, 4000); toast(`한 번 더 누르면 ${p}부 답을 지우고 처음부터 풀어요`); return; }
+    if (examArm !== 'reset') { examArmFor('reset'); toast(`한 번 더 누르면 ${p}부 답을 지우고 처음부터 풀어요`); return; }
     examArm = null; items.forEach(x => { delete st.ans[x.q.id]; }); delete st.graded[p]; examWrongOnly = false; save(); renderExam(); examTop();
   }
 });

@@ -20,6 +20,8 @@ const examState = () => {
   return st;
 };
 let examWrongOnly = false, examArm = null;
+// 두 번 눌러 확인: 예전 타이머가 새 확인을 지우지 않게 매번 타이머를 새로 걸기
+const examArmFor = kind => { examArm = kind; clearTimeout(examArmFor.t); examArmFor.t = setTimeout(() => { examArm = null; }, 4000); };
 const examPartQs = (set, p) => set.qs.slice((p - 1) * EXAM_PER, p * EXAM_PER).map((q, j) => ({ q, no: (p - 1) * EXAM_PER + j + 1 }));
 const examParts = set => Math.ceil(set.qs.length / EXAM_PER);
 
@@ -105,7 +107,7 @@ $('#examArea').addEventListener('click', e => {
   if (e.target.closest('#examGrade')) {
     const left = items.filter(x => !st.ans[x.q.id]).length;
     if (left > 0 && examArm !== 'grade') {
-      examArm = 'grade'; setTimeout(() => { examArm = null; }, 4000);
+      examArmFor('grade');
       toast(`아직 ${left}문제를 안 풀었어요. 한 번 더 누르면 채점해요`); return;
     }
     examArm = null; st.graded[p] = true; examWrongOnly = false; save(); renderExam(); examTop();
@@ -114,7 +116,7 @@ $('#examArea').addEventListener('click', e => {
   if (e.target.closest('#examNext')) { st.part = p + 1; examWrongOnly = false; save(); renderExam(); examTop(); return; }
   if (e.target.closest('#examWrong')) { examWrongOnly = !examWrongOnly; renderExam(); return; }
   if (e.target.closest('#examReset')) {
-    if (examArm !== 'reset') { examArm = 'reset'; setTimeout(() => { examArm = null; }, 4000); toast(`한 번 더 누르면 ${p}부 답을 지우고 처음부터 풀어요`); return; }
+    if (examArm !== 'reset') { examArmFor('reset'); toast(`한 번 더 누르면 ${p}부 답을 지우고 처음부터 풀어요`); return; }
     examArm = null; items.forEach(x => { delete st.ans[x.q.id]; }); delete st.graded[p]; examWrongOnly = false; save(); renderExam(); examTop();
   }
 });
