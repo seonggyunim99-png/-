@@ -178,6 +178,20 @@
     .opt.wrong { border-color: var(--danger); background: rgba(248,113,113,.15); }
     .opt:disabled { cursor: default; }
     .feedback { text-align: center; font-size: 13px; color: var(--muted); min-height: 20px; line-height: 1.5; }
+    .fb-box { text-align: left; background: var(--inner); border: 1px solid rgba(248,113,113,.45); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .fb-title { font-size: 15px; font-weight: 900; color: var(--danger); }
+    .fb-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; font-size: 16px; color: var(--text); overflow-wrap: anywhere; }
+    .fb-row small { flex-basis: 100%; padding-left: 52px; font-size: 12px; color: var(--muted); }
+    .fb-tag { flex: none; width: 44px; text-align: center; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 0; }
+    .fb-row.ok .fb-tag { background: rgba(52,211,153,.2); color: var(--success); }
+    .fb-row.ok b { color: var(--success); font-size: 18px; }
+    .fb-row.ng .fb-tag { background: rgba(248,113,113,.2); color: var(--danger); }
+    .fb-row.ng > span:not(.fb-tag) { text-decoration: line-through; text-decoration-color: var(--danger); }
+    .fb-exp { font-size: 13px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; }
+    .wrong-list div.qw { flex-direction: column; gap: 3px; }
+    .wrong-list div.qw > div { display: flex; justify-content: space-between; gap: 8px; padding: 0; background: none; }
+    .wrong-list div.qw small { font-size: 12px; color: var(--muted); }
+    .wrong-list div.qw small b { color: var(--success); }
     .wrong-list { text-align: left; width: 100%; display: flex; flex-direction: column; gap: 6px; }
     .wrong-list div { background: var(--inner); border-radius: var(--r-sm); padding: 9px 12px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
 
@@ -2212,8 +2226,8 @@ const COUNTS = { ひとつ: 1, ふたつ: 2, みっつ: 3, よっつ: 4, いつ�
 const SYNONYMS = [['キャラべん', 'キャラクターべんとう'], ['ごめん', 'ごめんなさい', 'すみません', 'もうしわけございません'], ['てみやげ', 'おみやげ', 'プレゼント'], ['うん', 'うんうん', 'はい'], ['ああ', 'あ', 'わあ'],
   ['とくいだ', 'じょうずだ'], ['いらっしゃい', 'いらっしゃいませ', 'ようこそ'], ['あの', 'あのう'], ['ともだち', 'ゆうじん'], ['となり', 'よこ', 'そば'], ['いちまん', 'にまん']];
 const clash = (a, b) => a.bare === b.bare || (COUNTS[a.bare] && COUNTS[a.bare] === COUNTS[b.bare]) || SYNONYMS.some(g => g.includes(a.bare) && g.includes(b.bare));
-function distractors(w, key) {
-  const ok = x => x.id !== w.id && x[key] !== w[key] && !clash(w, x);
+function distractors(w, key, only) {
+  const ok = x => x.id !== w.id && x[key] !== w[key] && !clash(w, x) && (!only || only(x));
   const same = shuffle(WORDS.filter(x => ok(x) && x.pos === w.pos));
   const other = shuffle(WORDS.filter(x => ok(x) && x.pos !== w.pos));
   const out = [], seen = new Set([w[key]]);
@@ -2234,7 +2248,7 @@ function makeQ(w) {
     : `<div class="label">이 한자의 읽기는?</div><div class="big-word jp">${esc(w.k)}</div><div class="small-note">${esc(w.m)}</div>`;
   return {
     w, prompt,
-    opts: shuffle([w, ...distractors(w, key)]).map(o => ({ text: o[key], ok: o.id === w.id, jp: key === 'w' })),
+    opts: shuffle([w, ...distractors(w, key, mode === 'kanji' ? x => x.kanji && !/^[ァ-ヶー]+$/.test(x.w) : null)]).map(o => ({ text: o[key], ok: o.id === w.id, jp: key === 'w', w: o })),
     explain: `<b class="jp">${esc(w.w)}</b>${w.k ? ` (${esc(w.k)})` : ''} [${esc(w.p)}] = ${esc(w.m)}${w.n ? `<br>${esc(w.n)}` : ''}`,
     sayFirst: mode === 'jp2kr' ? w.tts : null, say: mode === 'jp2kr' ? null : w.tts,
     review: [w.w + (w.k ? ' · ' + w.k : ''), w.m],
@@ -2286,13 +2300,23 @@ function pickAnswer(i) {
   const q = quiz.qs[quiz.i], ok = !!q.opts[i].ok;
   const btns = $('#quizArea').querySelectorAll('.opt');
   btns.forEach((b, j) => { b.disabled = true; if (q.opts[j].ok) b.classList.add('correct'); });
-  if (!ok) { btns[i].classList.add('wrong'); quiz.wrong.push(q); } else quiz.score++;
+  const right = q.opts.find(o => o.ok), mine = q.opts[i];
+  if (!ok) { btns[i].classList.add('wrong'); quiz.wrong.push({ ...q, picked: mine.text, answer: right.text }); } else quiz.score++;
   if (q.w) mark(q.w.id, ok);
   if (q.say) speak(q.say);
   const next = () => { quiz.i++; renderQuestion(); };
-  $('#qFeedback').innerHTML = `${ok ? '⭕ 정답!' : '❌ 오답'} &nbsp;${q.explain}` +
-    (ok ? '' : `<button class="btn primary" id="qNext" style="width:100%;margin-top:10px">다음 문제 ▶</button>`);
-  if (ok) setTimeout(next, 1000); else $('#qNext').onclick = next;
+  // 틀리면: 정답이 무엇인지 + 내가 고른 답은 원래 무슨 뜻인지까지 보여 주기
+  const about = o => o.w && o.w !== q.w ? `<small>${esc(o.w.w)}${o.w.k ? ` (${esc(o.w.k)})` : ''} = ${esc(o.w.m)}</small>` : '';
+  $('#qFeedback').innerHTML = ok ? `⭕ 정답! &nbsp;${q.explain}`
+    : `<div class="fb-box">
+        <div class="fb-title">❌ 틀렸어요</div>
+        <div class="fb-row ok"><span class="fb-tag">정답</span><b class="${right.jp ? 'jp' : ''}">${esc(right.text)}</b></div>
+        <div class="fb-row ng"><span class="fb-tag">내 답</span><span class="${mine.jp ? 'jp' : ''}">${esc(mine.text)}</span>${about(mine)}</div>
+        <div class="fb-exp">${q.explain}</div>
+      </div>
+      <button class="btn primary" id="qNext" style="width:100%;margin-top:10px">다음 문제 ▶</button>`;
+  if (ok) setTimeout(next, 1000);
+  else { $('#qNext').onclick = next; $('#qNext').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } // 틀리면 정답 상자가 보이게 내리기
 }
 
 function renderQuizEnd() {
@@ -2301,7 +2325,7 @@ function renderQuizEnd() {
     <div class="emoji">${s === n ? '🏆' : s >= n * .7 ? '👏' : '💪'}</div>
     <h3>${n}문제 중 ${s}개 정답</h3>
     ${quiz.wrong.length ? `<div class="small-note">틀린 문제 (오답노트에 저장됨)</div>
-      <div class="wrong-list">${quiz.wrong.map(q => `<div><b class="jp">${esc(q.review[0])}</b><span>${esc(q.review[1])}</span></div>`).join('')}</div>` : '<div class="small-note">완벽해요!</div>'}
+      <div class="wrong-list">${quiz.wrong.map(q => `<div class="qw"><div><b class="jp">${esc(q.review[0])}</b><span>${esc(q.review[1])}</span></div><small>정답 <b class="${/[ぁ-んァ-ン一-龯]/.test(q.answer) ? 'jp' : ''}">${esc(q.answer)}</b> · 내 답 <s>${esc(q.picked)}</s></small></div>`).join('')}</div>` : '<div class="small-note">완벽해요!</div>'}
     <button class="btn primary" id="quizAgain" style="width:100%">다시 풀기</button></div>`;
   $('#quizAgain').onclick = startQuiz;
 }
@@ -2369,7 +2393,7 @@ function checkSpell() {
     $('#slots').classList.add('ok'); speak(w.tts); showSpellAnswer(true);
   } else {
     const el = $('#slots'); el.classList.add('ng');
-    $('#spFeedback').textContent = '다시 해보세요! 칸을 눌러 지울 수 있어요.';
+    $('#spFeedback').innerHTML = `❌ 내 답 <s class="jp">${esc(picked.map(t => t.c).join(''))}</s> · 다시 해보세요! 칸을 눌러 지울 수 있어요.<br><small>모르겠으면 정답 보기를 누르세요</small>`;
     if (!S.wrong[w.id]) { S.wrong[w.id] = true; S.box[w.id] = 0; save(); renderProgress(); renderScope(); }
     setTimeout(() => el.classList.remove('ng'), 400);
   }
@@ -2420,6 +2444,7 @@ function startMatch() {
       match.miss++;
       [a, b].forEach(x => { x.classList.add('ng'); setTimeout(() => x.classList.remove('ng'), 400); });
       const lid = a.dataset.side === 'L' ? a.dataset.id : b.dataset.id;
+      const lw = byId[lid]; toast(`❌ ${lw.w} = ${lw.m}`); // 틀린 짝: 고른 단어의 진짜 뜻 알려 주기
       S.wrong[lid] = true; S.box[lid] = 0; save(); renderProgress(); renderScope();
     }
   };
