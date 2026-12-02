@@ -6,6 +6,7 @@
   <title>일본어 단어 PRO - 3~6과 단어 암기</title>
   <meta name="theme-color" content="#0b0f19">
   <script>try { if (JSON.parse(localStorage.getItem('jpvocab34_v1') || '{}').theme === 'light') document.documentElement.dataset.ui = 'light'; } catch (e) {}</script>
+  <script>/*GATE-HEAD*/var GATE_HASH = '__GATE_HASH__'; /* 비밀번호를 정하기 전(진짜 해시가 아닐 때)에는 잠그지 않음 */ if (/^[0-9a-f]{64}$/.test(GATE_HASH)) { try { if (localStorage.getItem('jpvocab_gate') !== GATE_HASH) document.documentElement.classList.add('locked'); } catch (e) { document.documentElement.classList.add('locked'); } }</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/favicon-64.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -478,6 +479,17 @@
     .exam-sub small { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: 4px; }
     .exam-head .small-note b { color: var(--accent); }
     /* EXAM-CSS-END */
+    /* 비밀번호 화면 (GitHub 주소에서만) */
+    html.locked .app { display: none !important; }
+    .gate { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--bg); }
+    .gate form { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 26px 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+    .gate .lock { font-size: 40px; }
+    .gate h2 { font-size: 18px; }
+    .gate input { width: 100%; background: var(--inner); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-md); padding: 13px 14px; font-size: 16px; font-family: inherit; outline: none; text-align: center; }
+    .gate input:focus { border-color: var(--secondary); }
+    .gate.ng input { border-color: var(--danger); animation: shake .35s; }
+    .gate .msg { font-size: 13px; color: var(--muted); min-height: 18px; }
+    .gate.ng .msg { color: var(--danger); }
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px);
       background: var(--inner); border: 1px solid var(--border); color: var(--text);
@@ -1307,6 +1319,59 @@
 <div class="toast" id="toast"></div>
 
 <script>
+/*GATE-START*/
+// 비밀번호 잠금: 비밀번호는 코드에 그대로 넣지 않고, 해시(지문)만 넣어 둬요. 한 번 맞히면 이 기기에서는 다시 안 물어봐요
+function sha256hex(str) {
+  const K = [], H = [], frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
+  for (let n = 2, c = 0; c < 64; n++) {
+    let prime = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { prime = false; break; }
+    if (prime) { if (c < 8) H[c] = frac(Math.pow(n, 1 / 2)); K[c] = frac(Math.pow(n, 1 / 3)); c++; }
+  }
+  const ror = (x, n) => (x >>> n) | (x << (32 - n));
+  const b = new TextEncoder().encode(str), l = b.length, total = ((l + 9 + 63) >> 6) << 4;
+  const m = new Array(total).fill(0);
+  for (let i = 0; i < l; i++) m[i >> 2] |= b[i] << (24 - (i % 4) * 8);
+  m[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+  m[total - 1] = l * 8;
+  let h = H.slice();
+  for (let j = 0; j < total; j += 16) {
+    const w = m.slice(j, j + 16);
+    let [a, bb, cc, d, e, f, g, hh] = h;
+    for (let i = 0; i < 64; i++) {
+      if (i >= 16) {
+        const x = w[i - 15], y = w[i - 2];
+        w[i] = (w[i - 16] + (ror(x, 7) ^ ror(x, 18) ^ (x >>> 3)) + w[i - 7] + (ror(y, 17) ^ ror(y, 19) ^ (y >>> 10))) | 0;
+      }
+      const t1 = (hh + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & bb) ^ (a & cc) ^ (bb & cc))) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    h = [a, bb, cc, d, e, f, g, hh].map((x, i) => (x + h[i]) | 0);
+  }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+if (document.documentElement.classList.contains('locked')) {
+  const gate = document.createElement('div');
+  gate.className = 'gate';
+  gate.innerHTML = `<form autocomplete="off"><div class="lock">🔒</div><h2>비밀번호를 입력하세요</h2>
+    <input type="password" id="gatePw" placeholder="비밀번호" autocomplete="current-password" enterkeyhint="go">
+    <button class="btn primary" type="submit">열기</button><div class="msg">한 번 맞히면 이 기기에서는 다시 묻지 않아요.</div></form>`;
+  document.body.appendChild(gate);
+  setTimeout(() => gate.querySelector('input').focus(), 50);
+  gate.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const v = gate.querySelector('input').value.trim();
+    if (v && sha256hex('jpvocab:' + v) === GATE_HASH) {
+      try { localStorage.setItem('jpvocab_gate', GATE_HASH); } catch (err) {}
+      document.documentElement.classList.remove('locked'); gate.remove();
+    } else {
+      gate.classList.remove('ng'); void gate.offsetWidth; gate.classList.add('ng');
+      gate.querySelector('.msg').textContent = '비밀번호가 달라요. 다시 입력해 주세요.';
+      gate.querySelector('input').select();
+    }
+  };
+}
+/*GATE-END*/
 /* ============================================================
    1. 단어 데이터  [과, 단어(가나), 한자, 발음, 품사, 뜻, 설명, TTS 읽기(선택)]
 ============================================================ */
