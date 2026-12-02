@@ -1,6 +1,6 @@
 // 일본어 단어 3·4과 — 오프라인용 서비스 워커
 // 내용을 바꿔 배포할 때는 VERSION을 올리면 새 파일로 다시 저장돼요.
-const VERSION = '2026-12-02-5';
+const VERSION = '2026-12-02-6';
 const CACHE = 'jpvocab-' + VERSION;
 const FONT_CACHE = 'jpvocab-fonts';
 const PRECACHE = [
@@ -61,7 +61,8 @@ function fetchWithTimeout(req, ms) {
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
-    const res = await fetchWithTimeout(req, 4000);
+    // 브라우저에 남은 옛 화면(최대 10분)을 쓰지 않고 항상 서버에서 최신 화면을 받아요
+    const res = await fetchWithTimeout(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }), 4000);
     if (res && res.ok) {
       cache.put(req, res.clone());
       if (req.mode === 'navigate') cache.put('./index.html', res.clone());
