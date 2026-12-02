@@ -6,7 +6,7 @@
   <title>일본어 단어 PRO - 3~6과 단어 암기</title>
   <meta name="theme-color" content="#0b0f19">
   <script>try { if (JSON.parse(localStorage.getItem('jpvocab34_v1') || '{}').theme === 'light') document.documentElement.dataset.ui = 'light'; } catch (e) {}</script>
-  <script>/*GATE-HEAD*/var GATE_HASH = '__GATE_HASH__'; /* 비밀번호를 정하기 전(진짜 해시가 아닐 때)에는 잠그지 않음 */ if (/^[0-9a-f]{64}$/.test(GATE_HASH)) { try { if (localStorage.getItem('jpvocab_gate') !== GATE_HASH) document.documentElement.classList.add('locked'); } catch (e) { document.documentElement.classList.add('locked'); } }</script>
+  <script>/*GATE-HEAD*/var GATE_HASH = '__GATE_HASH__'; /* 비밀번호를 정하기 전(진짜 해시가 아닐 때)에는 잠그지 않음 */ if (/^[0-9a-f]{64}$/.test(GATE_HASH)) document.documentElement.classList.add('locked'); /* 열 때마다 묻기: 기억하지 않음 */</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/favicon-64.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1320,7 +1320,7 @@
 
 <script>
 /*GATE-START*/
-// 비밀번호 잠금: 비밀번호는 코드에 그대로 넣지 않고, 해시(지문)만 넣어 둬요. 한 번 맞히면 이 기기에서는 다시 안 물어봐요
+// 비밀번호 잠금: 비밀번호는 코드에 그대로 넣지 않고, 해시(지문)만 넣어 둬요. 앱을 열 때마다 물어봐요
 function sha256hex(str) {
   const K = [], H = [], frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
   for (let n = 2, c = 0; c < 64; n++) {
@@ -1355,14 +1355,13 @@ if (document.documentElement.classList.contains('locked')) {
   gate.className = 'gate';
   gate.innerHTML = `<form autocomplete="off"><div class="lock">🔒</div><h2>비밀번호를 입력하세요</h2>
     <input type="password" id="gatePw" placeholder="비밀번호" autocomplete="current-password" enterkeyhint="go">
-    <button class="btn primary" type="submit">열기</button><div class="msg">한 번 맞히면 이 기기에서는 다시 묻지 않아요.</div></form>`;
+    <button class="btn primary" type="submit">열기</button><div class="msg">앱을 열 때마다 비밀번호를 물어봐요.</div></form>`;
   document.body.appendChild(gate);
   setTimeout(() => gate.querySelector('input').focus(), 50);
   gate.querySelector('form').onsubmit = e => {
     e.preventDefault();
     const v = gate.querySelector('input').value.trim();
     if (v && sha256hex('jpvocab:' + v) === GATE_HASH) {
-      try { localStorage.setItem('jpvocab_gate', GATE_HASH); } catch (err) {}
       document.documentElement.classList.remove('locked'); gate.remove();
     } else {
       gate.classList.remove('ng'); void gate.offsetWidth; gate.classList.add('ng');
