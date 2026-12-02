@@ -485,9 +485,12 @@
     .gate form { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 26px 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
     .gate .lock { font-size: 40px; }
     .gate h2 { font-size: 18px; }
-    .gate input { width: 100%; background: var(--inner); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-md); padding: 13px 14px; font-size: 16px; font-family: inherit; outline: none; text-align: center; }
-    .gate input:focus { border-color: var(--secondary); }
-    .gate.ng input { border-color: var(--danger); animation: shake .35s; }
+    .gate #gatePw { width: 100%; background: var(--inner); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-md); padding: 13px 14px; font-size: 16px; font-family: inherit; outline: none; text-align: center; }
+    .gate #gatePw:focus { border-color: var(--secondary); }
+    .gate #gatePw.masked { -webkit-text-security: disc; text-security: disc; }
+    .gate .show-pw { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--muted); }
+    .gate .show-pw input { width: auto; padding: 0; }
+    .gate.ng #gatePw { border-color: var(--danger); animation: shake .35s; }
     .gate .msg { font-size: 13px; color: var(--muted); min-height: 18px; }
     .gate.ng .msg { color: var(--danger); }
     .toast {
@@ -1354,19 +1357,22 @@ if (document.documentElement.classList.contains('locked')) {
   const gate = document.createElement('div');
   gate.className = 'gate';
   gate.innerHTML = `<form autocomplete="off"><div class="lock">🔒</div><h2>비밀번호를 입력하세요</h2>
-    <input type="password" id="gatePw" placeholder="비밀번호" autocomplete="current-password" enterkeyhint="go">
+    <input type="text" id="gatePw" class="masked" placeholder="비밀번호" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <label class="show-pw"><input type="checkbox" id="gateShow"> 비밀번호 보이기</label>
     <button class="btn primary" type="submit">열기</button><div class="msg">앱을 열 때마다 비밀번호를 물어봐요.</div></form>`;
   document.body.appendChild(gate);
-  setTimeout(() => gate.querySelector('input').focus(), 50);
+  setTimeout(() => gate.querySelector('#gatePw').focus(), 50);
+  // 비밀번호 칸을 type=password로 하면 아이폰이 한글 자판을 막아요 → 글자 칸 + 점(●)으로 가리기
+  gate.querySelector('#gateShow').onchange = e => gate.querySelector('#gatePw').classList.toggle('masked', !e.target.checked);
   gate.querySelector('form').onsubmit = e => {
     e.preventDefault();
-    const v = gate.querySelector('input').value.normalize('NFC').replace(/\s+/g, ''); // 띄어쓰기는 무시
+    const v = gate.querySelector('#gatePw').value.normalize('NFC').replace(/\s+/g, ''); // 띄어쓰기는 무시
     if (v && sha256hex('jpvocab:' + v) === GATE_HASH) {
       document.documentElement.classList.remove('locked'); gate.remove();
     } else {
       gate.classList.remove('ng'); void gate.offsetWidth; gate.classList.add('ng');
       gate.querySelector('.msg').textContent = '비밀번호가 달라요. 다시 입력해 주세요.';
-      gate.querySelector('input').select();
+      gate.querySelector('#gatePw').select();
     }
   };
 }
