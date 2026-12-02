@@ -312,6 +312,7 @@
     .ctbl { width: 100%; border-collapse: collapse; font-size: 13px; }
     .ctbl th, .ctbl td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: middle; }
     .ctbl.wrapj td.j { white-space: normal; word-break: normal; }
+    .ctbl .nw, .ctbl.wrapj td.nw { white-space: nowrap; }
     .ctbl th { background: var(--inner); color: var(--muted); font-weight: 700; white-space: nowrap; }
     .ctbl td small { color: var(--muted); font-size: 11px; }
     .ctbl td.j { font-family: var(--jp); font-size: 15px; color: var(--text); font-weight: 700; white-space: nowrap; }
@@ -653,7 +654,7 @@
         <li><b>부정</b>: <span class="jp">くないです(=く ありません) / じゃないです(=じゃ ありません)</span>. <span class="jp">あまり·ぜんぜん</span> 뒤엔 부정. <span class="jp">とくいだ</span>는 な형용사</li>
         <li><b>동사 그룹</b>: 1그룹(る가 아님 / る 앞 あ·う·お단), 2그룹(る 앞 い·え단), 3그룹(<span class="jp">する・来る</span>)</li>
         <li><b>ます형</b>: 1그룹 う단 → い단 + ます, 2그룹 る → ます, <span class="jp">来る → きます, する → します</span>, 과거 <span class="jp">ました</span>. "~를 만나다"는 <span class="jp">～に 会う</span></li>
-        <li><b>시간</b>: <span class="jp">いま 何時(なんじ)ですか</span>. ★ 4시 <span class="jp">よじ</span> · 7시 <span class="jp">しちじ</span> · 9시 <span class="jp">くじ</span>. 분은 1·3·4·6·8·10분 <span class="jp">ぷん</span>(いっぷん·さんぷん·よんぷん·ろっぷん·はっぷん·じゅっぷん), 30분 <span class="jp">はん</span></li>
+        <li><b>시간</b>: <span class="jp">いま 何時(なんじ)ですか</span>. ★ 4시 <span class="jp">よじ</span> · 7시 <span class="jp">しちじ</span> · 9시 <span class="jp">くじ</span>. 분은 앞 소리가 촉음 っ·발음 ん이면 <span class="jp">ぷん</span>(いっぷん·さんぷん·よんぷん·ろっぷん·はっぷん·じゅっぷん), 모음이면 <span class="jp">ふん</span>, 30분 <span class="jp">はん</span></li>
         <li><b>요일</b>: <span class="jp">きょうは 何(なん)ようびですか</span> → <span class="jp">月・火・水・木・金・土・日ようび</span> (げつ·か·すい·もく·きん·ど·にち). 何 뒤에 명사 → なん</li>
       </ol>
     </div>
@@ -960,6 +961,15 @@
         <p><b>～時(じ) 몇 시</b> — ★ 4시·7시·9시는 특별하게 읽어요 (수업 필기 ★)</p>
         <div class="tbl-wrap"><table class="ctbl tight"><tr data-say="いちじ"><td>1時</td><td class="j">いちじ</td><td></td></tr><tr data-say="にじ"><td>2時</td><td class="j">にじ</td><td></td></tr><tr data-say="さんじ"><td>3時</td><td class="j">さんじ</td><td></td></tr><tr data-say="よじ"><td>4時</td><td class="j"><em>よじ</em> ★</td><td>よんじ ✕</td></tr><tr data-say="ごじ"><td>5時</td><td class="j">ごじ</td><td></td></tr><tr data-say="ろくじ"><td>6時</td><td class="j">ろくじ</td><td></td></tr><tr data-say="しちじ"><td>7時</td><td class="j"><em>しちじ</em> ★</td><td>ななじ ✕</td></tr><tr data-say="はちじ"><td>8時</td><td class="j">はちじ</td><td></td></tr><tr data-say="くじ"><td>9時</td><td class="j"><em>くじ</em> ★</td><td>きゅうじ ✕</td></tr><tr data-say="じゅうじ"><td>10時</td><td class="j">じゅうじ</td><td></td></tr><tr data-say="じゅういちじ"><td>11時</td><td class="j">じゅういちじ</td><td></td></tr><tr data-say="じゅうにじ"><td>12時</td><td class="j">じゅうにじ</td><td></td></tr></table></div>
         <p><b>～分(ふん/ぷん) 몇 분</b> (수업 필기) — 1·3·4·6·8·10분은 <b>ぷん</b>, 2·5·7·9분은 <b>ふん</b>, 30분은 <b>はん</b></p>
+        <div class="rule">ふん·ぷん 구별법: 分 바로 <b>앞 소리</b>를 보세요!<br>앞이 <b>촉음 っ</b> 또는 <b>발음 ん</b> → <span class="jp">ぷん</span> &nbsp;/&nbsp; 그 밖(모음으로 끝남) → <span class="jp">ふん</span></div>
+        <div class="tbl-wrap"><table class="ctbl wrapj">
+          <tr><th>앞 소리</th><th>숫자</th><th>분</th></tr>
+          <tr><td><b>촉음 っ</b><br><small>숫자 끝이 っ로 바뀜</small></td><td class="j"><span class="nw">1 いち</span>→<span class="nw"><em>いっ</em></span><br><span class="nw">6 ろく</span>→<span class="nw"><em>ろっ</em></span><br><span class="nw">8 はち</span>→<span class="nw"><em>はっ</em></span><br><span class="nw">10 じゅう</span>→<span class="nw"><em>じゅっ</em></span></td><td class="j nw" data-say="いっぷん、ろっぷん、はっぷん、じゅっぷん">いっ<em>ぷん</em><br>ろっ<em>ぷん</em><br>はっ<em>ぷん</em><br>じゅっ<em>ぷん</em></td></tr>
+          <tr><td><b>발음 ん</b></td><td class="j nw">3 さ<em>ん</em><br>4 よ<em>ん</em></td><td class="j nw" data-say="さんぷん、よんぷん">さん<em>ぷん</em><br>よん<em>ぷん</em></td></tr>
+          <tr><td><b>모음</b><br><small>그대로</small></td><td class="j nw">2 に<br>5 ご<br>7 なな<br>9 きゅう</td><td class="j nw" data-say="にふん、ごふん、ななふん、きゅうふん">にふん<br>ごふん<br>ななふん<br>きゅうふん</td></tr>
+        </table></div>
+        <p>규칙대로 하면 다른 읽기도 바로 풀려요: 8분을 <span class="jp">はち</span>로 읽으면 촉음이 없으니 <span class="jp">はちふん</span>, 10분 <span class="jp">じっ</span>은 촉음이 있으니 <span class="jp">じっぷん</span>.</p>
+        <p class="small-note">참고: 숫자 읽기에서도 앞 소리 때문에 바뀌어요. <span class="jp">ひゃく</span>는 ん 뒤에서 <span class="jp">さんびゃく</span>, っ 뒤에서 <span class="jp">ろっぴゃく・はっぴゃく</span> (단, 400 <span class="jp">よんひゃく</span>는 그대로).</p>
         <div class="tbl-wrap"><table class="ctbl tight"><tr data-say="いっぷん"><td>1分</td><td class="j"><em>いっぷん</em></td><td></td></tr><tr data-say="にふん"><td>2分</td><td class="j">にふん</td><td></td></tr><tr data-say="さんぷん"><td>3分</td><td class="j">さん<em>ぷん</em></td><td></td></tr><tr data-say="よんぷん"><td>4分</td><td class="j">よん<em>ぷん</em></td><td></td></tr><tr data-say="ごふん"><td>5分</td><td class="j">ごふん</td><td></td></tr><tr data-say="ろっぷん"><td>6分</td><td class="j"><em>ろっぷん</em></td><td></td></tr><tr data-say="ななふん"><td>7分</td><td class="j">ななふん</td><td></td></tr><tr data-say="はっぷん"><td>8分</td><td class="j"><em>はっぷん</em></td><td>はちふん도 OK</td></tr><tr data-say="きゅうふん"><td>9分</td><td class="j">きゅうふん</td><td></td></tr><tr data-say="じゅっぷん"><td>10分</td><td class="j"><em>じゅっぷん</em></td><td>じっぷん도 OK</td></tr><tr data-say="はん"><td>30分</td><td class="j"><em>はん</em></td><td>さんじゅっぷん</td></tr></table></div>
         <div class="ex">
           <div data-say="いま なんじですか。"><div class="j">いま 何時ですか。</div><div class="k">지금 몇 시예요? (6과 의사소통 기본 표현)</div></div>
@@ -1702,7 +1712,7 @@ const RAW = [
   ['M','よこ','横','요코','명사','옆 (기준의 양옆)','중심이 되는 사물을 기준으로 수평 위치의 옆 (수업 필기). となり·そば와 구별'],
   ['M','そば','側','소바','명사','곁, 근처','앞뒤·양옆 방향에 상관없이 가까운 거리 안이면 OK → 가장 넓게 쓰는 "옆" (수업 필기). 메밀국수 そば와 소리가 같아요!'],
   ['M','にまん','二万','니만','수사','이만 (20,000)','1만만 いちまん, 2만은 にまん (수업 필기)'],
-  ['M','～ふん','～分','~훙','조수사','~분','1·3·4·6·8·10분은 ぷん! (いっぷん·さんぷん·よんぷん·ろっぷん·はっぷん·じゅっぷん) 2·5·7·9분은 ふん (수업 필기)','ふん'],
+  ['M','～ふん','～分','~훙','조수사','~분','앞 소리가 촉음 っ·발음 ん이면 ぷん (いっぷん·さんぷん·よんぷん·ろっぷん·はっぷん·じゅっぷん), 모음이면 ふん (にふん·ごふん·ななふん·きゅうふん) (수업 필기)','ふん'],
   ['M','いっぷん','1分','입풍','수사(시간)','1분','いちふん ✕ → いっぷん'],
   ['M','にふん','2分','니훙','수사(시간)','2분',''],
   ['M','さんぷん','3分','삼풍','수사(시간)','3분','さんふん ✕ → さんぷん'],
@@ -2266,7 +2276,7 @@ const MINUTES = [[1, 'いっぷん', ['いちふん', 'いっふん', 'いちぷ
   [4, 'よんぷん', ['よふん', 'よっぷん', 'しぷん']], [5, 'ごふん', ['ごぷん', 'ごっぷん']], [6, 'ろっぷん', ['ろくふん', 'ろくぷん', 'ろっふん']],
   [7, 'ななふん', ['ななぷん', 'しちぷん']], [8, 'はっぷん', ['はちぷん', 'はっふん'], 'はちふん'], [9, 'きゅうふん', ['きゅうぷん', 'くぷん', 'きゅっぷん']],
   [10, 'じゅっぷん', ['じゅうふん', 'じゅっふん', 'じゅうぷん'], 'じっぷん'], [30, 'はん', ['さんじゅうふん', 'さんじゅっふん'], 'さんじゅっぷん']];
-const minExplain = (m, ans, alt) => `<b class="jp">${m}分 = ${ans}</b>${alt ? ` (${alt}라고도 해요)` : ''}<br>1·3·4·6·8·10분은 <b>ぷん</b>, 2·5·7·9분은 <b>ふん</b>, 30분은 <b>はん</b>`;
+const minExplain = (m, ans, alt) => `<b class="jp">${m}分 = ${ans}</b>${alt ? ` (${alt}라고도 해요)` : ''}<br>앞 소리가 촉음 <b>っ</b>·발음 <b>ん</b> → <b>ぷん</b>, 모음 → <b>ふん</b>. 30분은 <b>はん</b>`;
 
 function makeTimeQ() {
   const r = Math.random();
@@ -2317,7 +2327,7 @@ function makeTimeQ() {
     w: null,
     prompt: `<div class="label">いま 何時ですか。— 읽는 법은?</div><div class="big-word">${h}時${m === 30 ? '半' : m + '分'}</div>`,
     opts: shuffle([{ text: ans, ok: true, jp: true }, ...wrongs.map(x => ({ text: x, jp: true }))]),
-    explain: `<b class="jp">${h}時${m === 30 ? '半' : m + '分'} = ${ans}</b>${[4, 7, 9].includes(h) ? '<br>4시 よじ · 7시 しちじ · 9시 くじ!' : ''}<br>1·3·4·6·8·10분은 ぷん, 30분은 はん`,
+    explain: `<b class="jp">${h}時${m === 30 ? '半' : m + '分'} = ${ans}</b>${[4, 7, 9].includes(h) ? '<br>4시 よじ · 7시 しちじ · 9시 くじ!' : ''}<br>앞이 っ·ん이면 ぷん, 모음이면 ふん. 30분은 はん`,
     say: `いま ${ans}です。`, review: [ans, `${h}시 ${m === 30 ? '반' : m + '분'}`],
   };
 }
