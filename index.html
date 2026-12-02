@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>일본어 단어 PRO - 3~6과 단어 암기</title>
   <meta name="theme-color" content="#0b0f19">
+  <script>try { if (JSON.parse(localStorage.getItem('jpvocab34_v1') || '{}').theme === 'light') document.documentElement.dataset.ui = 'light'; } catch (e) {}</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/favicon-64.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -33,6 +34,20 @@
       --r-md: 14px;
       --r-sm: 9px;
       --jp: 'M PLUS Rounded 1c', 'Noto Sans KR', sans-serif;
+      --on-secondary: #04121c; --on-success: #032018; --on-danger: #2a0606;
+      --bar-bg: rgba(20, 28, 46, .97); --back-a: #1a253c; --back-b: #141c2e; --violet: #c4b5fd;
+      --shadow: rgba(0, 0, 0, .45);
+    }
+    /* 밝은 화면 (☀️ 버튼). 글자가 흰 바탕에서도 잘 보이게 강조색을 진하게 */
+    :root[data-ui="light"] {
+      color-scheme: light;
+      --bg: #f3f5fa; --card: #ffffff; --inner: #eef2f8; --border: #d6deea;
+      --primary: #e11d48; --primary-glow: rgba(225, 29, 72, .22);
+      --secondary: #0284c7; --accent: #b45309; --success: #059669; --danger: #dc2626;
+      --text: #0f172a; --muted: #536176;
+      --on-secondary: #ffffff; --on-success: #ffffff; --on-danger: #ffffff;
+      --bar-bg: rgba(255, 255, 255, .97); --back-a: #eef2f8; --back-b: #ffffff; --violet: #7c3aed;
+      --shadow: rgba(15, 23, 42, .12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -75,7 +90,13 @@
       .head-actions { gap: 5px; }
       .icon-btn { width: 34px; height: 34px; font-size: 15px; flex: 0 0 auto; }
     }
-    @media (max-width: 340px) { .logo .badge { display: none; } }
+    @media (max-width: 340px) {
+      .logo .badge { display: none; }
+      header { padding: 9px 10px; }
+      .logo { font-size: 16px; }
+      .head-actions { gap: 4px; }
+      .icon-btn { width: 31px; height: 31px; font-size: 14px; }
+    }
 
     /* Scope & progress */
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px; }
@@ -111,7 +132,7 @@
     .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .seg { display: flex; background: var(--inner); border: 1px solid var(--border); border-radius: var(--r-md); padding: 3px; gap: 2px; }
     .seg button { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 10px; }
-    .seg button.active { background: var(--secondary); color: #04121c; }
+    .seg button.active { background: var(--secondary); color: var(--on-secondary); }
     .small-note { font-size: 12px; color: var(--muted); }
 
     .btn {
@@ -119,8 +140,8 @@
       background: var(--inner); border: 1px solid var(--border);
     }
     .btn.primary { background: var(--primary); border-color: var(--primary); box-shadow: 0 4px 14px var(--primary-glow); }
-    .btn.good { background: var(--success); border-color: var(--success); color: #032018; }
-    .btn.bad { background: var(--danger); border-color: var(--danger); color: #2a0606; }
+    .btn.good { background: var(--success); border-color: var(--success); color: var(--on-success); }
+    .btn.bad { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
     .btn-row { display: flex; gap: 10px; }
     .btn-row .btn { flex: 1; }
 
@@ -137,7 +158,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
       padding: 22px; text-align: center;
     }
-    .face.back { transform: rotateY(180deg); background: linear-gradient(160deg, #1a253c, #141c2e); }
+    .face.back { transform: rotateY(180deg); background: linear-gradient(160deg, var(--back-a), var(--back-b)); }
     .face .tag { position: absolute; top: 14px; left: 16px; font-size: 11px; font-weight: 700; color: var(--muted); }
     .face .boxdots { position: absolute; top: 14px; right: 16px; }
     .big-word { font-size: 46px; font-weight: 800; line-height: 1.2; word-break: keep-all; }
@@ -242,6 +263,12 @@
     .row .w small { font-size: 13px; color: var(--secondary); margin-left: 6px; }
     .row .m { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: keep-all; }
     .row .m b { color: var(--text); font-weight: 700; }
+    .ex-line { margin-top: 5px; padding: 6px 9px; border-left: 3px solid var(--secondary); background: var(--inner); border-radius: 0 var(--r-sm) var(--r-sm) 0; cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+    .ex-line .jp { font-size: 14px; color: var(--text); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; } /* 띄어쓰기 자리에서만 줄바꿈 */
+    .ex-line .jp b, .card-ex .jp b { color: var(--secondary); }
+    .ex-line small, .card-ex small { font-size: 12px; color: var(--muted); }
+    .card-ex { margin-top: 4px; padding: 8px 12px; background: var(--inner); border-radius: var(--r-sm); display: flex; flex-direction: column; gap: 2px; cursor: pointer; max-width: 100%; text-align: center; }
+    .card-ex .jp { font-size: 15px; color: var(--text); line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
     .row .extra { grid-column: 2 / 4; font-size: 12px; color: var(--muted); line-height: 1.5; display: none; }
     .row.open .extra { display: block; }
     .row .acts { display: flex; gap: 4px; align-items: center; }
@@ -257,6 +284,23 @@
     .concept summary::after { content: '▾'; margin-left: auto; color: var(--muted); transition: transform .2s; }
     .concept details[open] summary::after { transform: rotate(180deg); }
     .concept summary small { color: var(--muted); font-weight: 600; font-size: 12px; }
+    /* 개념 탭: 주제 칩 + 묶음 */
+    .cnav { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 4; background: var(--bg); padding: 8px 0 6px; margin: -4px 0 -6px; }
+    .cnav button { padding: 8px 13px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-weight: 800; font-size: 13px; }
+    .cnav button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .ctip { margin: 0 4px; }
+    .cgroup { display: flex; flex-direction: column; gap: 10px; }
+    .cgroup[hidden] { display: none; }
+    .cg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 4px 0; }
+    .cg-head b { font-size: 18px; font-weight: 900; }
+    .cg-head span { flex: 1 1 180px; font-size: 12px; color: var(--muted); }
+    .cg-head .tog { margin-left: auto; }
+    .concept summary .cno { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--inner); color: var(--secondary); font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .concept summary .ctitle { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+    .concept summary .ctag { flex: none; font-size: 11px; font-weight: 800; color: var(--accent); background: rgba(251,191,36,.13); padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+    .concept summary::after { margin-left: 4px; }
+    .concept details[open] { border-color: var(--secondary); }
+    .concept details[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .concept .body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--muted); line-height: 1.65; word-break: keep-all; }
     .concept .body b { color: var(--text); }
     .key { background: linear-gradient(160deg, rgba(255,77,128,.14), rgba(56,189,248,.08)); border: 1px solid var(--primary); border-radius: var(--r-lg); padding: 16px; }
@@ -321,7 +365,7 @@
     /* 본문 */
     .toggles { display: flex; gap: 6px; flex-wrap: wrap; }
     .tog { background: var(--inner); border: 1px solid var(--border); color: var(--muted); border-radius: 99px; padding: 7px 12px; font-size: 12px; font-weight: 700; }
-    .tog.on { background: var(--secondary); border-color: var(--secondary); color: #04121c; }
+    .tog.on { background: var(--secondary); border-color: var(--secondary); color: var(--on-secondary); }
     .btn.slim { padding: 9px 14px; font-size: 13px; }
     .goal { display: flex; flex-wrap: wrap; gap: 6px; }
     .goal div { background: var(--inner); border: 1px solid var(--border); border-radius: 99px; padding: 6px 12px; font-size: 12px; color: var(--muted); cursor: pointer; }
@@ -336,7 +380,7 @@
     .spk.s2 { color: var(--primary); background: rgba(255,77,128,.14); }
     .spk.s3 { color: var(--accent); background: rgba(251,191,36,.14); }
     .spk.s4 { color: var(--success); background: rgba(52,211,153,.14); }
-    .spk.s5 { color: #c4b5fd; background: rgba(167,139,250,.16); }
+    .spk.s5 { color: var(--violet); background: rgba(167,139,250,.16); }
     .spk.s6 { color: var(--text); background: rgba(148,163,184,.18); }
     .line .lt { min-width: 0; }
     .line .ja { font-size: 18px; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
@@ -422,7 +466,7 @@
     .eq-opts button:disabled { cursor: default; }
     .eq-exp { font-size: 13px; color: var(--muted); line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
     .eq-exp b { color: var(--success); }
-    .exam-bar { position: sticky; bottom: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: space-between; background: rgba(20,28,46,.97); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 13px; font-weight: 700; color: var(--muted); }
+    .exam-bar { position: sticky; bottom: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: space-between; background: var(--bar-bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px 12px; box-shadow: 0 8px 24px var(--shadow); font-size: 13px; font-weight: 700; color: var(--muted); }
     .exam-parts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
     .exam-parts button { display: flex; flex-direction: column; align-items: center; gap: 1px; background: var(--inner); border: 2px solid transparent; color: var(--text); border-radius: var(--r-sm); padding: 7px 2px; min-width: 0; }
     .exam-parts button b { font-size: 14px; }
@@ -455,6 +499,7 @@
     <div class="head-actions">
       <span class="offline-badge" id="offlineBadge">✓ 오프라인</span>
       <button class="icon-btn" id="installBtn" title="앱으로 설치 · 오프라인 사용" aria-label="앱으로 설치하는 방법">📲</button>
+      <button class="icon-btn" id="themeBtn" title="밝은 화면 / 어두운 화면" aria-label="화면 밝기 바꾸기">☀️</button>
       <button class="icon-btn" id="voiceBtn" title="목소리 바꾸기" aria-label="목소리 설정">🗣️</button>
       <button class="icon-btn" id="soundBtn" title="자동 발음">🔊</button>
     </div>
@@ -577,6 +622,10 @@
 
   <!-- 개념 -->
   <section class="view concept" id="view-grammar">
+    <div class="cnav" id="conceptNav"><button data-g="key">⭐ 핵심</button><button data-g="adj">형용사</button><button data-g="expr">문장 표현</button><button data-g="num">숫자·시간</button><button data-g="verb">동사</button><button data-g="greet">인사·호칭</button><button data-g="culture">문화</button><button data-g="drill">연습문제</button></div>
+    <p class="small-note ctip">위에서 주제를 고르세요. 예문과 표의 줄을 누르면 발음을 들을 수 있어요.</p>
+    <div class="cgroup" data-g="key">
+      <div class="cg-head"><b>⭐ 시험 전 핵심 정리</b><span>3~4과 10가지 + 5~6과 10가지</span></div>
     <div class="key">
       <h3>⭐ 시험 전에 꼭 알아야 할 핵심 10가지</h3>
       <ol>
@@ -608,11 +657,12 @@
         <li><b>요일</b>: <span class="jp">きょうは 何(なん)ようびですか</span> → <span class="jp">月・火・水・木・金・土・日ようび</span> (げつ·か·すい·もく·きん·ど·にち). 何 뒤에 명사 → なん</li>
       </ol>
     </div>
+    </div>
 
-    <div class="group-label">문법</div>
-
+    <div class="cgroup" data-g="adj" hidden>
+      <div class="cg-head"><b>형용사</b><span>い형용사·な형용사의 구별 → 활용 → 함정 순서로 보세요.</span><button class="tog" data-expand>모두 펼치기</button></div>
     <details>
-      <summary>① 형용사 두 종류 구별하기</summary>
+      <summary><span class="cno">1</span><span class="ctitle">형용사 두 종류 구별하기</span><span class="ctag">3과</span></summary>
       <div class="body">
         <p>끝 글자만 보면 돼요. 끝 글자가 무엇이냐에 따라 활용(변신) 규칙이 완전히 달라져요.</p>
         <div class="tbl-wrap"><table class="ctbl">
@@ -625,9 +675,8 @@
         <div><b>な형용사</b></div><div class="adj-chips" id="adjNaChips"></div>
       </div>
     </details>
-
     <details>
-      <summary>② い형용사 활용 <small>예: かわいい</small></summary>
+      <summary><span class="cno">2</span><span class="ctitle">い형용사 활용<small>예: かわいい</small></span><span class="ctag">3·4과</span></summary>
       <div class="body">
         <div class="rule">정중형·수식형은 그대로 붙이고, 부정형·과거형은 끝의 <span class="jp">い</span>를 잘라요!</div>
         <div id="iTable"></div>
@@ -638,9 +687,8 @@
         <p>빨간 글자가 바뀌는 부분이에요. 줄을 누르면 발음을 들을 수 있어요.</p>
       </div>
     </details>
-
     <details>
-      <summary>③ な형용사 활용 <small>예: きれいだ</small></summary>
+      <summary><span class="cno">3</span><span class="ctitle">な형용사 활용<small>예: きれいだ</small></span><span class="ctag">3·4과</span></summary>
       <div class="body">
         <div class="rule">활용할 때는 끝의 <span class="jp">だ</span>를 지워요! 명사를 꾸밀 때는 <span class="jp">だ</span>가 <span class="jp">な</span>로 바뀌어요. (그래서 이름이 な형용사)</div>
         <div id="naTable"></div>
@@ -651,9 +699,8 @@
         <p><span class="jp">じゃないです</span>는 <span class="jp">ではありません</span>과 같은 뜻이에요. (더 딱딱한 말)</p>
       </div>
     </details>
-
     <details>
-      <summary>④ 명사는 な형용사와 쌍둥이</summary>
+      <summary><span class="cno">4</span><span class="ctitle">명사는 な형용사와 쌍둥이</span><span class="ctag">3·4과</span></summary>
       <div class="body">
         <p>명사 뒤에 <span class="jp">だ</span>를 붙이면 "~이다"가 돼요. (서술격 조사) 활용 방법은 な형용사와 똑같아요.</p>
         <div class="tbl-wrap"><table class="ctbl tight">
@@ -666,9 +713,8 @@
         <p>다른 건 <b>수식형 하나뿐</b>이에요. な형용사는 <span class="jp">な</span>를 붙여요. (<span class="jp">ひまな ひと</span> 한가한 사람)</p>
       </div>
     </details>
-
     <details>
-      <summary>⑤ 함정 주의! 자주 틀리는 활용</summary>
+      <summary><span class="cno">5</span><span class="ctitle">함정 주의! 자주 틀리는 활용</span><span class="ctag">3·4과</span></summary>
       <div class="body">
         <p>겉보기엔 い가 들어 있지만 기본형이 <b class="jp">だ</b>로 끝나요. 그래서 な형용사예요.</p>
         <div class="tbl-wrap"><table class="ctbl">
@@ -692,9 +738,8 @@
         </div>
       </div>
     </details>
-
     <details>
-      <summary>⑥ 심화: いい 예외 · 과거 부정형 · 반말</summary>
+      <summary><span class="cno">6</span><span class="ctitle">심화: いい 예외 · 과거 부정형 · 반말</span><span class="ctag">4과</span></summary>
       <div class="body">
         <p><b>いい(좋다)는 활용할 때 よい로 바뀌어요.</b></p>
         <div class="tbl-wrap"><table class="ctbl">
@@ -719,17 +764,40 @@
         </table></div>
       </div>
     </details>
-
+    <details>
+      <summary><span class="cno">7</span><span class="ctitle">형용사 연결형 · 부정형</span><span class="ctag">5과</span></summary>
+      <div class="body">
+        <div class="tbl-wrap"><table class="ctbl tight">
+          <tr><th></th><th>연결형 (~하고)</th><th>부정 정중형 (~지 않습니다)</th></tr>
+          <tr data-say="からくて"><td>い형용사<br><small class="jp f">い → くて / く ないです</small></td><td class="j">から<em>くて</em></td><td class="j">から<em>く ないです</em><br>= から<em>く ありません</em></td></tr>
+          <tr data-say="しずかで"><td>な형용사<br><small class="jp f">だ → で / じゃ ないです</small></td><td class="j">しずか<em>で</em></td><td class="j">しずか<em>じゃ ないです</em><br>= しずか<em>じゃ ありません</em></td></tr>
+          <tr data-say="よくて"><td>いい (예외)</td><td class="j"><em>よ</em>くて</td><td class="j"><em>よ</em>く ないです</td></tr>
+        </table></div>
+        <p><span class="jp">ありません</span>은 <span class="jp">ないです</span>보다 더 정중한 말이에요. <span class="jp">いくて・いく ないです</span>는 ✕.</p>
+        <div class="ex">
+          <div data-say="やすくて おいしいです。"><div class="j">安くて おいしいです。</div><div class="k">싸고 맛있습니다.</div></div>
+          <div data-say="おもくて おおきいです。"><div class="j">おもくて 大きいです。</div><div class="k">무겁고 큽니다.</div></div>
+          <div data-say="しずかで きれいです。"><div class="j">しずかで きれいです。</div><div class="k">조용하고 깨끗합니다.</div></div>
+          <div data-say="この ラーメンは からいですか。いいえ、からく ないです。"><div class="j">この ラーメンは からいですか。 ― いいえ、からく ないです。</div><div class="k">이 라멘은 맵습니까? ― 아니요, 맵지 않습니다.</div></div>
+        </div>
+        <p><b>あまり / ぜんぜん + 부정</b>: <span class="jp">あまり 高く ないです</span> (그다지 비싸지 않습니다), <span class="jp">ぜんぜん からく ないです</span> (전혀 맵지 않습니다). 뒤에 꼭 부정이 와요.</p>
+        <p><b>함정</b>: <span class="jp">とくいだ</span>(잘하다)는 い로 끝나 보이지만 な형용사 → <span class="jp">とくいで / とくいじゃ ないです</span>. <span class="jp">好きだ</span> → <span class="jp">あまり 好きじゃ ないです</span>.</p>
+        <p><b>같은 뜻으로 바꾸기</b> (5과 확인하기): <span class="jp">大きくて おもいです = おもくて 大きいです</span>, <span class="jp">しんせつで えいごが とくいです = えいごが とくいで しんせつです</span></p>
+      </div>
+    </details>
     <details id="conjDetails">
-      <summary>⑦ 활용표 만들기 <small>형용사를 고르면 자동 완성</small></summary>
+      <summary><span class="cno">8</span><span class="ctitle">활용표 만들기<small>형용사를 고르면 자동 완성</small></span><span class="ctag">도구</span></summary>
       <div class="body">
         <select class="search" id="conjSelect" aria-label="형용사 선택"></select>
         <div id="conjOut"></div>
       </div>
     </details>
+    </div>
 
+    <div class="cgroup" data-g="expr" hidden>
+      <div class="cg-head"><b>문장 표현</b><span>지시어·비교·위치·선택처럼 문장 모양을 익혀요.</span><button class="tog" data-expand>모두 펼치기</button></div>
     <details>
-      <summary>⑧ 지시어 코소아도</summary>
+      <summary><span class="cno">1</span><span class="ctitle">지시어 코소아도</span><span class="ctag">3~5과</span></summary>
       <div class="body">
         <p>혼자 쓰는 <b>대명사</b>(これ 이것)와 뒤에 반드시 명사가 오는 <b>연체사</b>(この 이~)를 구별하세요.</p>
         <div class="tbl-wrap"><table class="ctbl tight">
@@ -747,9 +815,8 @@
         </div>
       </div>
     </details>
-
     <details>
-      <summary>⑨ 비교 표현</summary>
+      <summary><span class="cno">2</span><span class="ctitle">비교 표현</span><span class="ctag">4과</span></summary>
       <div class="body">
         <div class="rule">둘 중에: <span class="jp">Aと Bと どちらが ～ですか</span> → 대답은 반드시 <span class="jp">Bの ほうが ～です</span></div>
         <div class="ex">
@@ -767,266 +834,8 @@
         <p>なに 자리에 <span class="jp">どれ(어느 것)・どこ(어디)・いつ(언제)・だれ(누구)</span>를 넣을 수도 있어요.</p>
       </div>
     </details>
-
     <details>
-      <summary>⑩ 개수 · 숫자 · 가격</summary>
-      <div class="body">
-        <p><b>개수 세기</b> (1~5는 교과서, 6~10과 ～こ는 정리하기·지도서 보충)</p>
-        <div class="rule">수업 필기: <b>개수 표현(조수사) ～こ로 세기</b> = 원래 세던 숫자(<span class="jp">いち・に・さん…</span>) + <span class="jp">こ</span>. 1개는 <span class="jp">いちこ</span>가 아니라 <span class="jp">いっこ</span>! (6·8·10개도 <span class="jp">ろっこ・はっこ・じゅっこ</span>로 바뀌어요)</div>
-        <div class="tbl-wrap"><table class="ctbl count">
-          <tr><th></th><th>고유 수사</th><th>～こ(個)</th></tr>
-          <tr><td>1</td><td class="j" data-say="ひとつ">ひとつ</td><td class="j" data-say="いっこ"><em>いっ</em>こ</td></tr>
-          <tr><td>2</td><td class="j" data-say="ふたつ">ふたつ</td><td class="j" data-say="にこ">にこ</td></tr>
-          <tr><td>3</td><td class="j" data-say="みっつ">みっつ</td><td class="j" data-say="さんこ">さんこ</td></tr>
-          <tr><td>4</td><td class="j" data-say="よっつ">よっつ</td><td class="j" data-say="よんこ">よんこ</td></tr>
-          <tr><td>5</td><td class="j" data-say="いつつ">いつつ</td><td class="j" data-say="ごこ">ごこ</td></tr>
-          <tr><td>6</td><td class="j" data-say="むっつ">むっつ</td><td class="j" data-say="ろっこ"><em>ろっ</em>こ</td></tr>
-          <tr><td>7</td><td class="j" data-say="ななつ">ななつ</td><td class="j" data-say="ななこ">ななこ</td></tr>
-          <tr><td>8</td><td class="j" data-say="やっつ">やっつ</td><td class="j" data-say="はっこ"><em>はっ</em>こ</td></tr>
-          <tr><td>9</td><td class="j" data-say="ここのつ">ここのつ</td><td class="j" data-say="きゅうこ">きゅうこ</td></tr>
-          <tr><td>10</td><td class="j" data-say="とお">とお</td><td class="j" data-say="じゅっこ"><em>じゅっ</em>こ</td></tr>
-          <tr><td>?</td><td class="j" data-say="いくつ">いくつ 몇 개</td><td></td></tr>
-        </table></div>
-        <div class="ex">
-          <div data-say="ももを ひとつ ください。"><div class="j">ももを ひとつ ください。</div><div class="k">복숭아를 한 개 주세요. (원하는 것 + を + ください)</div></div>
-          <div data-say="かきを よっつ ください。"><div class="j">かきを よっつ ください。</div><div class="k">감을 네 개 주세요.</div></div>
-          <div data-say="かさを ください。"><div class="j">かさを ください。</div><div class="k">우산을 주세요.</div></div>
-        </div>
-        <p><b>숫자 읽기</b>: 빨간 숫자는 발음이 바뀌어요! 3·6·8을 특히 조심하세요. (수업 필기 ★: 300·600·800·3,000·6,000)</p>
-        <p>만 단위: 10,000은 <span class="jp">いちまん</span>(いち 필수), 20,000은 <span class="jp">にまん</span> (수업 필기)</p>
-        <div id="numTable"></div>
-        <p><b>가격 묻고 답하기</b>: 일본 돈의 단위는 <span class="jp">円</span>(えん), 기호는 <b>￥</b>.</p>
-        <div class="ex">
-          <div data-say="すみません。ペンは いくらですか。"><div class="j">すみません。ペンは いくらですか。</div><div class="k">여기요. 펜은 얼마입니까?</div></div>
-          <div data-say="さんびゃくえんです。"><div class="j">300円です。(さんびゃくえん)</div><div class="k">300엔입니다.</div></div>
-          <div data-say="はしは ろっぴゃくえんです。"><div class="j">はしは 600円です。(ろっぴゃくえん)</div><div class="k">젓가락은 600엔입니다.</div></div>
-          <div data-say="ほんは はっぴゃくえんです。"><div class="j">本は 800円です。(はっぴゃくえん)</div><div class="k">책은 800엔입니다.</div></div>
-          <div data-say="ぼうしは せんごひゃくえんです。"><div class="j">ぼうしは 1,500円です。(せんごひゃくえん)</div><div class="k">모자는 1,500엔입니다.</div></div>
-        </div>
-        <p>퀴즈 탭의 <b>가격 읽기</b>로 더 연습할 수 있어요.</p>
-      </div>
-    </details>
-
-    <div class="group-label">표현</div>
-
-    <details>
-      <summary>⑪ 인사말 짝꿍 · 어원 · ございます</summary>
-      <div class="body">
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><th>상황</th><th>하는 사람</th><th>받는 사람</th></tr>
-          <tr><td>집을 나갈 때</td><td><span class="jp say" data-say="いってきます">いってきます</span><br>다녀오겠습니다</td><td><span class="jp say" data-say="いってらっしゃい">いってらっしゃい</span><br>잘 다녀와</td></tr>
-          <tr><td>집에 돌아왔을 때</td><td><span class="jp say" data-say="ただいま">ただいま</span><br>다녀왔습니다</td><td><span class="jp say" data-say="おかえり">おかえり(なさい)</span><br>잘 다녀왔니?</td></tr>
-          <tr><td>남의 집에 갈 때</td><td><span class="jp say" data-say="おじゃまします">おじゃまします</span><br>실례합니다</td><td><span class="jp say" data-say="いらっしゃい">いらっしゃい</span><br>어서 와</td></tr>
-        </table></div>
-        <p><b>어원을 알면 안 헷갈려요</b></p>
-        <div class="ox">
-          <div><span class="jp">いって</span>(<span class="jp">いく</span> 가다) + <span class="jp">きます</span>(<span class="jp">くる</span> 오다) = 갔다 오겠습니다</div>
-          <div><span class="jp">お</span> + <span class="jp">かえり</span>(<span class="jp">かえる</span> 돌아오다) = 잘 다녀왔니? 윗사람에게는 <span class="jp">おかえりなさい</span></div>
-          <div><span class="jp">おじゃまします</span>의 <span class="jp">じゃま</span>(邪魔)는 "방해". 남의 공간에 들어가 방해가 될까 하는 겸손한 말이에요. 회사·교무실 같은 곳에서는 <span class="jp">しつれいします</span>(失礼します).</div>
-          <div>집에 온 손님에게는 <span class="jp">いらっしゃい</span>, 가게·식당에서 점원은 <span class="jp">いらっしゃいませ</span>.</div>
-        </div>
-        <p><b>～ございます를 붙이면 정중해져요</b></p>
-        <div class="tbl-wrap"><table class="ctbl tight">
-          <tr><th>친구·아랫사람에게</th><th>윗사람·처음 만난 사람에게</th></tr>
-          <tr><td class="j" data-say="おはよう">おはよう 안녕</td><td class="j" data-say="おはようございます">おはよう<em>ございます</em> 안녕하세요</td></tr>
-          <tr><td class="j" data-say="おめでとう">おめでとう 축하해</td><td class="j" data-say="おめでとうございます">おめでとう<em>ございます</em> 축하합니다</td></tr>
-          <tr><td class="j" data-say="ありがとう">ありがとう 고마워</td><td class="j" data-say="ありがとうございます">ありがとう<em>ございます</em> 고맙습니다</td></tr>
-        </table></div>
-        <p><span class="jp">おめでとう・ありがとう</span>는 형용사 <span class="jp">めでたい</span>(경사스럽다)·<span class="jp">ありがたい</span>(고맙다)에서 나온 말이에요.</p>
-        <div class="ex">
-          <div data-say="たんじょうび おめでとう。ありがとう。"><div class="j">A たんじょうび おめでとう。 B ありがとう。</div><div class="k">생일 축하해. / 고마워. (にゅうがく 입학, ごうかく 합격, そつぎょう 졸업도 같은 방법)</div></div>
-        </div>
-      </div>
-    </details>
-
-    <details>
-      <summary>⑫ 가족 호칭</summary>
-      <div class="body">
-        <p>일본어는 <b>누구의 가족이냐</b>, <b>누구에게 말하느냐</b>에 따라 부르는 말이 달라요. 남에게 내 가족을 말할 때는 윗사람(아버지·어머니)이라도 높이지 않아요.</p>
-        <div class="tbl-wrap"><table class="ctbl tight">
-          <tr><th></th><th>남에게 말하는<br>내 가족</th><th>남의<br>가족</th><th>내 가족을<br>직접 부를 때</th></tr>
-          <tr><td>아버지</td><td class="j" data-say="ちち">ちち</td><td class="j" data-say="おとうさん">おとうさん</td><td class="j" data-say="おとうさん">おとうさん</td></tr>
-          <tr><td>어머니</td><td class="j" data-say="はは">はは</td><td class="j" data-say="おかあさん">おかあさん</td><td class="j" data-say="おかあさん">おかあさん</td></tr>
-          <tr><td>형·오빠</td><td class="j" data-say="あに">あに</td><td class="j" data-say="おにいさん">おにいさん</td><td class="j" data-say="おにいちゃん">おにいちゃん</td></tr>
-          <tr><td>누나·언니</td><td class="j" data-say="あね">あね</td><td class="j" data-say="おねえさん">おねえさん</td><td class="j" data-say="おねえちゃん">おねえちゃん</td></tr>
-          <tr><td>남동생</td><td class="j" data-say="おとうと">おとうと</td><td class="j" data-say="おとうとさん">おとうとさん</td><td>이름</td></tr>
-          <tr><td>여동생</td><td class="j" data-say="いもうと">いもうと</td><td class="j" data-say="いもうとさん">いもうとさん</td><td>이름</td></tr>
-        </table></div>
-        <ul class="dots-list">
-          <li>형제·자매 호칭에는 '누나/언니'처럼 말하는 사람의 성별 구별이 없어요.</li>
-          <li><b>수업 필기</b>: 남에게 <b>내 가족</b>을 소개할 때는 <b>겸양어</b>(낮춤: <span class="jp">ちち・はは・あに…</span>), <b>다른 사람의 가족</b>을 말할 때, 그리고 <b>다른 사람이나 내 가족을 부를 때</b>는 <b>존경어</b>(높임: <span class="jp">おとうさん・おかあさん…</span>).</li>
-          <li><b>お 생략</b>: <span class="jp">おとうさん・おかあさん・おにいさん・おねえさん</span>은 앞의 <span class="jp">お</span>를 빼도 돼요 (<span class="jp">とうさん・かあさん・にいさん・ねえさん</span>). 하지만 <span class="jp">おとうとさん</span>은 <b>생략 ✕</b> — <span class="jp">おとうと</span>의 <span class="jp">お</span>는 원래 단어의 일부예요.</li>
-          <li><span class="jp">わたし</span>(나)에는 높이는 말이 없어요.</li>
-          <li>직접 부를 때는 <span class="jp">お</span>를 빼거나(<span class="jp">かあさん</span>) <span class="jp">ちゃん</span>을 붙이기도 해요(<span class="jp">とうちゃん</span>). 아빠·엄마는 <span class="jp">パパ・ママ</span>.</li>
-          <li>장음 주의: <span class="jp">おとうさん・おかあさん・おにいさん・おねえさん・おとうと・いもうと</span></li>
-        </ul>
-        <div class="ex">
-          <div data-say="わたしの ちちです。"><div class="j">わたしの ちちです。</div><div class="k">나의 아버지입니다.</div></div>
-          <div data-say="はるとさんの おにいさんです。"><div class="j">はるとさんの おにいさんです。</div><div class="k">하루토 씨의 형입니다.</div></div>
-          <div data-say="ソミさんの おねえさんですか。はい、わたしの あねです。"><div class="j">ソミさんの おねえさんですか。 ― はい、わたしの あねです。</div><div class="k">소미 씨의 언니입니까? ― 네, 저의 언니입니다.</div></div>
-          <div data-say="りこさんの おとうさんと おかあさんですか。はい、わたしの ちちと ははです。"><div class="j">りこさんの おとうさんと おかあさんですか。 ― はい、わたしの ちちと ははです。</div><div class="k">리코 씨의 아버지와 어머니입니까? ― 네, 저의 아버지와 어머니입니다.</div></div>
-          <div data-say="わたしの かぞくは ちちと ははと おとうとと わたしです。"><div class="j">わたしの かぞくは ちちと ははと おとうとと わたしです。</div><div class="k">저의 가족은 아버지와 어머니와 남동생과 저입니다.</div></div>
-        </div>
-        <p>조사 <span class="jp">の</span>는 "~의", <span class="jp">と</span>는 "~와/과".</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>⑬ 이름 호칭: 様・さん・ちゃん・くん</summary>
-      <div class="body">
-        <p>일본인은 보통 <b>성(名字)에 さん</b>을 붙여 불러요. 친하면 이름에 さん·ちゃん을, 친한 남자에게는 くん을 붙이기도 해요.</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td class="j" data-say="さま">～様(さま)</td><td>가장 높은 말. 공적인 상황: <span class="jp">お客様</span>(손님), 공적인 메일 <span class="jp">中沢ゆきこ様</span></td></tr>
-          <tr><td class="j" data-say="さん">～さん</td><td>일상의 기본 호칭: 윗사람(<span class="jp">山田さん、お元気ですか</span>), 거리가 있는 사람, 처음 만난 사람(<span class="jp">キム・ヨンヒさんですか</span>), 가족 호칭(<span class="jp">お父さん</span>)</td></tr>
-          <tr><td class="j" data-say="ちゃん">～ちゃん</td><td>さん보다 친한 사이. 어린아이나 여성에게 많이 써요 (<span class="jp">なみちゃん！</span>)</td></tr>
-          <tr><td class="j" data-say="くん">～くん(君)</td><td>주로 남성, 나보다 어린 사람이나 친구 (<span class="jp">ゆうとくん！</span>)</td></tr>
-          <tr><td class="j" data-say="せんぱい">せんぱい</td><td>선배. 3·4과 본문에서 리코가 하루토를 부르는 말</td></tr>
-        </table></div>
-        <p>자기 이름에는 さん을 붙이지 않아요.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>⑭ どうぞ · すみません 여러 가지 뜻</summary>
-      <div class="body">
-        <p><b class="jp">どうぞ</b>는 무언가를 권할 때 쓰는 공손한 말이에요.</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td>음식을 권할 때</td><td>드세요</td></tr>
-          <tr><td>손님이 들어올 때</td><td>들어오세요</td></tr>
-          <tr><td>자리를 권할 때</td><td>앉으세요</td></tr>
-          <tr><td>물건을 건넬 때</td><td>받으세요</td></tr>
-        </table></div>
-        <p><b class="jp">すみません</b>은 '상대에게 폐를 끼쳐 미안하다'는 마음이 공통으로 들어 있어요.</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td>사과할 때</td><td>미안합니다</td></tr>
-          <tr><td>사람을 부를 때 (가게에서 점원을 부를 때)</td><td>여기요, 저기요</td></tr>
-          <tr><td>도움을 받았을 때</td><td>감사합니다</td></tr>
-        </table></div>
-        <p>어원은 <span class="jp">すむ(済む)</span>의 부정형이에요. <b>수업 필기</b>: すむ = ① 끝나다 ② 면목이 서다 → すみません은 "(일이) 끝나지 않다, 면목이 서지 않다"는 마음이에요. 말할 때는 <span class="jp">すいません</span>이라고도 하지만, 정중한 사과에는 <span class="jp">すみません</span>.</p>
-        <p><b>☆ 사과 표현</b> (수업 필기, 아래로 갈수록 정중)</p>
-        <div class="tbl-wrap"><table class="ctbl tight">
-          <tr data-say="ごめん"><td class="j">ごめん</td><td>미안 (친구끼리, 가장 가벼움)</td></tr>
-          <tr data-say="すみません"><td class="j">すみません</td><td>미안합니다</td></tr>
-          <tr data-say="ごめんなさい"><td class="j">ごめんなさい</td><td>미안합니다</td></tr>
-          <tr data-say="もうしわけございません"><td class="j">もうしわけ ございません<br><small>申し訳ございません</small></td><td>정말 죄송합니다 (가장 정중: 손님·윗사람에게)</td></tr>
-        </table></div>
-        <p><b>필기 확인 문제</b></p>
-        <div class="ex-list" data-ex="memo"></div>
-        <p><b>경어의 3종류</b> (지도서 보충)</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td>존경어 (상대를 높임)</td><td class="j">いらっしゃる・めしあがる</td></tr>
-          <tr><td>겸양어 (나를 낮춤)</td><td class="j">わたくし・うかがう</td></tr>
-          <tr><td>정중어 (정중하게)</td><td class="j">です・ます・ございます</td></tr>
-        </table></div>
-      </div>
-    </details>
-
-    <details>
-      <summary>⑮ 본문 속 꼭 알아둘 표현</summary>
-      <div class="body">
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr data-say="ぼくは まんがが すきです。"><td class="j">～が すきです</td><td>"~을/를 좋아합니다". すきだ 앞에서는 が를 "을/를"로 해석해요. <span class="jp">ぼくは まんがが すきです</span></td></tr>
-          <tr data-say="あ、ねこだ！"><td class="j">あ、명사だ！</td><td>무언가를 발견했을 때. だ를 빼고 <span class="jp">あ、ねこ！</span>도 OK. 남녀 모두 써요</td></tr>
-          <tr data-say="ほんとう？"><td class="j">ほんとう？</td><td>"정말?" 물음표가 있으면 끝을 올려 읽어요</td></tr>
-          <tr data-say="どんな おかしが いいかな"><td class="j">～かな</td><td>혼잣말로 망설일 때(<span class="jp">どんな おかしが いいかな</span>), 부드럽게 말할 때(<span class="jp">いちごの ほうが いいかな</span>)</td></tr>
-          <tr data-say="そうですね。"><td class="j">そうですね</td><td>"그렇군요". そうです(그렇습니다) + ね(동의·확인)</td></tr>
-          <tr data-say="りこちゃんえ"><td class="j">～へ / ～より</td><td>편지에서 받는 사람 <span class="jp">りこちゃんへ</span>(리코에게), 보내는 사람 <span class="jp">ソミより</span>(소미로부터). に·から로 쓰지 않아요</td></tr>
-          <tr data-say="へや"><td class="j">へ 발음</td><td><span class="jp">へや</span>(방)는 [he], 조사 <span class="jp">りこちゃんへ</span>는 [e]</td></tr>
-          <tr data-say="にほん"><td class="j">にほん / にっぽん</td><td>뜻은 같아요. <span class="jp">日本語・日本人</span>은 にほん, <span class="jp">日本代表・日本一</span>은 にっぽん</td></tr>
-          <tr><td>후리가나</td><td>한자 위에 작게 단 읽는 법 (振り仮名). 예: 円(えん)</td></tr>
-        </table></div>
-      </div>
-    </details>
-
-    <div class="group-label">문화</div>
-
-    <details>
-      <summary>⑯ 일본의 집 · 방문 예절</summary>
-      <div class="body">
-        <p>일본 집은 지진에 강한 유연한 목조 구조와, 덥고 습한 날씨에 맞게 바람이 잘 통하는 구조가 특징이에요. 대신 소리와 불에는 약해요.</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td class="j" data-say="いっこだて">いっこだて</td><td>단독 주택. 일본인이 가장 좋아하는 집. 보통 2층에 작은 정원과 주차장. 전용 주차 공간이 있어야 차를 살 수 있어요</td></tr>
-          <tr><td class="j" data-say="マンション">マンション</td><td>맨션 = 우리나라의 중·고층 아파트</td></tr>
-          <tr><td class="j" data-say="アパート">アパート</td><td>아파트 = 2~3층 규모의 작은 공동 주택 (우리나라 연립 주택)</td></tr>
-        </table></div>
-        <p><b>와시쓰(わしつ)</b>: 일본의 전통 방</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td class="j" data-say="たたみ">たたみ</td><td>짚으로 만든 바닥재. 습기·온도 조절이 좋아요. 1장 약 90×180cm, 방 크기를 장 수로 말해요 (1장 = 1畳 じょう)</td></tr>
-          <tr><td class="j" data-say="とこのま">とこのま</td><td>바닥보다 약간 높여 족자나 꽃으로 꾸민 공간</td></tr>
-          <tr><td class="j" data-say="おしいれ">おしいれ</td><td>이불·방석 등을 넣는 수납 공간</td></tr>
-          <tr><td class="j" data-say="こたつ">こたつ</td><td>바닥 난방을 하지 않아서 쓰는 난방 탁자. 탁자 안에 전열 기구, 위에 이불과 나무판</td></tr>
-        </table></div>
-        <p><b>욕실과 화장실</b>: <span class="jp">トイレ</span>(화장실)와 <span class="jp">おふろ</span>(욕실)가 따로 있어요. 매일 욕조에 몸을 담그는데, 몸을 먼저 씻고 들어가서 가족이 같은 물을 순서대로 써요. 욕조에 물을 데우는 기능이 있고, 남은 물은 청소·빨래에 쓰기도 해요. 변기 위에서 손을 씻은 물은 물탱크로 들어가 다시 쓰여요.</p>
-        <p><b>비상 대비용품</b>: 일본은 '불의 고리'라 불리는 환태평양 조산대에 있어 지진과 화산 활동이 잦아요. 그래서 현관에 비상 대비용품을 준비해 둬요.</p>
-        <p><b>방문 예절</b></p>
-        <ul class="dots-list">
-          <li>약속을 미리 하고 방문하기, 작은 선물(<span class="jp">てみやげ</span>: 방문할 때 손수 들고 가는 소소한 먹거리, 手 = 손) 준비하기</li>
-          <li>현관에서 신발 코가 입구 쪽을 향하게 벗어 놓기</li>
-          <li>와시쓰에 들어갈 때는 슬리퍼 벗기</li>
-          <li>문턱, 다다미 끝부분, 방석은 밟지 않기</li>
-        </ul>
-        <p><b>더 알아보기 O / X</b></p>
-        <div class="ex-list" data-ex="oxHome"></div>
-        <p class="small-note">일본 집이 잘 보이는 애니메이션: 이웃집 토토로, 코쿠리코 언덕에서, 귀를 기울이면, 짱구는 못말려</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>⑰ 선물 · 화폐 · 소비세 · 결제</summary>
-      <div class="body">
-        <p><b>선물 문화</b> (교과서 76쪽 + 수업 필기)</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td class="j" data-say="おみやげ">おみやげ</td><td>여행지에서 기념으로 사 온 과자나 지역 특산물</td></tr>
-          <tr><td class="j" data-say="プレゼント">プレゼント</td><td>생일 같은 특별한 날을 위한 선물</td></tr>
-          <tr><td class="j" data-say="てみやげ">てみやげ</td><td>가정 방문 때 손수(手 = 손) 들고 가는 소소한 먹거리 (수업 필기)</td></tr>
-        </table></div>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><th>지역</th><th>대표 특산품 (오미야게)</th></tr>
-          <tr><td>北海道 (홋카이도)</td><td>白い恋人 (화이트 초콜릿 쿠키)</td></tr>
-          <tr><td>東京 (도쿄)</td><td>東京ばな奈 (바나나 모양 카스텔라)</td></tr>
-          <tr><td>長崎 (나가사키)</td><td>長崎カステラ (카스텔라)</td></tr>
-          <tr><td>広島 (히로시마)</td><td>もみじ饅頭 (단풍잎 모양 만주)</td></tr>
-          <tr><td>京都 (교토)</td><td>八つ橋 (야츠하시 떡과자)</td></tr>
-          <tr><td>静岡 (시즈오카)</td><td>うなぎパイ (장어 파이)</td></tr>
-        </table></div>
-        <p><b>일본의 공예품</b>: <span class="jp">まねきねこ</span>(복을 부르는 고양이), <span class="jp">おまもり</span>(부적), <span class="jp">だるま</span>(소원을 빌며 한쪽 눈을 그리는 오뚝이), <span class="jp">てまり</span>(색실로 수놓은 공), <span class="jp">こけし</span>(동북 지방의 둥근 머리 목각 인형)</p>
-        <p><b>화폐</b>: 지폐 4종류(1,000·2,000·5,000·10,000엔)와 동전 6종류(1·5·10·50·100·500엔). 5엔과 50엔 동전에는 구멍이 있어요. 2024년에 20년 만에 새 지폐가 나왔어요.</p>
-        <p><b>동전의 발행 연도</b> (수업 필기): 일본 동전에는 만든 해(발행 연도)가 새겨져 있는데, 2024년 같은 서기가 아니라 <b>연호</b>로 적어요. 예: <span class="jp">大正(たいしょう) 3年</span> = 1914년. 요즘 동전에는 <span class="jp">平成(へいせい)</span>, <span class="jp">令和(れいわ)</span>가 많아요.</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td>1,000엔</td><td>기타사토 시바사부로 (의학자·세균학자), 뒷면 가나가와의 파도</td></tr>
-          <tr><td>5,000엔</td><td>쓰다 우메코 (여성 교육의 선구자), 뒷면 등나무꽃</td></tr>
-          <tr><td>10,000엔</td><td>시부사와 에이이치 (근대 경제의 아버지), 뒷면 도쿄역</td></tr>
-          <tr><td>2,000엔</td><td>오키나와 슈리성의 슈레이몬 (2004년에 발행 중단)</td></tr>
-        </table></div>
-        <p><b>소비세</b>: 물건값의 10%를 소비세로 더 내요. 식품은 8%. 카페 음료는 가게에서 마시면 10%, 포장하면 8%. 1989년에 처음 생겼고, 2021년부터는 세금을 포함한 총액을 꼭 표시해요. <span class="jp">200円(税込216円)</span> = 세금 포함 216엔.</p>
-        <p><b>결제 방법</b>: 신용 카드만큼 현금도 많이 써서 동전 지갑을 들고 다니는 사람이 많아요. 지하철·버스는 Suica, PASMO 같은 IC카드로 타요.</p>
-        <p><b>더 알아보기 O / X</b></p>
-        <div class="ex-list" data-ex="oxMoney"></div>
-      </div>
-    </details>
-
-    <details>
-      <summary>⑱ 함께 하기 · 생각 잇기</summary>
-      <div class="body">
-        <p><b>형용사 박자 게임</b> (3과): 4명이 한 모둠이 되어 형용사(まるい・かわいい・すきだ・きれいだ・じょうずだ)로 팀 이름을 정해요. 8박자 리듬에 맞춰, 선생님이 팀 이름과 숫자를 말하면 그 수만큼 팀 이름을 말해요. 예: <span class="jp">まるい さん</span> → <span class="jp">まるい まるい まるい</span></p>
-        <p><b>환경 히라가나 5행시</b> (3과): 오십음도의 한 행(예: あいうえお)을 골라 환경을 지키는 방법으로 5행시를 지어요. 일본은 절수형 변기, 욕조 덮개, 에코스쿨(태양광·LED, 빗물로 화장실 물 내리기, 목재 학교) 등으로 에너지를 아껴요.</p>
-        <p><b>일본어 입력하기</b> (4과): 휴대폰·컴퓨터에 일본어 키보드를 추가하고 로마자로 입력해요.</p>
-        <div class="tbl-wrap"><table class="ctbl">
-          <tr><td class="j">ん</td><td>nn (예: <span class="jp">ほん</span> honn)</td></tr>
-          <tr><td>촉음 っ</td><td>뒤 글자의 자음을 두 번 (<span class="jp">けっせき</span> kesseki, <span class="jp">いっぱい</span> ippai)</td></tr>
-          <tr><td>조사 は・へ・を</td><td>쓰는 대로 ha·he·wo (<span class="jp">これは</span> koreha, <span class="jp">ソミちゃんへ</span> somichannhe)</td></tr>
-          <tr><td>장음</td><td>글자 그대로 (<span class="jp">ありがとう</span> arigatou)</td></tr>
-          <tr><td>가타카나·한자</td><td>히라가나로 입력한 뒤 스페이스 바로 변환</td></tr>
-        </table></div>
-        <p><b>지역 캐릭터(ゆるキャラ)</b> (4과): 지역 홍보용 귀여운 캐릭터. <span class="jp">くまモン</span>(구마모토현, 곰 くま), <span class="jp">みきゃん</span>(에히메현, みかん + 강아지 소리 キャン), <span class="jp">チーバくん</span>(지바현, 옆모습이 지바현 지도 모양), <span class="jp">しかまろくん</span>(나라시, 사슴). 조건: 향토애가 담긴 메시지, 어설프고 독특한 행동, 사랑스럽고 느슨한 모습.</p>
-        <p><b>てるてる坊主(데루테루보즈)</b>: 맑은 날을 빌며 창가에 매다는 인형. 장마철(6~7월)의 상징이에요. 비를 바랄 때는 거꾸로 매달아요.</p>
-      </div>
-    </details>
-
-    <div class="group-label">5과 · 6과 (~103쪽)</div>
-
-    <details>
-      <summary>⑲ 위치 말 · あります / います <small>5과</small></summary>
+      <summary><span class="cno">3</span><span class="ctitle">위치 말 · あります / います</span><span class="ctag">5과</span></summary>
       <div class="body">
         <div class="tbl-wrap"><table class="ctbl tight">
           <tr><td class="j" data-say="うえ">上 うえ</td><td>위</td><td class="j" data-say="した">下 した</td><td>아래</td></tr>
@@ -1073,9 +882,8 @@
         <div class="rule">있다(あります·います)·하겠다(～に します)는 <span class="jp">に</span>만! 편지 받는 사람은 <span class="jp">へ</span>만! 가다·오다는 둘 다 OK</div>
       </div>
     </details>
-
     <details>
-      <summary>⑳ 선택 표현 ～に します <small>5과</small></summary>
+      <summary><span class="cno">4</span><span class="ctitle">선택 표현 ～に します</span><span class="ctag">5과</span></summary>
       <div class="body">
         <div class="rule">무엇으로 할지 물을 때 <span class="jp">何(なに)に しますか</span> → <span class="jp">～に します</span></div>
         <div class="ex">
@@ -1086,31 +894,66 @@
         <p><b>何 읽기</b>: <span class="jp">何に</span>는 <b>なに</b>, <span class="jp">何時・何ですか・何ようび</span>는 <b>なん</b>. 한자 쓰기 문제에 "何 = なん·なに"로 나와요.</p>
       </div>
     </details>
-
     <details>
-      <summary>㉑ 형용사 연결형 · 부정형 <small>5과</small></summary>
+      <summary><span class="cno">5</span><span class="ctitle">본문 속 꼭 알아둘 표현</span><span class="ctag">3·4과</span></summary>
       <div class="body">
-        <div class="tbl-wrap"><table class="ctbl tight">
-          <tr><th></th><th>연결형 (~하고)</th><th>부정 정중형 (~지 않습니다)</th></tr>
-          <tr data-say="からくて"><td>い형용사<br><small class="jp f">い → くて / く ないです</small></td><td class="j">から<em>くて</em></td><td class="j">から<em>く ないです</em><br>= から<em>く ありません</em></td></tr>
-          <tr data-say="しずかで"><td>な형용사<br><small class="jp f">だ → で / じゃ ないです</small></td><td class="j">しずか<em>で</em></td><td class="j">しずか<em>じゃ ないです</em><br>= しずか<em>じゃ ありません</em></td></tr>
-          <tr data-say="よくて"><td>いい (예외)</td><td class="j"><em>よ</em>くて</td><td class="j"><em>よ</em>く ないです</td></tr>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr data-say="ぼくは まんがが すきです。"><td class="j">～が すきです</td><td>"~을/를 좋아합니다". すきだ 앞에서는 が를 "을/를"로 해석해요. <span class="jp">ぼくは まんがが すきです</span></td></tr>
+          <tr data-say="あ、ねこだ！"><td class="j">あ、명사だ！</td><td>무언가를 발견했을 때. だ를 빼고 <span class="jp">あ、ねこ！</span>도 OK. 남녀 모두 써요</td></tr>
+          <tr data-say="ほんとう？"><td class="j">ほんとう？</td><td>"정말?" 물음표가 있으면 끝을 올려 읽어요</td></tr>
+          <tr data-say="どんな おかしが いいかな"><td class="j">～かな</td><td>혼잣말로 망설일 때(<span class="jp">どんな おかしが いいかな</span>), 부드럽게 말할 때(<span class="jp">いちごの ほうが いいかな</span>)</td></tr>
+          <tr data-say="そうですね。"><td class="j">そうですね</td><td>"그렇군요". そうです(그렇습니다) + ね(동의·확인)</td></tr>
+          <tr data-say="りこちゃんえ"><td class="j">～へ / ～より</td><td>편지에서 받는 사람 <span class="jp">りこちゃんへ</span>(리코에게), 보내는 사람 <span class="jp">ソミより</span>(소미로부터). に·から로 쓰지 않아요</td></tr>
+          <tr data-say="へや"><td class="j">へ 발음</td><td><span class="jp">へや</span>(방)는 [he], 조사 <span class="jp">りこちゃんへ</span>는 [e]</td></tr>
+          <tr data-say="にほん"><td class="j">にほん / にっぽん</td><td>뜻은 같아요. <span class="jp">日本語・日本人</span>은 にほん, <span class="jp">日本代表・日本一</span>은 にっぽん</td></tr>
+          <tr><td>후리가나</td><td>한자 위에 작게 단 읽는 법 (振り仮名). 예: 円(えん)</td></tr>
         </table></div>
-        <p><span class="jp">ありません</span>은 <span class="jp">ないです</span>보다 더 정중한 말이에요. <span class="jp">いくて・いく ないです</span>는 ✕.</p>
-        <div class="ex">
-          <div data-say="やすくて おいしいです。"><div class="j">安くて おいしいです。</div><div class="k">싸고 맛있습니다.</div></div>
-          <div data-say="おもくて おおきいです。"><div class="j">おもくて 大きいです。</div><div class="k">무겁고 큽니다.</div></div>
-          <div data-say="しずかで きれいです。"><div class="j">しずかで きれいです。</div><div class="k">조용하고 깨끗합니다.</div></div>
-          <div data-say="この ラーメンは からいですか。いいえ、からく ないです。"><div class="j">この ラーメンは からいですか。 ― いいえ、からく ないです。</div><div class="k">이 라멘은 맵습니까? ― 아니요, 맵지 않습니다.</div></div>
-        </div>
-        <p><b>あまり / ぜんぜん + 부정</b>: <span class="jp">あまり 高く ないです</span> (그다지 비싸지 않습니다), <span class="jp">ぜんぜん からく ないです</span> (전혀 맵지 않습니다). 뒤에 꼭 부정이 와요.</p>
-        <p><b>함정</b>: <span class="jp">とくいだ</span>(잘하다)는 い로 끝나 보이지만 な형용사 → <span class="jp">とくいで / とくいじゃ ないです</span>. <span class="jp">好きだ</span> → <span class="jp">あまり 好きじゃ ないです</span>.</p>
-        <p><b>같은 뜻으로 바꾸기</b> (5과 확인하기): <span class="jp">大きくて おもいです = おもくて 大きいです</span>, <span class="jp">しんせつで えいごが とくいです = えいごが とくいで しんせつです</span></p>
       </div>
     </details>
+    </div>
 
+    <div class="cgroup" data-g="num" hidden>
+      <div class="cg-head"><b>숫자·시간</b><span>개수·가격 읽기와 시간·요일. 소리가 바뀌는 숫자를 조심!</span><button class="tog" data-expand>모두 펼치기</button></div>
     <details>
-      <summary>㉒ 시간 · 요일 <small>6과 98~100쪽</small></summary>
+      <summary><span class="cno">1</span><span class="ctitle">개수 · 숫자 · 가격</span><span class="ctag">4과</span></summary>
+      <div class="body">
+        <p><b>개수 세기</b> (1~5는 교과서, 6~10과 ～こ는 정리하기·지도서 보충)</p>
+        <div class="rule">수업 필기: <b>개수 표현(조수사) ～こ로 세기</b> = 원래 세던 숫자(<span class="jp">いち・に・さん…</span>) + <span class="jp">こ</span>. 1개는 <span class="jp">いちこ</span>가 아니라 <span class="jp">いっこ</span>! (6·8·10개도 <span class="jp">ろっこ・はっこ・じゅっこ</span>로 바뀌어요)</div>
+        <div class="tbl-wrap"><table class="ctbl count">
+          <tr><th></th><th>고유 수사</th><th>～こ(個)</th></tr>
+          <tr><td>1</td><td class="j" data-say="ひとつ">ひとつ</td><td class="j" data-say="いっこ"><em>いっ</em>こ</td></tr>
+          <tr><td>2</td><td class="j" data-say="ふたつ">ふたつ</td><td class="j" data-say="にこ">にこ</td></tr>
+          <tr><td>3</td><td class="j" data-say="みっつ">みっつ</td><td class="j" data-say="さんこ">さんこ</td></tr>
+          <tr><td>4</td><td class="j" data-say="よっつ">よっつ</td><td class="j" data-say="よんこ">よんこ</td></tr>
+          <tr><td>5</td><td class="j" data-say="いつつ">いつつ</td><td class="j" data-say="ごこ">ごこ</td></tr>
+          <tr><td>6</td><td class="j" data-say="むっつ">むっつ</td><td class="j" data-say="ろっこ"><em>ろっ</em>こ</td></tr>
+          <tr><td>7</td><td class="j" data-say="ななつ">ななつ</td><td class="j" data-say="ななこ">ななこ</td></tr>
+          <tr><td>8</td><td class="j" data-say="やっつ">やっつ</td><td class="j" data-say="はっこ"><em>はっ</em>こ</td></tr>
+          <tr><td>9</td><td class="j" data-say="ここのつ">ここのつ</td><td class="j" data-say="きゅうこ">きゅうこ</td></tr>
+          <tr><td>10</td><td class="j" data-say="とお">とお</td><td class="j" data-say="じゅっこ"><em>じゅっ</em>こ</td></tr>
+          <tr><td>?</td><td class="j" data-say="いくつ">いくつ 몇 개</td><td></td></tr>
+        </table></div>
+        <div class="ex">
+          <div data-say="ももを ひとつ ください。"><div class="j">ももを ひとつ ください。</div><div class="k">복숭아를 한 개 주세요. (원하는 것 + を + ください)</div></div>
+          <div data-say="かきを よっつ ください。"><div class="j">かきを よっつ ください。</div><div class="k">감을 네 개 주세요.</div></div>
+          <div data-say="かさを ください。"><div class="j">かさを ください。</div><div class="k">우산을 주세요.</div></div>
+        </div>
+        <p><b>숫자 읽기</b>: 빨간 숫자는 발음이 바뀌어요! 3·6·8을 특히 조심하세요. (수업 필기 ★: 300·600·800·3,000·6,000)</p>
+        <p>만 단위: 10,000은 <span class="jp">いちまん</span>(いち 필수), 20,000은 <span class="jp">にまん</span> (수업 필기)</p>
+        <div id="numTable"></div>
+        <p><b>가격 묻고 답하기</b>: 일본 돈의 단위는 <span class="jp">円</span>(えん), 기호는 <b>￥</b>.</p>
+        <div class="ex">
+          <div data-say="すみません。ペンは いくらですか。"><div class="j">すみません。ペンは いくらですか。</div><div class="k">여기요. 펜은 얼마입니까?</div></div>
+          <div data-say="さんびゃくえんです。"><div class="j">300円です。(さんびゃくえん)</div><div class="k">300엔입니다.</div></div>
+          <div data-say="はしは ろっぴゃくえんです。"><div class="j">はしは 600円です。(ろっぴゃくえん)</div><div class="k">젓가락은 600엔입니다.</div></div>
+          <div data-say="ほんは はっぴゃくえんです。"><div class="j">本は 800円です。(はっぴゃくえん)</div><div class="k">책은 800엔입니다.</div></div>
+          <div data-say="ぼうしは せんごひゃくえんです。"><div class="j">ぼうしは 1,500円です。(せんごひゃくえん)</div><div class="k">모자는 1,500엔입니다.</div></div>
+        </div>
+        <p>퀴즈 탭의 <b>가격 읽기</b>로 더 연습할 수 있어요.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="cno">2</span><span class="ctitle">시간 · 요일</span><span class="ctag">6과 98~100쪽</span></summary>
       <div class="body">
         <p><b>학습 목표</b> (98쪽 + 수업 필기): 시간·<b>요일</b>을 묻고 답하기, 동사의 <b>1·2·3그룹</b>, <b>ます·ました형</b></p>
         <div class="rule"><span class="jp">何</span> 뒤에 명사가 오면 <b>なん</b>: <span class="jp">何時(なんじ)・何ようび(なんようび)</span> (수업 필기) ↔ <span class="jp">何に しますか</span>는 なに</div>
@@ -1132,9 +975,12 @@
         <p><b>교통</b> (98쪽 사진 · 수업 필기): 땅 위로 다니는 전철은 <span class="jp">でんしゃ(電車)</span>, 땅 밑으로 다니는 지하철은 <span class="jp">ちかてつ(地下鉄)</span>. 사진은 도쿄를 둥글게 도는 초록색 야마노테선 전철이에요.</p>
       </div>
     </details>
+    </div>
 
+    <div class="cgroup" data-g="verb" hidden>
+      <div class="cg-head"><b>동사</b><span>동사 그룹 나누기와 ます·ました형 (6과 102~103쪽).</span><button class="tog" data-expand>모두 펼치기</button></div>
     <details id="verbDetails">
-      <summary>㉓ 동사 그룹 · ます형 <small>6과 102~103쪽</small></summary>
+      <summary><span class="cno">1</span><span class="ctitle">동사 그룹 · ます형</span><span class="ctag">6과 102~103쪽</span></summary>
       <div class="body">
         <div class="tbl-wrap"><table class="ctbl tight">
           <tr><th>그룹</th><th>모양</th><th>예</th></tr>
@@ -1167,9 +1013,75 @@
         <p><b>심화 (교과서 밖)</b>: 2그룹처럼 생겼지만 <b>1그룹인 예외 동사</b>가 있어요. <span class="jp">帰る(かえる) → かえります</span>, <span class="jp">入る(はいる) → はいります</span>, <span class="jp">走る・知る・切る</span>. (<span class="jp">着る</span> 입다는 2그룹 → きます) 부정 <span class="jp">～ません</span>, 과거 부정 <span class="jp">～ませんでした</span>도 함께 알아 두면 좋아요.</p>
       </div>
     </details>
+    </div>
 
+    <div class="cgroup" data-g="greet" hidden>
+      <div class="cg-head"><b>인사·호칭</b><span>상황별 인사말과 가족·이름 부르는 말.</span><button class="tog" data-expand>모두 펼치기</button></div>
     <details>
-      <summary>㉔ 5과 표현: 환영 · 식사</summary>
+      <summary><span class="cno">1</span><span class="ctitle">인사말 짝꿍 · 어원 · ございます</span><span class="ctag">3·4과</span></summary>
+      <div class="body">
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><th>상황</th><th>하는 사람</th><th>받는 사람</th></tr>
+          <tr><td>집을 나갈 때</td><td><span class="jp say" data-say="いってきます">いってきます</span><br>다녀오겠습니다</td><td><span class="jp say" data-say="いってらっしゃい">いってらっしゃい</span><br>잘 다녀와</td></tr>
+          <tr><td>집에 돌아왔을 때</td><td><span class="jp say" data-say="ただいま">ただいま</span><br>다녀왔습니다</td><td><span class="jp say" data-say="おかえり">おかえり(なさい)</span><br>잘 다녀왔니?</td></tr>
+          <tr><td>남의 집에 갈 때</td><td><span class="jp say" data-say="おじゃまします">おじゃまします</span><br>실례합니다</td><td><span class="jp say" data-say="いらっしゃい">いらっしゃい</span><br>어서 와</td></tr>
+        </table></div>
+        <p><b>어원을 알면 안 헷갈려요</b></p>
+        <div class="ox">
+          <div><span class="jp">いって</span>(<span class="jp">いく</span> 가다) + <span class="jp">きます</span>(<span class="jp">くる</span> 오다) = 갔다 오겠습니다</div>
+          <div><span class="jp">お</span> + <span class="jp">かえり</span>(<span class="jp">かえる</span> 돌아오다) = 잘 다녀왔니? 윗사람에게는 <span class="jp">おかえりなさい</span></div>
+          <div><span class="jp">おじゃまします</span>의 <span class="jp">じゃま</span>(邪魔)는 "방해". 남의 공간에 들어가 방해가 될까 하는 겸손한 말이에요. 회사·교무실 같은 곳에서는 <span class="jp">しつれいします</span>(失礼します).</div>
+          <div>집에 온 손님에게는 <span class="jp">いらっしゃい</span>, 가게·식당에서 점원은 <span class="jp">いらっしゃいませ</span>.</div>
+        </div>
+        <p><b>～ございます를 붙이면 정중해져요</b></p>
+        <div class="tbl-wrap"><table class="ctbl tight">
+          <tr><th>친구·아랫사람에게</th><th>윗사람·처음 만난 사람에게</th></tr>
+          <tr><td class="j" data-say="おはよう">おはよう 안녕</td><td class="j" data-say="おはようございます">おはよう<em>ございます</em> 안녕하세요</td></tr>
+          <tr><td class="j" data-say="おめでとう">おめでとう 축하해</td><td class="j" data-say="おめでとうございます">おめでとう<em>ございます</em> 축하합니다</td></tr>
+          <tr><td class="j" data-say="ありがとう">ありがとう 고마워</td><td class="j" data-say="ありがとうございます">ありがとう<em>ございます</em> 고맙습니다</td></tr>
+        </table></div>
+        <p><span class="jp">おめでとう・ありがとう</span>는 형용사 <span class="jp">めでたい</span>(경사스럽다)·<span class="jp">ありがたい</span>(고맙다)에서 나온 말이에요.</p>
+        <div class="ex">
+          <div data-say="たんじょうび おめでとう。ありがとう。"><div class="j">A たんじょうび おめでとう。 B ありがとう。</div><div class="k">생일 축하해. / 고마워. (にゅうがく 입학, ごうかく 합격, そつぎょう 졸업도 같은 방법)</div></div>
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary><span class="cno">2</span><span class="ctitle">どうぞ · すみません 여러 가지 뜻</span><span class="ctag">4과</span></summary>
+      <div class="body">
+        <p><b class="jp">どうぞ</b>는 무언가를 권할 때 쓰는 공손한 말이에요.</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td>음식을 권할 때</td><td>드세요</td></tr>
+          <tr><td>손님이 들어올 때</td><td>들어오세요</td></tr>
+          <tr><td>자리를 권할 때</td><td>앉으세요</td></tr>
+          <tr><td>물건을 건넬 때</td><td>받으세요</td></tr>
+        </table></div>
+        <p><b class="jp">すみません</b>은 '상대에게 폐를 끼쳐 미안하다'는 마음이 공통으로 들어 있어요.</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td>사과할 때</td><td>미안합니다</td></tr>
+          <tr><td>사람을 부를 때 (가게에서 점원을 부를 때)</td><td>여기요, 저기요</td></tr>
+          <tr><td>도움을 받았을 때</td><td>감사합니다</td></tr>
+        </table></div>
+        <p>어원은 <span class="jp">すむ(済む)</span>의 부정형이에요. <b>수업 필기</b>: すむ = ① 끝나다 ② 면목이 서다 → すみません은 "(일이) 끝나지 않다, 면목이 서지 않다"는 마음이에요. 말할 때는 <span class="jp">すいません</span>이라고도 하지만, 정중한 사과에는 <span class="jp">すみません</span>.</p>
+        <p><b>☆ 사과 표현</b> (수업 필기, 아래로 갈수록 정중)</p>
+        <div class="tbl-wrap"><table class="ctbl tight">
+          <tr data-say="ごめん"><td class="j">ごめん</td><td>미안 (친구끼리, 가장 가벼움)</td></tr>
+          <tr data-say="すみません"><td class="j">すみません</td><td>미안합니다</td></tr>
+          <tr data-say="ごめんなさい"><td class="j">ごめんなさい</td><td>미안합니다</td></tr>
+          <tr data-say="もうしわけございません"><td class="j">もうしわけ ございません<br><small>申し訳ございません</small></td><td>정말 죄송합니다 (가장 정중: 손님·윗사람에게)</td></tr>
+        </table></div>
+        <p><b>필기 확인 문제</b></p>
+        <div class="ex-list" data-ex="memo"></div>
+        <p><b>경어의 3종류</b> (지도서 보충)</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td>존경어 (상대를 높임)</td><td class="j">いらっしゃる・めしあがる</td></tr>
+          <tr><td>겸양어 (나를 낮춤)</td><td class="j">わたくし・うかがう</td></tr>
+          <tr><td>정중어 (정중하게)</td><td class="j">です・ます・ございます</td></tr>
+        </table></div>
+      </div>
+    </details>
+    <details>
+      <summary><span class="cno">3</span><span class="ctitle">5과 표현: 환영 · 식사</span><span class="ctag">5과</span></summary>
       <div class="body">
         <div class="tbl-wrap"><table class="ctbl tight">
           <tr data-say="にほんえ ようこそ"><td class="j">ようこそ</td><td>환영합니다. <span class="jp">日本へ ようこそ！</span> 어원은 よく(来た). 정중하게는 ようこそ いらっしゃいました</td></tr>
@@ -1180,9 +1092,120 @@
         </table></div>
       </div>
     </details>
-
     <details>
-      <summary>㉕ 5과 문화: 식사 예절 · 음식</summary>
+      <summary><span class="cno">4</span><span class="ctitle">가족 호칭</span><span class="ctag">3과</span></summary>
+      <div class="body">
+        <p>일본어는 <b>누구의 가족이냐</b>, <b>누구에게 말하느냐</b>에 따라 부르는 말이 달라요. 남에게 내 가족을 말할 때는 윗사람(아버지·어머니)이라도 높이지 않아요.</p>
+        <div class="tbl-wrap"><table class="ctbl tight">
+          <tr><th></th><th>남에게 말하는<br>내 가족</th><th>남의<br>가족</th><th>내 가족을<br>직접 부를 때</th></tr>
+          <tr><td>아버지</td><td class="j" data-say="ちち">ちち</td><td class="j" data-say="おとうさん">おとうさん</td><td class="j" data-say="おとうさん">おとうさん</td></tr>
+          <tr><td>어머니</td><td class="j" data-say="はは">はは</td><td class="j" data-say="おかあさん">おかあさん</td><td class="j" data-say="おかあさん">おかあさん</td></tr>
+          <tr><td>형·오빠</td><td class="j" data-say="あに">あに</td><td class="j" data-say="おにいさん">おにいさん</td><td class="j" data-say="おにいちゃん">おにいちゃん</td></tr>
+          <tr><td>누나·언니</td><td class="j" data-say="あね">あね</td><td class="j" data-say="おねえさん">おねえさん</td><td class="j" data-say="おねえちゃん">おねえちゃん</td></tr>
+          <tr><td>남동생</td><td class="j" data-say="おとうと">おとうと</td><td class="j" data-say="おとうとさん">おとうとさん</td><td>이름</td></tr>
+          <tr><td>여동생</td><td class="j" data-say="いもうと">いもうと</td><td class="j" data-say="いもうとさん">いもうとさん</td><td>이름</td></tr>
+        </table></div>
+        <ul class="dots-list">
+          <li>형제·자매 호칭에는 '누나/언니'처럼 말하는 사람의 성별 구별이 없어요.</li>
+          <li><b>수업 필기</b>: 남에게 <b>내 가족</b>을 소개할 때는 <b>겸양어</b>(낮춤: <span class="jp">ちち・はは・あに…</span>), <b>다른 사람의 가족</b>을 말할 때, 그리고 <b>다른 사람이나 내 가족을 부를 때</b>는 <b>존경어</b>(높임: <span class="jp">おとうさん・おかあさん…</span>).</li>
+          <li><b>お 생략</b>: <span class="jp">おとうさん・おかあさん・おにいさん・おねえさん</span>은 앞의 <span class="jp">お</span>를 빼도 돼요 (<span class="jp">とうさん・かあさん・にいさん・ねえさん</span>). 하지만 <span class="jp">おとうとさん</span>은 <b>생략 ✕</b> — <span class="jp">おとうと</span>의 <span class="jp">お</span>는 원래 단어의 일부예요.</li>
+          <li><span class="jp">わたし</span>(나)에는 높이는 말이 없어요.</li>
+          <li>직접 부를 때는 <span class="jp">お</span>를 빼거나(<span class="jp">かあさん</span>) <span class="jp">ちゃん</span>을 붙이기도 해요(<span class="jp">とうちゃん</span>). 아빠·엄마는 <span class="jp">パパ・ママ</span>.</li>
+          <li>장음 주의: <span class="jp">おとうさん・おかあさん・おにいさん・おねえさん・おとうと・いもうと</span></li>
+        </ul>
+        <div class="ex">
+          <div data-say="わたしの ちちです。"><div class="j">わたしの ちちです。</div><div class="k">나의 아버지입니다.</div></div>
+          <div data-say="はるとさんの おにいさんです。"><div class="j">はるとさんの おにいさんです。</div><div class="k">하루토 씨의 형입니다.</div></div>
+          <div data-say="ソミさんの おねえさんですか。はい、わたしの あねです。"><div class="j">ソミさんの おねえさんですか。 ― はい、わたしの あねです。</div><div class="k">소미 씨의 언니입니까? ― 네, 저의 언니입니다.</div></div>
+          <div data-say="りこさんの おとうさんと おかあさんですか。はい、わたしの ちちと ははです。"><div class="j">りこさんの おとうさんと おかあさんですか。 ― はい、わたしの ちちと ははです。</div><div class="k">리코 씨의 아버지와 어머니입니까? ― 네, 저의 아버지와 어머니입니다.</div></div>
+          <div data-say="わたしの かぞくは ちちと ははと おとうとと わたしです。"><div class="j">わたしの かぞくは ちちと ははと おとうとと わたしです。</div><div class="k">저의 가족은 아버지와 어머니와 남동생과 저입니다.</div></div>
+        </div>
+        <p>조사 <span class="jp">の</span>는 "~의", <span class="jp">と</span>는 "~와/과".</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="cno">5</span><span class="ctitle">이름 호칭: 様・さん・ちゃん・くん</span><span class="ctag">3과</span></summary>
+      <div class="body">
+        <p>일본인은 보통 <b>성(名字)에 さん</b>을 붙여 불러요. 친하면 이름에 さん·ちゃん을, 친한 남자에게는 くん을 붙이기도 해요.</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td class="j" data-say="さま">～様(さま)</td><td>가장 높은 말. 공적인 상황: <span class="jp">お客様</span>(손님), 공적인 메일 <span class="jp">中沢ゆきこ様</span></td></tr>
+          <tr><td class="j" data-say="さん">～さん</td><td>일상의 기본 호칭: 윗사람(<span class="jp">山田さん、お元気ですか</span>), 거리가 있는 사람, 처음 만난 사람(<span class="jp">キム・ヨンヒさんですか</span>), 가족 호칭(<span class="jp">お父さん</span>)</td></tr>
+          <tr><td class="j" data-say="ちゃん">～ちゃん</td><td>さん보다 친한 사이. 어린아이나 여성에게 많이 써요 (<span class="jp">なみちゃん！</span>)</td></tr>
+          <tr><td class="j" data-say="くん">～くん(君)</td><td>주로 남성, 나보다 어린 사람이나 친구 (<span class="jp">ゆうとくん！</span>)</td></tr>
+          <tr><td class="j" data-say="せんぱい">せんぱい</td><td>선배. 3·4과 본문에서 리코가 하루토를 부르는 말</td></tr>
+        </table></div>
+        <p>자기 이름에는 さん을 붙이지 않아요.</p>
+      </div>
+    </details>
+    </div>
+
+    <div class="cgroup" data-g="culture" hidden>
+      <div class="cg-head"><b>문화</b><span>교과서 문화 쪽과 수업 필기.</span><button class="tog" data-expand>모두 펼치기</button></div>
+    <details>
+      <summary><span class="cno">1</span><span class="ctitle">일본의 집 · 방문 예절</span><span class="ctag">3과</span></summary>
+      <div class="body">
+        <p>일본 집은 지진에 강한 유연한 목조 구조와, 덥고 습한 날씨에 맞게 바람이 잘 통하는 구조가 특징이에요. 대신 소리와 불에는 약해요.</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td class="j" data-say="いっこだて">いっこだて</td><td>단독 주택. 일본인이 가장 좋아하는 집. 보통 2층에 작은 정원과 주차장. 전용 주차 공간이 있어야 차를 살 수 있어요</td></tr>
+          <tr><td class="j" data-say="マンション">マンション</td><td>맨션 = 우리나라의 중·고층 아파트</td></tr>
+          <tr><td class="j" data-say="アパート">アパート</td><td>아파트 = 2~3층 규모의 작은 공동 주택 (우리나라 연립 주택)</td></tr>
+        </table></div>
+        <p><b>와시쓰(わしつ)</b>: 일본의 전통 방</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td class="j" data-say="たたみ">たたみ</td><td>짚으로 만든 바닥재. 습기·온도 조절이 좋아요. 1장 약 90×180cm, 방 크기를 장 수로 말해요 (1장 = 1畳 じょう)</td></tr>
+          <tr><td class="j" data-say="とこのま">とこのま</td><td>바닥보다 약간 높여 족자나 꽃으로 꾸민 공간</td></tr>
+          <tr><td class="j" data-say="おしいれ">おしいれ</td><td>이불·방석 등을 넣는 수납 공간</td></tr>
+          <tr><td class="j" data-say="こたつ">こたつ</td><td>바닥 난방을 하지 않아서 쓰는 난방 탁자. 탁자 안에 전열 기구, 위에 이불과 나무판</td></tr>
+        </table></div>
+        <p><b>욕실과 화장실</b>: <span class="jp">トイレ</span>(화장실)와 <span class="jp">おふろ</span>(욕실)가 따로 있어요. 매일 욕조에 몸을 담그는데, 몸을 먼저 씻고 들어가서 가족이 같은 물을 순서대로 써요. 욕조에 물을 데우는 기능이 있고, 남은 물은 청소·빨래에 쓰기도 해요. 변기 위에서 손을 씻은 물은 물탱크로 들어가 다시 쓰여요.</p>
+        <p><b>비상 대비용품</b>: 일본은 '불의 고리'라 불리는 환태평양 조산대에 있어 지진과 화산 활동이 잦아요. 그래서 현관에 비상 대비용품을 준비해 둬요.</p>
+        <p><b>방문 예절</b></p>
+        <ul class="dots-list">
+          <li>약속을 미리 하고 방문하기, 작은 선물(<span class="jp">てみやげ</span>: 방문할 때 손수 들고 가는 소소한 먹거리, 手 = 손) 준비하기</li>
+          <li>현관에서 신발 코가 입구 쪽을 향하게 벗어 놓기</li>
+          <li>와시쓰에 들어갈 때는 슬리퍼 벗기</li>
+          <li>문턱, 다다미 끝부분, 방석은 밟지 않기</li>
+        </ul>
+        <p><b>더 알아보기 O / X</b></p>
+        <div class="ex-list" data-ex="oxHome"></div>
+        <p class="small-note">일본 집이 잘 보이는 애니메이션: 이웃집 토토로, 코쿠리코 언덕에서, 귀를 기울이면, 짱구는 못말려</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="cno">2</span><span class="ctitle">선물 · 화폐 · 소비세 · 결제</span><span class="ctag">4과</span></summary>
+      <div class="body">
+        <p><b>선물 문화</b> (교과서 76쪽 + 수업 필기)</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td class="j" data-say="おみやげ">おみやげ</td><td>여행지에서 기념으로 사 온 과자나 지역 특산물</td></tr>
+          <tr><td class="j" data-say="プレゼント">プレゼント</td><td>생일 같은 특별한 날을 위한 선물</td></tr>
+          <tr><td class="j" data-say="てみやげ">てみやげ</td><td>가정 방문 때 손수(手 = 손) 들고 가는 소소한 먹거리 (수업 필기)</td></tr>
+        </table></div>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><th>지역</th><th>대표 특산품 (오미야게)</th></tr>
+          <tr><td>北海道 (홋카이도)</td><td>白い恋人 (화이트 초콜릿 쿠키)</td></tr>
+          <tr><td>東京 (도쿄)</td><td>東京ばな奈 (바나나 모양 카스텔라)</td></tr>
+          <tr><td>長崎 (나가사키)</td><td>長崎カステラ (카스텔라)</td></tr>
+          <tr><td>広島 (히로시마)</td><td>もみじ饅頭 (단풍잎 모양 만주)</td></tr>
+          <tr><td>京都 (교토)</td><td>八つ橋 (야츠하시 떡과자)</td></tr>
+          <tr><td>静岡 (시즈오카)</td><td>うなぎパイ (장어 파이)</td></tr>
+        </table></div>
+        <p><b>일본의 공예품</b>: <span class="jp">まねきねこ</span>(복을 부르는 고양이), <span class="jp">おまもり</span>(부적), <span class="jp">だるま</span>(소원을 빌며 한쪽 눈을 그리는 오뚝이), <span class="jp">てまり</span>(색실로 수놓은 공), <span class="jp">こけし</span>(동북 지방의 둥근 머리 목각 인형)</p>
+        <p><b>화폐</b>: 지폐 4종류(1,000·2,000·5,000·10,000엔)와 동전 6종류(1·5·10·50·100·500엔). 5엔과 50엔 동전에는 구멍이 있어요. 2024년에 20년 만에 새 지폐가 나왔어요.</p>
+        <p><b>동전의 발행 연도</b> (수업 필기): 일본 동전에는 만든 해(발행 연도)가 새겨져 있는데, 2024년 같은 서기가 아니라 <b>연호</b>로 적어요. 예: <span class="jp">大正(たいしょう) 3年</span> = 1914년. 요즘 동전에는 <span class="jp">平成(へいせい)</span>, <span class="jp">令和(れいわ)</span>가 많아요.</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td>1,000엔</td><td>기타사토 시바사부로 (의학자·세균학자), 뒷면 가나가와의 파도</td></tr>
+          <tr><td>5,000엔</td><td>쓰다 우메코 (여성 교육의 선구자), 뒷면 등나무꽃</td></tr>
+          <tr><td>10,000엔</td><td>시부사와 에이이치 (근대 경제의 아버지), 뒷면 도쿄역</td></tr>
+          <tr><td>2,000엔</td><td>오키나와 슈리성의 슈레이몬 (2004년에 발행 중단)</td></tr>
+        </table></div>
+        <p><b>소비세</b>: 물건값의 10%를 소비세로 더 내요. 식품은 8%. 카페 음료는 가게에서 마시면 10%, 포장하면 8%. 1989년에 처음 생겼고, 2021년부터는 세금을 포함한 총액을 꼭 표시해요. <span class="jp">200円(税込216円)</span> = 세금 포함 216엔.</p>
+        <p><b>결제 방법</b>: 신용 카드만큼 현금도 많이 써서 동전 지갑을 들고 다니는 사람이 많아요. 지하철·버스는 Suica, PASMO 같은 IC카드로 타요.</p>
+        <p><b>더 알아보기 O / X</b></p>
+        <div class="ex-list" data-ex="oxMoney"></div>
+      </div>
+    </details>
+    <details>
+      <summary><span class="cno">3</span><span class="ctitle">5과 문화: 식사 예절 · 음식</span><span class="ctag">5과</span></summary>
       <div class="body">
         <p><b>식사 예절</b>: 식사 전후에 두 손을 모으고 인사해요 (만든 사람과 자연에 대한 감사). 젓가락은 끝이 상대를 향하지 않게 <b>가로로</b> 놓아요. 밥과 국도 젓가락으로 먹고, 밥그릇·국그릇은 <b>손으로 들고</b> 먹어요. 국은 그릇에 입을 대고 마셔요.</p>
         <p><b>삼가야 할 젓가락질</b></p>
@@ -1201,11 +1224,29 @@
         <p class="small-note">생각잇기: 빅맥 지수는 빅맥 가격으로 나라별 물가를 비교하는 지수예요 (2024년 미국 5.69달러, 한국 5,500원, 일본 480엔).</p>
       </div>
     </details>
-
-    <div class="group-label">문제</div>
-
     <details>
-      <summary>㉖ 활동지 확인 문제</summary>
+      <summary><span class="cno">4</span><span class="ctitle">함께 하기 · 생각 잇기</span><span class="ctag">3·4과</span></summary>
+      <div class="body">
+        <p><b>형용사 박자 게임</b> (3과): 4명이 한 모둠이 되어 형용사(まるい・かわいい・すきだ・きれいだ・じょうずだ)로 팀 이름을 정해요. 8박자 리듬에 맞춰, 선생님이 팀 이름과 숫자를 말하면 그 수만큼 팀 이름을 말해요. 예: <span class="jp">まるい さん</span> → <span class="jp">まるい まるい まるい</span></p>
+        <p><b>환경 히라가나 5행시</b> (3과): 오십음도의 한 행(예: あいうえお)을 골라 환경을 지키는 방법으로 5행시를 지어요. 일본은 절수형 변기, 욕조 덮개, 에코스쿨(태양광·LED, 빗물로 화장실 물 내리기, 목재 학교) 등으로 에너지를 아껴요.</p>
+        <p><b>일본어 입력하기</b> (4과): 휴대폰·컴퓨터에 일본어 키보드를 추가하고 로마자로 입력해요.</p>
+        <div class="tbl-wrap"><table class="ctbl">
+          <tr><td class="j">ん</td><td>nn (예: <span class="jp">ほん</span> honn)</td></tr>
+          <tr><td>촉음 っ</td><td>뒤 글자의 자음을 두 번 (<span class="jp">けっせき</span> kesseki, <span class="jp">いっぱい</span> ippai)</td></tr>
+          <tr><td>조사 は・へ・を</td><td>쓰는 대로 ha·he·wo (<span class="jp">これは</span> koreha, <span class="jp">ソミちゃんへ</span> somichannhe)</td></tr>
+          <tr><td>장음</td><td>글자 그대로 (<span class="jp">ありがとう</span> arigatou)</td></tr>
+          <tr><td>가타카나·한자</td><td>히라가나로 입력한 뒤 스페이스 바로 변환</td></tr>
+        </table></div>
+        <p><b>지역 캐릭터(ゆるキャラ)</b> (4과): 지역 홍보용 귀여운 캐릭터. <span class="jp">くまモン</span>(구마모토현, 곰 くま), <span class="jp">みきゃん</span>(에히메현, みかん + 강아지 소리 キャン), <span class="jp">チーバくん</span>(지바현, 옆모습이 지바현 지도 모양), <span class="jp">しかまろくん</span>(나라시, 사슴). 조건: 향토애가 담긴 메시지, 어설프고 독특한 행동, 사랑스럽고 느슨한 모습.</p>
+        <p><b>てるてる坊主(데루테루보즈)</b>: 맑은 날을 빌며 창가에 매다는 인형. 장마철(6~7월)의 상징이에요. 비를 바랄 때는 거꾸로 매달아요.</p>
+      </div>
+    </details>
+    </div>
+
+    <div class="cgroup" data-g="drill" hidden>
+      <div class="cg-head"><b>연습문제</b><span>교과서·활동지 확인 문제를 직접 풀어 봐요.</span><button class="tog" data-expand>모두 펼치기</button></div>
+    <details>
+      <summary><span class="cno">1</span><span class="ctitle">활동지 확인 문제</span><span class="ctag">3과</span></summary>
       <div class="body">
         <p><b>⑨ 알맞은 것을 고르세요.</b></p>
         <div class="ex-list" data-ex="ex9"></div>
@@ -1213,9 +1254,8 @@
         <div class="ex-list" data-ex="ex5"></div>
       </div>
     </details>
-
     <details>
-      <summary>㉗ 교과서 확인하기 · 쓰고 확인하기</summary>
+      <summary><span class="cno">2</span><span class="ctitle">교과서 확인하기 · 쓰고 확인하기</span><span class="ctag">3·4과</span></summary>
       <div class="body">
         <p><b>3과 듣기</b>: 🔊을 눌러 듣고 알맞은 것을 고르세요.</p>
         <div class="ex-list" data-ex="l3"></div>
@@ -1236,7 +1276,7 @@
       </div>
     </details>
     <details>
-      <summary>㉘ 5과 · 6과 확인하기</summary>
+      <summary><span class="cno">3</span><span class="ctitle">5과 · 6과 확인하기</span><span class="ctag">5·6과</span></summary>
       <div class="body">
         <p><b>5과 듣기</b></p>
         <div class="ex-list" data-ex="l5"></div>
@@ -1251,7 +1291,7 @@
       </div>
     </details>
     <button class="btn" id="exReset">🔄 문제 모두 다시 풀기</button>
-    <p class="small-note">예문과 표의 줄을 누르면 발음을 들을 수 있어요.</p>
+    </div>
   </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -1764,6 +1804,26 @@ const WORDS = [];
   Object.keys(after).forEach(k => { if (!used.has(k)) console.error('PLACE: 기준 단어가 없음', k); });
 }
 const byId = Object.fromEntries(WORDS.map(x => [x.id, x]));
+// 예문: 소리 내 읽을 문장(대화 줄표 빼기)과, 그 단어를 굵게 한 HTML
+const sayText = t => t.replace(/―/g, '。').replace(/\s+/g, ' ');
+function exHtml(w) {
+  const t = esc(w.ex);
+  let key = w.bare;
+  if (isVerb(w)) {                                                  // あいます·あいました 통째로
+    const m = t.match(new RegExp(masu(w).slice(0, -2) + '(?:ました|ます)'));
+    return m ? t.replace(m[0], '<b>' + m[0] + '</b>') : t;
+  }
+  if (w.pos === 'い형용사') key = w.bare === 'いい' ? 'いい' : w.bare.slice(0, -1); // おいしい → おいし
+  else if (w.pos === 'な형용사') key = w.bare.slice(0, -1);          // しずかだ → しずか
+  if (key.length < 2 || /조사|조동사/.test(w.pos)) return t;
+  const i = t.indexOf(esc(key));
+  return i < 0 ? t : t.slice(0, i) + '<b>' + t.slice(i, i + esc(key).length) + '</b>' + t.slice(i + esc(key).length);
+}
+/* EX-START */
+// 단어장 예문 (examples/examples.tsv → examples/embed_examples.py). 키: 묶음:단어
+const EXAMPLES = {"3:ちち":["ちちは せんせいです。","(제) 아버지는 선생님입니다."],"3:はは":["ははは にほんの りょうりが すきです。","(제) 어머니는 일본 요리를 좋아합니다."],"3:あに":["あには こうこう いちねんせいです。","(제) 형(오빠)은 고등학교 1학년입니다."],"3:あね":["あねは りょうりが じょうずです。","(제) 누나(언니)는 요리를 잘합니다."],"3:おとうと":["おとうとは ゲームが すきです。","(제) 남동생은 게임을 좋아합니다."],"3:いもうと":["いもうとは とても かわいいです。","(제) 여동생은 아주 귀엽습니다."],"B:おとうさん":["はるとさんの おとうさんですか。","하루토 씨의 아버지입니까?"],"B:おかあさん":["ソミさんの おかあさんは しんせつです。","소미 씨의 어머니는 친절하십니다."],"B:おにいさん":["はるとさんの おにいさんは かしゅですか。","하루토 씨의 형은 가수입니까?"],"B:おねえさん":["りこさんの おねえさんは きれいですね。","리코 씨의 언니는 예쁘네요."],"B:おとうとさん":["やまださんの おとうとさんは がくせいですか。","야마다 씨의 남동생은 학생입니까?"],"B:いもうとさん":["いもうとさんは げんきですか。","여동생분은 잘 지내요?"],"B:おにいちゃん":["おにいちゃん、いってらっしゃい！","형(오빠), 잘 다녀와!"],"B:おねえちゃん":["おねえちゃん、この ケーキ おいしいね。","누나(언니), 이 케이크 맛있다."],"B:おじいさん":["はるとさんの おじいさんは とても げんきです。","하루토 씨의 할아버지는 아주 건강하십니다."],"B:おばあさん":["りこさんの おばあさんは しんせつな ひとです。","리코 씨의 할머니는 친절한 분입니다."],"B:わたし":["わたしは キム・ソミです。","저는 김소미입니다."],"B:ぼく":["ぼくは まんがが すきです。","나는 만화를 좋아합니다."],"B:～の":["これは わたしの かぞくの しゃしんです。","이것은 우리 가족의 사진입니다."],"3:はい":["はるとさんですか。 ― はい、そうです。","하루토 씨입니까? ― 네, 그렇습니다."],"3:～と":["わたしの かぞくは ちちと ははと あにと わたしです。","우리 가족은 아버지와 어머니와 형과 저입니다."],"3:いってきます":["いってきます！ ― いってらっしゃい。","다녀오겠습니다! ― 잘 다녀와."],"3:いらっしゃい":["いらっしゃい。どうぞ。","어서 와. 들어와."],"3:ただいま":["ただいま！ ― おかえり。","다녀왔습니다! ― 잘 다녀왔니?"],"3:おかえり":["おかえり。きょうは たのしかった？","어서 와. 오늘은 즐거웠니?"],"A:かえる":["ちちは しちじに かえります。","아버지는 7시에 돌아오십니다."],"3:いってらっしゃい":["おとうさん、いってらっしゃい！","아빠, 다녀오세요!"],"3:おじゃまします":["おじゃまします。 ― どうぞ。","실례합니다. ― 들어오세요."],"B:こんにちは":["こんにちは。わたしは はるとです。","안녕하세요. 저는 하루토입니다."],"B:どうぞ":["ケーキです。どうぞ。","케이크예요. 드세요."],"B:しつれいします":["せんせい、しつれいします。","선생님, 실례합니다."],"M:てみやげ":["これは てみやげです。どうぞ。","이건 (방문) 선물이에요. 받으세요."],"3:まるい":["まるい めがねが すてきです。","동그란 안경이 멋집니다."],"3:かわいい":["この ねこは とても かわいいです。","이 고양이는 아주 귀엽습니다."],"3:おもしろい":["この まんがは おもしろいです。","이 만화는 재미있습니다."],"3:かお":["ねこの かおは まるいです。","고양이 얼굴은 동그랗습니다."],"3:あおい":["あおい うみが きれいです。","파란 바다가 아름답습니다."],"3:とり":["あの とりは かわいいですね。","저 새는 귀엽네요."],"3:すきだ":["わたしは ねこが すきです。","저는 고양이를 좋아합니다."],"3:きれいだ":["この へやは きれいです。","이 방은 깨끗합니다."],"3:じょうずだ":["はるとさんは ゲームが じょうずです。","하루토 씨는 게임을 잘합니다."],"3:へや":["わたしの へやは ひろく ないです。","제 방은 넓지 않습니다."],"3:ゆうめいだ":["あの かしゅは ゆうめいです。","저 가수는 유명합니다."],"A:あつい":["なつは あついです。","여름은 덥습니다."],"A:ひまだ":["きょうは ひまです。","오늘은 한가합니다."],"A:ちいさい":["この かばんは ちいさいです。","이 가방은 작습니다."],"A:たのしい":["きのうの まつりは たのしかったです。","어제 축제는 즐거웠습니다."],"A:べんりだ":["コンビニは べんりです。","편의점은 편리합니다."],"A:さむい":["きのうは さむかったです。","어제는 추웠습니다."],"A:まじめだ":["あには まじめな がくせいです。","형은 성실한 학생입니다."],"A:あたたかい":["こたつは あたたかいです。","고타쓰는 따뜻합니다."],"A:たいせつだ":["かぞくは たいせつです。","가족은 소중합니다."],"A:せまい":["わたしの へやは せまいです。","제 방은 좁습니다."],"A:きらいだ":["いもうとは トマトが きらいです。","여동생은 토마토를 싫어합니다."],"C:あかい":["あかい ぼうしが かわいいです。","빨간 모자가 귀엽습니다."],"C:くろい":["くろい ねこが います。","검은 고양이가 있습니다."],"C:おそい":["この でんしゃは おそいです。","이 전철은 느립니다."],"C:はやい":["ちかてつは はやいです。","지하철은 빠릅니다."],"C:きたない":["この へやは きたないです。","이 방은 더럽습니다."],"C:すずしい":["きょうは すずしいですね。","오늘은 시원하네요."],"C:とおい":["がっこうは とおいです。","학교는 멉니다."],"C:ちかい":["コンビニは ちかいです。","편의점은 가깝습니다."],"C:ひくい":["この やまは ひくいです。","이 산은 낮습니다."],"C:あまい":["この ケーキは あまいです。","이 케이크는 답니다."],"C:かるい":["この かばんは かるいです。","이 가방은 가볍습니다."],"C:しあわせだ":["わたしは とても しあわせです。","저는 아주 행복합니다."],"C:ていねいだ":["せんせいは ていねいな ひとです。","선생님은 정중한 분입니다."],"C:ふくざつだ":["この メニューは ふくざつです。","이 메뉴는 복잡합니다."],"C:ふべんだ":["この へやは ふべんです。","이 방은 불편합니다."],"C:へただ":["ぼくは えいごが へたです。","나는 영어를 잘 못합니다."],"C:へんだ":["この しゃしんは へんです。","이 사진은 이상합니다."],"C:りっぱだ":["りっぱな ホテルですね。","훌륭한 호텔이네요."],"A:かしゅ":["あの ひとは ゆうめいな かしゅです。","저 사람은 유명한 가수입니다."],"A:ひと":["せんせいは しんせつな ひとです。","선생님은 친절한 분입니다."],"A:かばん":["これは べんりな かばんです。","이것은 편리한 가방입니다."],"A:がくせい":["わたしは こうこうの がくせいです。","저는 고등학교 학생입니다."],"A:トマト":["トマトは あかいです。","토마토는 빨갛습니다."],"A:テスト":["きのうの テストは かんたんでした。","어제 시험은 쉬웠습니다."],"3:あら":["あら、かわいい ねこですね。","어머, 귀여운 고양이네요."],"3:-ちゃん":["りこちゃん、こんにちは。","리코야, 안녕."],"3:-くん":["はるとくん、まんがが すきですか。","하루토 군, 만화 좋아해요?"],"B:-さん":["やまださんは せんせいです。","야마다 씨는 선생님입니다."],"B:-さま":["なかざわ ゆきこさま、ありがとう ございます。","나카자와 유키코 님, 감사합니다."],"B:せんせい":["ははと ちちは せんせいです。","어머니와 아버지는 선생님입니다."],"3:ひさしぶり":["ひさしぶり！ げんき？","오랜만이야! 잘 지냈어?"],"3:それ":["それは なんですか。","그것은 무엇입니까?"],"B:あれ":["あれは わたしの がっこうです。","저것은 우리 학교입니다."],"B:どれ":["どれが いいですか。","어느 것이 좋습니까?"],"3:ぜんぶ":["これ、ぜんぶ まんがですか。","이거 전부 만화예요?"],"3:まんが":["わたしは にほんの まんがが すきです。","저는 일본 만화를 좋아합니다."],"B:にほん":["にほんの まんがは ゆうめいです。","일본 만화는 유명합니다."],"3:そうです":["やまださんですか。 ― はい、そうです。","야마다 씨입니까? ― 네, 그렇습니다."],"3:～が":["わたしは いぬが すきです。","저는 개를 좋아합니다."],"3:ほんとう":["ほんとうですか。","정말이에요?"],"3:～も":["わたしも ねこが すきです。","저도 고양이를 좋아합니다."],"3:とても":["この けしきは とても きれいです。","이 경치는 아주 아름답습니다."],"3:その":["その しゃしんは すてきですね。","그 사진은 멋지네요."],"3:しゃしん":["これは かぞくの しゃしんです。","이것은 가족사진입니다."],"3:かぞく":["これは わたしの かぞくです。","이 사람들이 저희 가족입니다."],"3:あ":["あ、ねこが います。","아, 고양이가 있다."],"3:ねこ":["テレビの まえに ねこが います。","텔레비전 앞에 고양이가 있습니다."],"3:～だ":["これは わたしの かばんだ。","이건 내 가방이다."],"3:この":["この ペンは いくらですか。","이 펜은 얼마예요?"],"B:どの":["どの まんがが すきですか。","어느 만화를 좋아해요?"],"3:こ":["この こは わたしの ねこです。","이 아이는 우리 고양이예요."],"3:わあ":["わあ、すてきな ホテルですね。","와, 멋진 호텔이네요."],"3:おいしい":["この すしは おいしいです。","이 초밥은 맛있습니다."],"B:りょうり":["ははの りょうりは おいしいです。","어머니 요리는 맛있습니다."],"3:すてきだ":["すてきな しゃしんですね。","멋진 사진이네요."],"3:けしき":["ホテルの けしきは きれいでした。","호텔 경치는 아름다웠습니다."],"3:うみ":["なつは うみに いきます。","여름에는 바다에 갑니다."],"3:ホテル":["あの ホテルは たかいです。","저 호텔은 비쌉니다."],"3:いっこだて":["あの いっこだては おおきいですね。","저 단독 주택은 크네요."],"3:マンション":["マンションは がっこうの となりに あります。","맨션은 학교 옆에 있습니다."],"3:アパート":["この アパートは ちいさいです。","이 아파트(연립 주택)는 작습니다."],"3:わしつ":["わしつに たたみが あります。","와시쓰에 다다미가 있습니다."],"3:たたみ":["たたみの へやは しずかです。","다다미방은 조용합니다."],"3:とこのま":["とこのまは わしつに あります。","도코노마는 와시쓰에 있습니다."],"3:おしいれ":["おしいれの なかに ねこが います。","오시이레 안에 고양이가 있습니다."],"3:こたつ":["こたつの うえに みかんが あります。","고타쓰 위에 귤이 있습니다."],"3:トイレ":["あのう、トイレは どこですか。","저, 화장실은 어디예요?"],"3:おふろ":["おふろは トイレの となりに あります。","욕실은 화장실 옆에 있습니다."],"B:めがね":["あおい めがねが すてきです。","파란 안경이 멋집니다."],"B:ゲーム":["この ゲームは おもしろいです。","이 게임은 재미있습니다."],"B:こうこう":["こうこうは こうえんの となりに あります。","고등학교는 공원 옆에 있습니다."],"B:いちねんせい":["わたしは こうこう いちねんせいです。","저는 고등학교 1학년입니다."],"4:ひとつ":["ももを ひとつ ください。","복숭아를 한 개 주세요."],"4:ふたつ":["すいかを ふたつ ください。","수박을 두 개 주세요."],"4:みっつ":["りんごを みっつ ください。","사과를 세 개 주세요."],"4:よっつ":["かきを よっつ ください。","감을 네 개 주세요."],"4:いつつ":["みかんを いつつ ください。","귤을 다섯 개 주세요."],"N:むっつ":["おかしが むっつ あります。","과자가 여섯 개 있습니다."],"N:ななつ":["いちごを ななつ たべました。","딸기를 일곱 개 먹었습니다."],"N:やっつ":["ケーキが やっつ あります。","케이크가 여덟 개 있습니다."],"N:ここのつ":["おにぎりを ここのつ つくりました。","주먹밥을 아홉 개 만들었습니다."],"N:とお":["みかんを とお ください。","귤을 열 개 주세요."],"B:まねきねこ":["みせに まねきねこが あります。","가게에 마네키네코가 있습니다."],"B:おまもり":["これは ごうかくの おまもりです。","이것은 합격 부적입니다."],"B:だるま":["あかい だるまが みっつ あります。","빨간 다루마가 세 개 있습니다."],"B:てまり":["てまりは きれいですね。","테마리는 예쁘네요."],"B:こけし":["こけしが いつつ あります。","고케시가 다섯 개 있습니다."],"4:いくつ":["りんごは いくつですか。","사과는 몇 개예요?"],"4:もも":["ももは あまいです。","복숭아는 답니다."],"B:すいか":["すいかは おもいです。","수박은 무겁습니다."],"4:ください":["コーヒーを ください。","커피를 주세요."],"4:りんご":["りんごと みかんと どちらが いいですか。","사과와 귤 중 어느 쪽이 좋아요?"],"4:みかん":["みかんは やすいです。","귤은 쌉니다."],"B:かき":["この かきは おいしいですね。","이 감 맛있네요."],"B:かさ":["かさを ください。","우산을 주세요."],"N:いち":["いち、に、さん！","하나, 둘, 셋! (일, 이, 삼)"],"N:に":["いちごを にこ ください。","딸기를 두 개 주세요."],"N:さん":["りんごを さんこ ください。","사과를 세 개 주세요."],"N:よん":["ペンは よんひゃくえんです。","펜은 400엔입니다."],"N:ご":["ケーキを ごこ ください。","케이크를 다섯 개 주세요."],"N:ろく":["いま ろくじです。","지금 6시입니다."],"N:なな":["ななせんえんです。","7,000엔입니다."],"N:はち":["いま はちじです。","지금 8시입니다."],"N:きゅう":["きゅうひゃくえんです。","900엔입니다."],"N:じゅう":["いま じゅうじです。","지금 10시입니다."],"4:ひゃく":["この ペンは ひゃくえんです。","이 펜은 100엔입니다."],"N:にひゃく":["コーラは にひゃくえんです。","콜라는 200엔입니다."],"N:さんびゃく":["ペンは さんびゃくえんです。","펜은 300엔입니다."],"N:よんひゃく":["コーヒーは よんひゃくえんです。","커피는 400엔입니다."],"N:ごひゃく":["まっちゃは ごひゃくえんです。","말차는 500엔입니다."],"N:ろっぴゃく":["はしは ろっぴゃくえんです。","젓가락은 600엔입니다."],"N:ななひゃく":["ケーキは ななひゃくえんです。","케이크는 700엔입니다."],"N:はっぴゃく":["ほんは はっぴゃくえんです。","책은 800엔입니다."],"N:きゅうひゃく":["うどんは きゅうひゃくえんです。","우동은 900엔입니다."],"4:せん":["ぼうしは せんごひゃくえんです。","모자는 1,500엔입니다."],"N:にせん":["この かばんは にせんえんです。","이 가방은 2,000엔입니다."],"N:さんぜん":["すいかは さんぜんえんです。","수박은 3,000엔입니다."],"N:よんせん":["この ゲームは よんせんえんです。","이 게임은 4,000엔입니다."],"N:ごせん":["すきやきは ごせんえんです。","스키야키는 5,000엔입니다."],"N:ろくせん":["この めがねは ろくせんえんです。","이 안경은 6,000엔입니다."],"N:ななせん":["しゃぶしゃぶは ななせんえんです。","샤부샤부는 7,000엔입니다."],"N:はっせん":["この ぼうしは はっせんえんです。","이 모자는 8,000엔입니다."],"N:きゅうせん":["この ホテルは きゅうせんえんです。","이 호텔은 9,000엔입니다."],"4:いちまん":["この かばんは いちまんえんです。","이 가방은 10,000엔입니다."],"M:にまん":["あの ホテルは にまんえんです。","저 호텔은 20,000엔입니다."],"N:いっこ":["ケーキを いっこ ください。","케이크를 한 개 주세요."],"N:にこ":["おにぎりを にこ ください。","주먹밥을 두 개 주세요."],"N:さんこ":["トマトを さんこ ください。","토마토를 세 개 주세요."],"N:よんこ":["ももを よんこ ください。","복숭아를 네 개 주세요."],"N:ごこ":["いちごを ごこ たべました。","딸기를 다섯 개 먹었습니다."],"N:ろっこ":["みかんを ろっこ かいました。","귤을 여섯 개 샀습니다."],"N:ななこ":["おかしが ななこ あります。","과자가 일곱 개 있습니다."],"N:はっこ":["かきを はっこ ください。","감을 여덟 개 주세요."],"N:きゅうこ":["トマトが きゅうこ あります。","토마토가 아홉 개 있습니다."],"N:じゅっこ":["おにぎりを じゅっこ つくりました。","주먹밥을 열 개 만들었습니다."],"4:すみません":["すみません。ペンは いくらですか。","저기요. 펜은 얼마예요?"],"M:すむ":["べんきょうが すみました。","공부가 끝났습니다."],"M:ごめん":["ごめん！ ― だいじょうぶ。","미안! ― 괜찮아."],"M:ごめんなさい":["ごめんなさい。ケーキを ぜんぶ たべました。","미안해요. 케이크를 전부 먹었어요."],"M:もうしわけございません":["もうしわけございません。おまたせしました。","정말 죄송합니다. 오래 기다리셨습니다."],"4:ペン":["ペンを ください。","펜을 주세요."],"4:いくら":["この かばんは いくらですか。","이 가방은 얼마예요?"],"4:えん":["おかしは せんえんです。","과자는 1,000엔입니다."],"4:はし":["これは にほんの はしです。","이것은 일본 젓가락입니다."],"4:ほん":["この ほんは おもしろいです。","이 책은 재미있습니다."],"4:ぼうし":["しろい ぼうしを ください。","흰 모자를 주세요."],"4:たんじょうび":["きょうは わたしの たんじょうびです。","오늘은 제 생일입니다."],"4:おめでとう":["たんじょうび おめでとう！","생일 축하해!"],"4:ありがとう":["プレゼント、ありがとう！","선물 고마워!"],"B:～ございます":["おめでとう ございます。","축하합니다."],"B:おはよう":["おはよう ございます、せんせい。","안녕하세요, 선생님. (아침 인사)"],"4:にゅうがく":["にゅうがく おめでとう ございます。","입학 축하합니다."],"4:ごうかく":["ごうかく おめでとう！","합격 축하해!"],"4:そつぎょう":["そつぎょう おめでとう ございます。","졸업 축하합니다."],"B:せんぱい":["せんぱいは いちごと まっちゃと どちらが いいですか。","선배는 딸기와 말차 중 어느 쪽이 좋아요?"],"4:いちご":["いちごの ケーキが すきです。","딸기 케이크를 좋아합니다."],"4:どちら":["うみと やまと どちらが いいですか。","바다와 산 중 어느 쪽이 좋아요?"],"4:いい":["この かばんは いいですね。","이 가방 좋네요."],"4:ほう":["まっちゃの ほうが いいです。","말차 쪽이 좋습니다."],"B:やま":["やまの けしきは きれいです。","산 경치는 아름답습니다."],"B:くだもの":["くだものの なかで なにが いちばん すきですか。","과일 중에서 무엇을 가장 좋아해요?"],"B:いちばん":["いちごが いちばん すきです。","딸기를 가장 좋아합니다."],"B:なに":["なにが すきですか。","무엇을 좋아해요?"],"4:ラーメン":["ラーメンと うどんと どちらが いいですか。","라멘과 우동 중 어느 쪽이 좋아요?"],"4:うどん":["うどんの ほうが いいです。","우동 쪽이 좋습니다."],"4:あか":["あかと しろと どちらが いいですか。","빨강과 하양 중 어느 쪽이 좋아요?"],"4:しろ":["わたしは しろが すきです。","저는 흰색을 좋아합니다."],"4:こわい":["きのうの えいがは こわかったです。","어제 영화는 무서웠습니다."],"4:げんきだ":["げんきですか。 ― はい、げんきです。","잘 지내요? ― 네, 잘 지내요."],"4:たいへんだ":["きのうは たいへんでした。","어제는 힘들었습니다."],"4:にぎやかだ":["まちは にぎやかでした。","거리는 북적였습니다."],"4:～へ":["りこちゃんへ。たんじょうび おめでとう！","리코에게. 생일 축하해!"],"4:～より":["たんじょうび おめでとう！ ソミより","생일 축하해! 소미가."],"4:うれしい":["わあ、うれしい！","와, 기쁘다!"],"4:いらっしゃいませ":["いらっしゃいませ。なにに しますか。","어서 오세요. 무엇으로 하시겠어요?"],"B:てるてるぼうず":["へやに てるてるぼうずが あります。","방에 데루테루보즈가 있습니다."],"4:どんな":["どんな おかしが いいかな。","어떤 과자가 좋을까?"],"4:おかし":["にほんの おかしは あまいです。","일본 과자는 답니다."],"4:～かな":["どれが いいかな。","어느 게 좋을까?"],"4:まっちゃ":["まっちゃの ケーキを ください。","말차 케이크를 주세요."],"4:うーん":["うーん、いちごの ほうが いいかな。","음, 딸기 쪽이 좋으려나."],"4:～ね":["この ケーキ、おいしいですね。","이 케이크 맛있네요."],"4:あのう":["あのう、これは いくらですか。","저, 이거 얼마예요?"],"4:これ":["これを ください。","이것을 주세요."],"4:プレゼント":["これは たんじょうびの プレゼントです。","이건 생일 선물이에요."],"4:コーヒー":["コーヒーを ふたつ ください。","커피 두 잔 주세요."],"4:すし":["にほんの すしは ゆうめいです。","일본 초밥은 유명합니다."],"4:まち":["この まちは にぎやかですね。","이 동네는 북적이네요."],"B:とうきょう":["とうきょうは にぎやかな まちです。","도쿄는 번화한 도시입니다."],"4:ケーキ":["ケーキと コーヒーを ください。","케이크와 커피를 주세요."],"4:てんいん":["あの てんいんは しんせつです。","저 점원은 친절합니다."],"4:おみやげ":["これは とうきょうの おみやげです。","이건 도쿄 기념 선물이에요."],"5:うえ":["テレビの うえに ねこが います。","텔레비전 위에 고양이가 있습니다."],"5:した":["こたつの したに いぬが います。","고타쓰 아래에 개가 있습니다."],"5:なか":["かばんの なかに ペンが あります。","가방 안에 펜이 있습니다."],"5:となり":["としょかんは がっこうの となりに あります。","도서관은 학교 옆에 있습니다."],"M:よこ":["テレビの よこに ねこが います。","텔레비전 옆에 고양이가 있습니다."],"M:そば":["がっこうの そばに コンビニが あります。","학교 근처에 편의점이 있습니다."],"5:ひだり":["トイレは ひだりに あります。","화장실은 왼쪽에 있습니다."],"5:みぎ":["カフェは みせの みぎに あります。","카페는 가게 오른쪽에 있습니다."],"5:まえ":["やまださんは としょかんの まえに います。","야마다 씨는 도서관 앞에 있습니다."],"5:うしろ":["こうえんは としょかんの うしろに あります。","공원은 도서관 뒤에 있습니다."],"5:あります":["がっこうの まえに コンビニが あります。","학교 앞에 편의점이 있습니다."],"5:います":["こうえんに いぬが います。","공원에 개가 있습니다."],"5:としょかん":["としょかんは どこですか。","도서관은 어디예요?"],"5:がっこう":["がっこうは とおく ないです。","학교는 멀지 않습니다."],"5:どこ":["コンビニは どこに ありますか。","편의점은 어디에 있어요?"],"5:～に":["いぬは こうえんの なかに います。","개는 공원 안에 있습니다."],"5:こうえん":["こうえんは しずかです。","공원은 조용합니다."],"5:いぬ":["いぬと ねこと どちらが すきですか。","개와 고양이 중 어느 쪽을 좋아해요?"],"5:～に します":["わたしは そばに します。","저는 소바로 할게요."],"5:そば":["そばは やすくて おいしいです。","소바는 싸고 맛있습니다."],"5:メニュー":["メニューを ください。","메뉴판 주세요."],"5:ぎゅうどん":["ぎゅうどんに します。","규동으로 할게요."],"5:コーラ":["コーラを ひとつ ください。","콜라 하나 주세요."],"5:やすい":["この みせは やすいです。","이 가게는 쌉니다."],"5:おもい":["この かばんは おもくて おおきいです。","이 가방은 무겁고 큽니다."],"5:おおきい":["おおきい いぬが います。","큰 개가 있습니다."],"5:しろい":["しろい ねこが かわいいです。","하얀 고양이가 귀엽습니다."],"5:からい":["この ラーメンは からいです。","이 라멘은 맵습니다."],"5:いいえ":["からいですか。 ― いいえ、からく ないです。","매워요? ― 아니요, 맵지 않아요."],"5:ひろい":["この こうえんは ひろくて しずかです。","이 공원은 넓고 조용합니다."],"5:たかい":["あの やまは たかいです。","저 산은 높습니다."],"5:あまり":["この すしは あまり たかく ないです。","이 초밥은 그다지 비싸지 않습니다."],"5:しずかだ":["としょかんは しずかです。","도서관은 조용합니다."],"5:しんせつだ":["せんせいは しんせつで すてきです。","선생님은 친절하고 멋집니다."],"5:かんたんだ":["この りょうりは かんたんです。","이 요리는 간단합니다."],"5:あの":["あの みせの ラーメンは おいしいです。","저 가게 라멘은 맛있습니다."],"5:みせ":["この みせは にぎやかですね。","이 가게는 북적이네요."],"5:えいご":["えいごは かんたんじゃ ないです。","영어는 쉽지 않습니다."],"5:とくいだ":["ソミさんは えいごが とくいです。","소미 씨는 영어를 잘합니다."],"5:なつ":["なつは あつくて たのしいです。","여름은 덥고 즐겁습니다."],"5:ようこそ":["にほんへ ようこそ！","일본에 오신 것을 환영합니다!"],"5:いろいろ":["メニューが いろいろ ありますね。","메뉴가 여러 가지 있네요."],"5:おまたせしました":["おまたせしました。ぎゅうどんです。","오래 기다리셨습니다. 규동입니다."],"5:いただきます":["わあ、おいしい すきやき！ いただきます！","와, 맛있는 스키야키! 잘 먹겠습니다!"],"5:うんうん":["うんうん、おいしい！","응응, 맛있어!"],"5:ぜんぜん":["この ラーメンは ぜんぜん からく ないです。","이 라멘은 전혀 맵지 않습니다."],"5:だいじょうぶだ":["だいじょうぶですか。 ― はい、だいじょうぶです。","괜찮아요? ― 네, 괜찮아요."],"5:ああ":["ああ、おなかが いっぱい。","아, 배부르다."],"5:おなかが いっぱい":["ごちそうさまでした。おなかが いっぱいです。","잘 먹었습니다. 배가 불러요."],"5:コンビニ":["コンビニに いきます。","편의점에 갑니다."],"5:テレビ":["テレビを みます。","텔레비전을 봅니다."],"5:カフェ":["この カフェは しずかで すてきです。","이 카페는 조용하고 멋집니다."],"5:ねだん":["この みせは ねだんが やすいです。","이 가게는 가격이 쌉니다."],"5:ごちそうさまでした":["ごちそうさまでした。おいしかったです。","잘 먹었습니다. 맛있었어요."],"5:カツどん":["テストの まえに カツどんを たべます。","시험 전에 가쓰돈을 먹습니다."],"5:てんどん":["てんどんと カツどんと どちらが いいですか。","덴돈과 가쓰돈 중 어느 쪽이 좋아요?"],"5:おやこどん":["わたしは おやこどんに します。","저는 오야코돈으로 할게요."],"5:しゃぶしゃぶ":["しゃぶしゃぶは たかいですね。","샤부샤부는 비싸네요."],"5:すきやき":["すきやきは あまくて おいしいです。","스키야키는 달고 맛있습니다."],"5:おでん":["おでんは あたたかくて おいしいです。","오뎅은 따뜻하고 맛있습니다."],"5:ちらしずし":["ちらしずしは きれいですね。","지라시즈시는 예쁘네요."],"5:てまきずし":["かぞくと てまきずしを つくりました。","가족과 데마키즈시를 만들었습니다."],"5:まくのうちべんとう":["まくのうちべんとうを ひとつ ください。","마쿠노우치벤토 하나 주세요."],"5:キャラべん":["この キャラべんは かわいいです。","이 캐릭터 도시락은 귀엽습니다."],"5:キャラクターべんとう":["キャラべんは キャラクターべんとうです。","갸라벤은 캐릭터 도시락이에요."],"5:えきべん":["えきべんは おいしくて ゆうめいです。","에키벤은 맛있고 유명합니다."],"5:おにぎり":["おにぎりを ふたつ ください。","주먹밥 두 개 주세요."],"5:パンや":["パンやは コンビニの となりに あります。","빵집은 편의점 옆에 있습니다."],"T:いま":["いま なんじですか。","지금 몇 시예요?"],"T:なんじ":["なんじに おきますか。","몇 시에 일어나요?"],"M:でんしゃ":["でんしゃが きます。","전철이 옵니다."],"M:ちかてつ":["ちかてつは べんりです。","지하철은 편리합니다."],"T:～じ":["いま さんじです。","지금 3시입니다."],"T:いちじ":["いま いちじです。","지금 1시입니다."],"T:にじ":["にじに ともだちに あいます。","2시에 친구를 만납니다."],"T:さんじ":["さんじに カフェに いきます。","3시에 카페에 갑니다."],"T:よじ":["よじに としょかんに いきます。","4시에 도서관에 갑니다."],"T:ごじ":["ごじに かえります。","5시에 돌아옵니다."],"T:ろくじ":["ろくじに テレビを みます。","6시에 텔레비전을 봅니다."],"T:しちじ":["しちじに おきます。","7시에 일어납니다."],"T:はちじ":["はちじに がっこうに いきます。","8시에 학교에 갑니다."],"T:くじ":["くじに べんきょうを します。","9시에 공부를 합니다."],"T:じゅうじ":["じゅうじに しんぶんを よみます。","10시에 신문을 읽습니다."],"T:じゅういちじ":["じゅういちじに ねます。","11시에 잡니다."],"T:じゅうにじ":["じゅうにじに ラーメンを たべました。","12시에 라멘을 먹었습니다."],"M:～ふん":["ともだちを じゅっぷん まちました。","친구를 10분 기다렸습니다."],"M:いっぷん":["いま いちじ いっぷんです。","지금 1시 1분입니다."],"M:にふん":["いま にじ にふんです。","지금 2시 2분입니다."],"M:さんぷん":["いま さんじ さんぷんです。","지금 3시 3분입니다."],"M:よんぷん":["いま よじ よんぷんです。","지금 4시 4분입니다."],"M:ごふん":["いま ごじ ごふんです。","지금 5시 5분입니다."],"M:ろっぷん":["いま ろくじ ろっぷんです。","지금 6시 6분입니다."],"M:ななふん":["いま しちじ ななふんです。","지금 7시 7분입니다."],"M:はっぷん":["いま はちじ はっぷんです。","지금 8시 8분입니다."],"M:きゅうふん":["いま くじ きゅうふんです。","지금 9시 9분입니다."],"M:じゅっぷん":["いま じゅうじ じゅっぷんです。","지금 10시 10분입니다."],"M:はん":["いま さんじ はんです。","지금 3시 반입니다."],"T:～ようび":["どようびと にちようびは ひまです。","토요일과 일요일은 한가합니다."],"T:げつようび":["きょうは げつようびです。","오늘은 월요일입니다."],"T:かようび":["かようびに テストが あります。","화요일에 시험이 있습니다."],"T:すいようび":["すいようびに ともだちと あそびます。","수요일에 친구와 놉니다."],"T:もくようび":["もくようびに えいがを みます。","목요일에 영화를 봅니다."],"T:きんようび":["きんようびは たのしいです。","금요일은 즐겁습니다."],"T:どようび":["どようびに こうえんに いきます。","토요일에 공원에 갑니다."],"T:にちようび":["にちようびに かぞくと すしを たべました。","일요일에 가족과 초밥을 먹었습니다."],"T:きょう":["きょうは まつりです。","오늘은 축제입니다."],"T:なんようび":["きょうは なんようびですか。 ― もくようびです。","오늘은 무슨 요일이에요? ― 목요일이에요."],"6:あう":["あした ともだちに あいます。","내일 친구를 만납니다."],"6:あそぶ":["きのう ともだちと あそびました。","어제 친구와 놀았습니다."],"6:いく":["あした まつりに いきます。","내일 축제에 갑니다."],"6:すわる":["せんせいの となりに すわります。","선생님 옆에 앉습니다."],"6:はなす":["きのう せんせいと はなしました。","어제 선생님과 이야기했습니다."],"6:よむ":["まんがを よみました。","만화를 읽었습니다."],"6:みる":["えいがを みます。","영화를 봅니다."],"6:たべる":["おにぎりを たべます。","주먹밥을 먹습니다."],"6:くる":["ともだちが きます。","친구가 옵니다."],"6:する":["あした テストの べんきょうを します。","내일 시험공부를 합니다."],"V:はいる":["へやに はいります。","방에 들어갑니다."],"V:はしる":["おおきい いぬが はしります。","큰 개가 달립니다."],"V:しる":["ともだちの たんじょうびを しりました。","친구 생일을 알게 됐습니다."],"V:きる":["ケーキを きります。","케이크를 자릅니다."],"V:おきる":["きのうは くじに おきました。","어제는 9시에 일어났습니다."],"V:ねる":["じゅうにじに ねました。","12시에 잤습니다."],"V:でる":["はちじに へやを でます。","8시에 방을 나갑니다."],"V:わかる":["えいごが わかります。","영어를 압니다(이해합니다)."],"V:つくる":["ははと ケーキを つくりました。","어머니와 케이크를 만들었습니다."],"V:かく":["えいごを かきます。","영어를 씁니다."],"V:のむ":["コーヒーを のみます。","커피를 마십니다."],"V:かう":["おかしを みっつ かいました。","과자를 세 개 샀습니다."],"V:まつ":["ともだちを まちます。","친구를 기다립니다."],"V:きく":["せんせいに ききます。","선생님께 묻습니다."],"6:あした":["あしたは どようびです。","내일은 토요일입니다."],"6:うん":["うん、いいね。","응, 좋다."],"6:まつり":["まつりは にぎやかでした。","축제는 북적였습니다."],"6:きのう":["きのう えいがを みました。","어제 영화를 봤습니다."],"6:しんぶん":["ちちは しんぶんを よみます。","아버지는 신문을 읽습니다."],"6:ともだち":["ともだちと カフェに いきました。","친구와 카페에 갔습니다."],"6:えいが":["この えいがは おもしろかったです。","이 영화는 재미있었습니다."],"6:べんきょう":["べんきょうは たいへんです。","공부는 힘듭니다."]};
+WORDS.forEach(w => { const e = EXAMPLES[(w.src || w.l) + ':' + w.w]; if (e) { w.ex = e[0]; w.exk = e[1]; } });
+/* EX-END */
 const lessonName = w => w.l + '과';
 
 /* ============================================================
@@ -1927,6 +1987,7 @@ function renderCard() {
   const jpFace = `<div class="big-word jp">${esc(w.w)}</div>${w.k ? `<div class="kanji-sub jp">${esc(w.k)}</div>` : ''}`;
   const krFace = `<div class="meaning">${esc(w.m)}</div><span class="pos ${posClass(w.pos)}">${w.pos}</span>`;
   const info = `<div class="pron">[${esc(w.p)}]</div>${w.n ? `<div class="note">${esc(w.n)}</div>` : ''}
+    ${w.ex ? `<div class="card-ex" data-say="${esc(sayText(w.ex))}"><span class="jp">${exHtml(w)}</span><small>${esc(w.exk)}</small></div>` : ''}
     <button class="speak" data-say="${esc(w.tts)}">🔊 발음 듣기</button>`;
   const front = S.cardFront === 'jp' ? jpFace : krFace;
   const back = S.cardFront === 'jp' ? `${krFace}${info}` : `${jpFace}<span class="pos ${posClass(w.pos)}">${w.pos}</span>${info}`;
@@ -1945,7 +2006,7 @@ function renderCard() {
       <span>😎 ${knownCount} · 😵 ${unknown.length}</span>
       <button class="speak" id="undoBtn" ${history.length ? '' : 'disabled'}>↩ 되돌리기</button>
     </div>`;
-  $('#flash').onclick = e => { if (e.target.closest('.speak')) return; flipCard(); };
+  $('#flash').onclick = e => { if (e.target.closest('.speak, .card-ex')) return; flipCard(); };
   $('#noBtn').onclick = () => answerCard(false);
   $('#yesBtn').onclick = () => answerCard(true);
   $('#undoBtn').onclick = undoCard;
@@ -2562,7 +2623,7 @@ function renderList() {
   const q = $('#searchInput').value.trim().toLowerCase();
   const pf = $('#posFilter').value;
   const ws = scopeWords().filter(w => (!pf || w.pos === pf) &&
-    (!q || [w.w, w.kanji, w.p, w.m, w.n, w.bare].join(' ').toLowerCase().includes(q)));
+    (!q || [w.w, w.kanji, w.p, w.m, w.n, w.bare, w.ex, w.exk].join(' ').toLowerCase().includes(q)));
   $('#listCount').textContent = `${ws.length}개`;
   $('#wordList').innerHTML = ws.length ? ws.map(w => `
     <div class="row" data-id="${w.id}">
@@ -2570,6 +2631,7 @@ function renderList() {
       <div>
         <div class="w" data-say="${esc(w.tts)}">${esc(w.w)}${w.k ? `<small>${esc(w.k)}</small>` : ''}</div>
         <div class="m"><b>${esc(w.m)}</b> · ${esc(w.p)}</div>
+        ${w.ex ? `<div class="ex-line" data-ex="${w.id}"><span class="jp">${exHtml(w)}</span><small>${esc(w.exk)}</small></div>` : ''}
       </div>
       <div class="acts">${S.wrong[w.id] ? '<span class="wrong-mark">오답</span>' : ''}${dots(w.id)}<button class="star ${S.star[w.id] ? 'on' : ''}" data-star="${w.id}">${S.star[w.id] ? '★' : '☆'}</button></div>
       <div class="extra"><span class="pos ${posClass(w.pos)}">${w.pos}</span> ${esc(w.n || '')}</div>
@@ -2584,6 +2646,8 @@ $('#wordList').addEventListener('click', e => {
     if (S.star[id]) delete S.star[id]; else S.star[id] = true;
     save(); renderScope(); renderList(); return;
   }
+  const exl = e.target.closest('.ex-line');
+  if (exl) { speak(sayText(byId[exl.dataset.ex].ex), true); return; } // 예문을 누르면 예문 읽기
   const row = e.target.closest('.row'); if (!row) return;
   row.classList.toggle('open');
   speak(byId[row.dataset.id].tts, true);
@@ -2861,6 +2925,27 @@ document.querySelectorAll('[data-ex]').forEach(el => el.addEventListener('click'
   $('#verbSelect').onchange = render; render();
 }
 $('#exReset').onclick = () => { renderExercises(); toast('문제를 다시 섞었어요'); };
+// 개념 탭: 주제(칩)를 고르면 그 묶음만 보여 주기. 고른 주제는 기억해요
+function showConcept(g, remember) {
+  if (!document.querySelector(`.cgroup[data-g="${g}"]`)) g = 'key';
+  // 켤 때는 저장하지 않기: 저장하면 '방금 바뀐 기록'이 되어 다른 기기에서 계정에 저장한 기록을 덮을 수 있어요
+  if (remember) { S.conceptTab = g; save(); }
+  document.querySelectorAll('#conceptNav button').forEach(b => b.classList.toggle('active', b.dataset.g === g));
+  document.querySelectorAll('.cgroup').forEach(d => { d.hidden = d.dataset.g !== g; });
+}
+$('#conceptNav').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  showConcept(b.dataset.g, true);
+  const top = $('#conceptNav').getBoundingClientRect().top;
+  if (top < 0) window.scrollBy({ top: top - 8, behavior: 'smooth' });
+};
+document.querySelectorAll('.cgroup [data-expand]').forEach(btn => btn.onclick = () => {
+  const ds = [...btn.closest('.cgroup').querySelectorAll('details')];
+  const open = ds.some(d => !d.open);
+  ds.forEach(d => { d.open = open; });
+  btn.textContent = open ? '모두 접기' : '모두 펼치기';
+});
+showConcept(S.conceptTab || 'key');
 
 // 숫자표
 {
@@ -3081,6 +3166,16 @@ paintVoice();
 const paintSound = () => { $('#soundBtn').classList.toggle('on', S.sound); $('#soundBtn').textContent = S.sound ? '🔊' : '🔇'; };
 $('#soundBtn').onclick = () => { S.sound = !S.sound; save(); paintSound(); toast(S.sound ? '자동 발음 켜짐' : '자동 발음 꺼짐 (🔊 버튼은 계속 동작)'); };
 paintSound();
+// 밝은 화면 / 어두운 화면
+function setTheme(t) {
+  S.theme = t === 'light' ? 'light' : 'dark';
+  if (S.theme === 'light') document.documentElement.dataset.ui = 'light'; else delete document.documentElement.dataset.ui;
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'light' ? '#f3f5fa' : '#0b0f19';
+  $('#themeBtn').textContent = S.theme === 'light' ? '🌙' : '☀️';
+  $('#themeBtn').title = S.theme === 'light' ? '어두운 화면으로' : '밝은 화면으로';
+}
+$('#themeBtn').onclick = () => { setTheme(S.theme === 'light' ? 'dark' : 'light'); save(); toast(S.theme === 'light' ? '☀️ 밝은 화면' : '🌙 어두운 화면'); };
+setTheme(S.theme);
 
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-say]');
