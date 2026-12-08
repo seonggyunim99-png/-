@@ -1,6 +1,6 @@
 // 일본어 단어 3·4과 — 오프라인용 서비스 워커
 // 내용을 바꿔 배포할 때는 VERSION을 올리면 새 파일로 다시 저장돼요.
-const VERSION = '2026-12-03-2';
+const VERSION = '2026-12-08-1';
 const CACHE = 'jpvocab-' + VERSION;
 const FONT_CACHE = 'jpvocab-fonts';
 const PRECACHE = [
@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
     // 이 앱의 파일만 맡아요. 같은 주소 아래 다른 앱(예: photobooth/)은 건드리지 않음
     const root = new URL(self.registration.scope).pathname;
     const rel = url.pathname.startsWith(root) ? url.pathname.slice(root.length) : null;
-    const mine = rel !== null && (rel === '' || rel === 'index.html' || rel === 'manifest.webmanifest' || rel.startsWith('icons/'));
+    const mine = rel !== null && (rel === '' || rel === 'index.html' || rel === 'manifest.webmanifest' || rel.startsWith('icons/') || rel.startsWith('worksheets/'));  // 활동지 그림: 한 번 본 쪽은 저장해서 인터넷 없이도 보여요
     if (!mine) return;
     // 페이지는 인터넷이 되면 최신 버전, 안 되면 저장된 버전
     if (req.mode === 'navigate' || rel === '' || rel === 'index.html') {

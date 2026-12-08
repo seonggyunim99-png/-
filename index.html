@@ -291,6 +291,25 @@
     .ctip { margin: 0 4px; }
     .cgroup { display: flex; flex-direction: column; gap: 10px; }
     .cgroup[hidden] { display: none; }
+    /* 정리 노트 (print/notes_body.html과 같은 내용) */
+    .nt { display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.65; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+    .nt .nt-cover h1 { font-size: 22px; color: var(--text); margin: 2px 0; }
+    .nt .nt-kicker { color: var(--primary); font-weight: 800; font-size: 12px; }
+    .nt .nt-src { font-size: 12px; }
+    .nt .nt-toc { display: none; }
+    .nt .nt-part { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px; }
+    .nt h2 { font-size: 17px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
+    .nt h3 { font-size: 15px; font-weight: 900; color: var(--secondary); margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--border); }
+    .nt ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .nt b { color: var(--text); }
+    .nt .jp { color: var(--text); }
+    .nt .nt-t { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; display: block; overflow-x: auto; }
+    .nt .nt-t th, .nt .nt-t td { border: 1px solid var(--border); padding: 6px 7px; text-align: left; vertical-align: top; color: var(--text); }
+    .nt .nt-t th { background: var(--inner); color: var(--muted); font-size: 12px; }
+    .nt .nt-t .hot { color: var(--primary); font-weight: 800; }
+    .nt .nt-t .nw { white-space: nowrap; }
+    .nt .nt-tag { display: inline-block; font-size: 10px; font-weight: 800; color: var(--accent); border: 1px solid var(--accent); border-radius: 5px; padding: 0 4px; line-height: 1.5; }
+    .nt .nt-tag.sim { color: var(--secondary); border-color: var(--secondary); }
     .cg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 4px 0; }
     .cg-head b { font-size: 18px; font-weight: 900; }
     .cg-head span { flex: 1 1 180px; font-size: 12px; color: var(--muted); }
@@ -478,6 +497,18 @@
     .exam-sub small { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: 4px; }
     .exam-head .small-note b { color: var(--accent); }
     /* EXAM-CSS-END */
+    /* 수업 활동지 */
+    .ws-nav { display: flex; gap: 6px; align-items: center; }
+    .ws-nav select { flex: 1; min-width: 0; }
+    .ws-nav .btn { padding: 9px 13px; flex: none; }
+    .ws-page { background: #fff; border: 1px solid var(--border); border-radius: var(--r-md); overflow: auto; -webkit-overflow-scrolling: touch; }
+    .ws-page img { display: block; width: 100%; height: auto; }
+    .ws-page.zoom img { width: 200%; max-width: none; }
+    .ws-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .ws-results { display: flex; flex-direction: column; gap: 6px; }
+    .ws-results button { text-align: left; background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-sm); padding: 9px 12px; font-size: 13px; line-height: 1.5; }
+    .ws-results button small { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .ws-results mark { background: rgba(251,191,36,.35); color: inherit; border-radius: 3px; }
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px);
       background: var(--inner); border: 1px solid var(--border); color: var(--text);
@@ -548,6 +579,7 @@
     <button class="nav-item" data-tab="list"><i>📖</i>단어장</button>
     <button class="nav-item" data-tab="exam"><i>📝</i>모의고사</button>
     <button class="nav-item" data-tab="grammar"><i>💡</i>개념</button>
+    <button class="nav-item" data-tab="ws"><i>📋</i>활동지</button>
   </nav>
 
   <!-- 카드 -->
@@ -621,10 +653,552 @@
     <div id="examArea"></div>
   </section>
 
+  <!-- 수업 활동지 -->
+  <section class="view" id="view-ws">
+    <div class="toolbar">
+      <div class="seg" id="wsSeg">
+        <button data-v="3">3과</button><button data-v="4">4과</button><button data-v="5">5과</button><button data-v="6">6과</button>
+      </div>
+      <button class="tog" id="wsAnsBtn">📝 정답 쪽</button>
+    </div>
+    <input class="search" id="wsSearch" placeholder="활동지 전체에서 찾기 (예: 渡し箸, 3LDK, 좌측통행)">
+    <div id="wsArea"></div>
+  </section>
+
   <!-- 개념 -->
   <section class="view concept" id="view-grammar">
-    <div class="cnav" id="conceptNav"><button data-g="key">⭐ 핵심</button><button data-g="adj">형용사</button><button data-g="expr">문장 표현</button><button data-g="num">숫자·시간</button><button data-g="verb">동사</button><button data-g="greet">인사·호칭</button><button data-g="culture">문화</button><button data-g="drill">연습문제</button></div>
+    <div class="cnav" id="conceptNav"><button data-g="note">📄 정리 노트</button><button data-g="key">⭐ 핵심</button><button data-g="adj">형용사</button><button data-g="expr">문장 표현</button><button data-g="num">숫자·시간</button><button data-g="verb">동사</button><button data-g="greet">인사·호칭</button><button data-g="culture">문화</button><button data-g="drill">연습문제</button></div>
     <p class="small-note ctip">위에서 주제를 고르세요. 예문과 표의 줄을 누르면 발음을 들을 수 있어요.</p>
+<!-- NOTES-START -->
+    <div class="cgroup notes" data-g="note" hidden>
+      <div class="cg-head"><b>📄 정리 노트</b><span>시험 범위 개념을 파트별로 한 번에. 교과서·수업 활동지·필기 내용만 담았어요.</span><a class="tog" href="print/notes-3-6.pdf" target="_blank" rel="noopener" download="일본어_3-6과_개념정리.pdf">⬇ PDF</a></div>
+      <div class="nt">
+<header class="nt-cover">
+  <div class="nt-kicker">일본어Ⅰ 시험 대비 · 3과 ~ 6과(교과서 103쪽까지)</div>
+  <h1>개념 정리 노트</h1>
+  <p class="nt-src">출처: 교과서 3~6과 · 수업 활동지 3·4·5·6과 · 수업 필기와 프린트 <span class="nt-tag">필기</span> = 수업 필기 · <span class="nt-tag sim">심화</span> = 활동지 심화</p>
+  <ol class="nt-toc">
+    <li>Ⅰ. 문자 · 발음 · 한자</li><li>Ⅱ. 어휘 · 숫자 · 시간 · 호칭</li><li>Ⅲ. 문법</li><li>Ⅳ. 의사소통 표현</li><li>Ⅴ. 문화</li><li>Ⅵ. 시험 함정 모음</li>
+  </ol>
+</header>
+
+
+<section class="nt-part">
+<h2>Ⅰ. 문자 · 발음 · 한자</h2>
+
+<h3>1. 장음 · 촉음 · 요음 · 박자</h3>
+<ul>
+  <li><b>장음</b>: 끝의 う는 '우'가 아니라 앞 소리를 길게 → <span class="jp">おとうさん</span>[오토-상] · <span class="jp">おにいさん</span>[오니-상] · <span class="jp">ありがとう</span>[아리가토-] · <span class="jp">ほんとう</span>[혼토-]</li>
+  <li><b>촉음 っ</b>: <span class="jp">みっつ・よっつ・むっつ・やっつ</span>, <span class="jp">いっこ・ろっぴゃく・はっせん・いっぷん</span></li>
+  <li><b>박자(拍)</b> <span class="nt-tag sim">심화</span>: 작은 ゃ·ゅ·ょ는 앞 글자와 합쳐 1박(じょ = 1박), 장음도 1박</li>
+</ul>
+<table class="nt-t"><tr><th>たんじょうび</th><th>にゅうがく</th><th>ごうかく</th><th>そつぎょう</th><th>おめでとう</th><th>ありがとう</th></tr>
+<tr><td>5박</td><td>4박</td><td>4박</td><td>4박</td><td>5박</td><td>5박</td></tr></table>
+
+<h3>2. 조사의 발음</h3>
+<ul>
+  <li><span class="jp">は</span>(~은/는) → [wa]: <span class="jp">ペンは</span>, <span class="jp">こんにちは・こんばんは</span>의 は도 [wa]</li>
+  <li><span class="jp">へ</span>(~에게) → [e]: <span class="jp">りこちゃんへ</span> (<span class="jp">へや</span> 방은 [he])</li>
+  <li><span class="jp">を</span>(~을/를) → 발음은 お와 같아요</li>
+</ul>
+
+<h3>3. 소리가 바뀌는 규칙</h3>
+<ul>
+  <li><b>음편(音便)</b> <span class="nt-tag sim">심화</span>: 입을 빠르고 편하게 움직이기 위해 바뀌어요. ん 뒤 → 탁음(<span class="jp">さんびゃく・さんぜん</span>) / 촉음 っ + 반탁음(<span class="jp">ろっぴゃく・はっぴゃく</span>)</li>
+  <li><b>분(分)</b> <span class="nt-tag">필기</span>: 앞 소리가 <b>촉음 っ</b>·<b>발음 ん</b>이면 <span class="jp">ぷん</span>, 모음이면 <span class="jp">ふん</span> (Ⅱ-4 참고)</li>
+  <li><b>연탁(連濁)</b>: 두 말이 합쳐지면 뒤 말의 첫소리가 탁음 → <span class="jp">にぎり＋すし→にぎりずし</span> · <span class="jp">て＋かみ→てがみ</span>(편지) · <span class="jp">はな＋ひ→はなび</span>(불꽃놀이) · <span class="jp">ほん＋たな→ほんだな</span>(책장)</li>
+</ul>
+
+<h3>4. 가타카나 · 외래어</h3>
+<ul>
+  <li>외래어는 가타카나: <span class="jp">ホテル・トマト・テスト・ペン・ケーキ・コーヒー・プレゼント・メニュー・コーラ・コンビニ・テレビ・カフェ</span>. 장음은 ー (<span class="jp">コーヒー</span>)</li>
+  <li>해산물도 가타카나로 많이 써요: <span class="jp">マグロ</span> 참치 · <span class="jp">ブリ</span> 방어 · <span class="jp">エビ</span> 새우 · <span class="jp">イカ</span> 오징어 · <span class="jp">タコ</span> 문어 · <span class="jp">ホタテ</span> 가리비 · <span class="jp">イクラ</span> 연어알 (<span class="jp">たまごやき</span> 계란말이)</li>
+  <li>외래어 줄임말: <span class="jp">スマートフォン→スマホ</span> · <span class="jp">コンビニエンスストア→コンビニ</span> · <span class="jp">エアコンディショナー→エアコン</span> · <span class="jp">キャラクター＋べんとう→キャラべん</span></li>
+</ul>
+
+<h3>5. 한자 (교과서 쓰기 + 단어장 한자)</h3>
+<table class="nt-t">
+<tr><th>과</th><th>한자 · 읽기 · 뜻</th></tr>
+<tr><td class="nw">4과</td><td><span class="jp">日本 にほん</span> 일본 · <span class="jp">元気 げんき(だ)</span> 건강하다 · <span class="jp">円 えん</span> 엔 · <span class="jp">天気 てんき</span> 날씨 · <span class="jp">有名 ゆうめい(だ)</span> 유명하다 · <span class="jp">本 ほん</span> 책 · <span class="jp">店員 てんいん</span> 점원</td></tr>
+<tr><td class="nw">5과</td><td><span class="jp">何 なに・なん</span> 무엇, 몇 · <span class="jp">安い やすい</span> 싸다 · <span class="jp">店 みせ</span> 가게 · <span class="jp">高い たかい</span> 비싸다·높다 · <span class="jp">上 うえ・下 した・中 なか・前 まえ・後ろ うしろ・左 ひだり・右 みぎ</span> · <span class="jp">学校 がっこう</span> · <span class="jp">大きい おおきい・白い しろい・広い ひろい</span></td></tr>
+<tr><td class="nw">6과</td><td><span class="jp">何時 なんじ</span> · <span class="jp">～時 じ</span> · <span class="jp">月 げつ・火 か・水 すい・木 もく・金 きん・土 ど・日 にち + ようび</span> · <span class="jp">会う あう・行く いく・見る みる・食べる たべる・来る くる</span> · <span class="jp">友だち ともだち</span></td></tr>
+</table>
+<ul>
+  <li><b>気</b>는 한국식 氣(안쪽 米)가 아니라 일본식 <b>気</b>(안쪽 メ)로 써요.</li>
+  <li><b>음독</b> = 한자의 중국식 소리(<span class="jp">にち・ほん</span>) / <b>훈독</b> = 일본 고유어 읽기(<span class="jp">ひ・もと</span>)</li>
+  <li><b>반대말 짝</b>: <span class="jp">安い ↔ 高い</span>(싸다↔비싸다) · <span class="jp">高い ↔ 低い ひくい</span>(높다↔낮다)</li>
+  <li><b>何 읽기</b> <span class="nt-tag">필기</span>: 뒤에 명사가 오면 <span class="jp">なん</span>(<span class="jp">何時・何ようび・何分・何個・何ですか</span>), <span class="jp">何に しますか</span>는 <span class="jp">なに</span></li>
+  <li><b>日本 にほん? にっぽん?</b> <span class="nt-tag sim">심화</span>: 뜻 차이 없음. <span class="jp">日本人・日本語・日本列島・日本大使館</span> = にほん / <span class="jp">日本代表・日本一</span> = にっぽん. 도쿄의 <span class="jp">日本橋</span>는 にほんばし, 오사카는 にっぽんばし. 응원 구호 「ニッポン!」</li>
+</ul>
+</section>
+
+
+<section class="nt-part">
+<h2>Ⅱ. 어휘 · 숫자 · 시간 · 호칭</h2>
+
+<h3>1. 가족 호칭 — うち(안)와 そと(밖)</h3>
+<table class="nt-t">
+<tr><th></th><th>남에게 말하는 나의 가족 (うち · 겸양어)</th><th>다른 사람의 가족 (そと · 존경어)</th><th>직접 부를 때</th></tr>
+<tr><td>아버지</td><td class="jp">ちち</td><td class="jp">おとうさん</td><td class="jp">おとうさん (パパ)</td></tr>
+<tr><td>어머니</td><td class="jp">はは</td><td class="jp">おかあさん</td><td class="jp">おかあさん (ママ)</td></tr>
+<tr><td>형·오빠</td><td class="jp">あに</td><td class="jp">おにいさん</td><td class="jp">おにいちゃん</td></tr>
+<tr><td>누나·언니</td><td class="jp">あね</td><td class="jp">おねえさん</td><td class="jp">おねえちゃん</td></tr>
+<tr><td>남동생</td><td class="jp">おとうと</td><td class="jp">おとうとさん</td><td>이름</td></tr>
+<tr><td>여동생</td><td class="jp">いもうと</td><td class="jp">いもうとさん</td><td>이름</td></tr>
+<tr><td>할아버지</td><td class="jp">そふ 祖父</td><td class="jp">おじいさん</td><td></td></tr>
+<tr><td>할머니</td><td class="jp">そぼ 祖母</td><td class="jp">おばあさん</td><td></td></tr>
+</table>
+<ul>
+  <li><span class="nt-tag">필기</span> 남에게 <b>나의 가족</b>을 소개할 때 = <b>겸양어</b>(낮춤) / <b>다른 사람의 가족</b>을 말할 때, <b>다른 사람이나 내 가족을 부를 때</b> = <b>존경어</b>(높임)</li>
+  <li>남에게 내 부모를 말할 때는 윗사람이라도 높이지 않아요(<span class="jp">わたしの ちちです</span>).</li>
+  <li>한국어와 달리 <b>성별 구별 없음</b>: 남동생이 불러도 여동생이 불러도 <span class="jp">あに・あね</span></li>
+  <li><span class="nt-tag">필기</span> <b>お 생략</b>: <span class="jp">とうさん・かあさん・にいさん・ねえさん</span>은 OK, <span class="jp">おとうとさん</span>은 생략 ✕(おとうと의 お는 원래 단어). 친근하게 <span class="jp">かあちゃん・とうちゃん</span></li>
+  <li><span class="jp">わたし</span>에는 높이는 말이 없어요. <span class="jp">ぼく</span>는 주로 남성이 쓰는 '나', <span class="jp">わたし</span>는 남녀 모두.</li>
+</ul>
+
+<h3>2. 이름 호칭</h3>
+<table class="nt-t">
+<tr><th>호칭</th><th>언제</th><th>예</th></tr>
+<tr><td class="jp">～さま 様</td><td>손님 · 공적인 상황 (가장 높임)</td><td class="jp">お客様 · 中沢ゆきこ様(공적인 메일)</td></tr>
+<tr><td class="jp">～さん</td><td>가장 기본 (윗사람·처음 만난 사람·거리가 있는 사람)</td><td class="jp">すずきさん · キム・ヨンヒさん</td></tr>
+<tr><td class="jp">～ちゃん</td><td>친한 여자 · 어린아이</td><td class="jp">なみちゃん · りこちゃん</td></tr>
+<tr><td class="jp">～くん 君</td><td>친한 남자 · 후배</td><td class="jp">ゆうとくん · ジホくん</td></tr>
+<tr><td class="jp">せんせい</td><td>선생님 (그 자체가 존칭 → さん ✕)</td><td class="jp">やまだせんせい</td></tr>
+</table>
+<ul>
+  <li>친밀함 ← ちゃん · くん · さん · 様 → 거리감·공식적</li>
+  <li>자기 이름에는 さん ✕ (<span class="jp">わたしは キムさんです</span> ✕) · 선생님·윗사람에게 ちゃん·くん ✕</li>
+  <li>상황별 <span class="nt-tag sim">심화</span>: 같은 반 친한 남자 친구 <span class="jp">たくやくん</span> · 처음 만난 다나카 씨 <span class="jp">たなかさん</span> · 6살 친척 동생 <span class="jp">ゆいちゃん</span> · 호텔 손님 <span class="jp">お客様</span></li>
+  <li>4과 본문: 리코가 하루토를 <span class="jp">せんぱい</span>(선배)라고 불러요.</li>
+</ul>
+
+<h3>3. 숫자와 개수 · 가격</h3>
+<table class="nt-t">
+<tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>몇 개</th></tr>
+<tr class="jp"><td>ひとつ</td><td>ふたつ</td><td>みっつ</td><td>よっつ</td><td>いつつ</td><td>むっつ</td><td>ななつ</td><td>やっつ</td><td>ここのつ</td><td>とお</td><td>いくつ</td></tr>
+<tr class="jp"><td>いっこ</td><td>にこ</td><td>さんこ</td><td>よんこ</td><td>ごこ</td><td>ろっこ</td><td>ななこ</td><td>はっこ</td><td>きゅうこ</td><td>じゅっこ</td><td>なんこ</td></tr>
+</table>
+<ul>
+  <li>고유어 수사 1~9는 모두 <span class="jp">～つ</span>, 10은 <span class="jp">とお</span>(つ ✕). 작은 っ 주의: <span class="jp">みっつ・よっつ・むっつ・やっつ</span></li>
+  <li><span class="nt-tag">필기</span> <b>개수 표현(조수사) ～こ(個)</b> = 원래 세던 숫자(<span class="jp">いち・に・さん</span>…) + こ. 예외로 1개는 <span class="jp">いっこ</span> (6·8·10개도 <span class="jp">ろっこ・はっこ(はちこ)・じゅっこ(じっこ)</span>). 11개 이상도 셀 수 있어요: <span class="jp">じゅういっこ</span></li>
+  <li><b>조수사</b> <span class="nt-tag sim">심화</span>: <span class="jp">～まい 枚</span>(종이·티셔츠 등 얇은 것: いちまい) · <span class="jp">～ほん 本</span>(연필·병 등 긴 것: いっぽん·さんぼん) · <span class="jp">～さつ 冊</span>(책·공책: いっさつ) · <span class="jp">～にん 人</span>(사람: <b>ひとり·ふたり</b>·さんにん). 모르면 ひとつ~とお로 세면 대부분 통해요.</li>
+</ul>
+<table class="nt-t">
+<tr><th>100</th><th>200</th><th>300</th><th>400</th><th>500</th><th>600</th><th>700</th><th>800</th><th>900</th></tr>
+<tr class="jp"><td>ひゃく</td><td>にひゃく</td><td class="hot">さんびゃく</td><td>よんひゃく</td><td>ごひゃく</td><td class="hot">ろっぴゃく</td><td>ななひゃく</td><td class="hot">はっぴゃく</td><td>きゅうひゃく</td></tr>
+<tr><th>1,000</th><th>2,000</th><th>3,000</th><th>4,000</th><th>5,000</th><th>6,000</th><th>7,000</th><th>8,000</th><th>9,000</th></tr>
+<tr class="jp"><td>せん</td><td>にせん</td><td class="hot">さんぜん</td><td>よんせん</td><td>ごせん</td><td>ろくせん</td><td>ななせん</td><td class="hot">はっせん</td><td>きゅうせん</td></tr>
+</table>
+<ul>
+  <li><span class="nt-tag">필기 ★</span> 300 さんびゃく · 600 ろっぴゃく · 800 はっぴゃく · 3,000 さんぜん · 6,000 ろくせん(그대로!)</li>
+  <li>10,000 = <span class="jp">いちまん</span> (まん만 쓰면 ✕) · 20,000 = <span class="jp">にまん</span> <span class="nt-tag">필기</span></li>
+  <li>4円 = <span class="jp">よえん</span> (よん ✕) · 예: 1,500円 せんごひゃくえん · 3,600円 さんぜんろっぴゃくえん · 8,300円 はっせんさんびゃくえん · 1,300円 せんさんびゃくえん · 6,600円 ろくせんろっぴゃくえん · 350円 さんびゃくごじゅうえん · 680円 ろっぴゃくはちじゅうえん · 1,800円 せんはっぴゃくえん · 3,300円 さんぜんさんびゃくえん · 6,800円 ろくせんはっぴゃくえん · 9,400円 きゅうせんよんひゃくえん · 12,000円 いちまんにせんえん</li>
+  <li>헷갈리는 짝꿍: <span class="jp">いくら</span> 얼마(가격) / <span class="jp">いくつ</span> 몇 개(개수)</li>
+</ul>
+
+<h3>4. 시간과 요일 (6과)</h3>
+<table class="nt-t">
+<tr><th>1時</th><th>2時</th><th>3時</th><th>4時</th><th>5時</th><th>6時</th><th>7時</th><th>8時</th><th>9時</th><th>10時</th><th>11時</th><th>12時</th></tr>
+<tr class="jp"><td>いちじ</td><td>にじ</td><td>さんじ</td><td class="hot">よじ</td><td>ごじ</td><td>ろくじ</td><td class="hot">しちじ</td><td>はちじ</td><td class="hot">くじ</td><td>じゅうじ</td><td>じゅういちじ</td><td>じゅうにじ</td></tr>
+</table>
+<ul>
+  <li><span class="nt-tag">필기 ★</span> 4·7·9는 읽는 법이 두 가지지만 시간에서는 하나만: <b>よじ</b>(よんじ ✕) · <b>しちじ</b>(ななじ ✕) · <b>くじ</b>(きゅうじ ✕)</li>
+</ul>
+<table class="nt-t">
+<tr><th>앞 소리</th><th>분</th></tr>
+<tr><td><b>촉음 っ</b></td><td class="jp">1 いっぷん · 6 ろっぷん · 8 はっぷん(はちふん) · 10 じゅっぷん(じっぷん)</td></tr>
+<tr><td><b>발음 ん</b></td><td class="jp">3 さんぷん · 4 よんぷん</td></tr>
+<tr><td><b>모음</b></td><td class="jp">2 にふん · 5 ごふん · 7 ななふん · 9 きゅうふん</td></tr>
+<tr><td>그 밖</td><td class="jp">20 にじゅっぷん · 30 さんじゅっぷん = <b>はん</b>(半) · 40 よんじゅっぷん · 50 ごじゅっぷん · 何分 なんぷん</td></tr>
+</table>
+<ul>
+  <li>예: 3:10 = <span class="jp">さんじ じゅっぷん</span> · 9:30 = <span class="jp">くじ はん</span> · 7:15 = <span class="jp">しちじ じゅうごふん</span> · 9:50 = <span class="jp">くじ ごじゅっぷん</span></li>
+  <li><span class="nt-tag sim">심화</span> <span class="jp">ごぜん</span> 午前 오전 · <span class="jp">ごご</span> 午後 오후 · <span class="jp">ちょうど</span> 정각 · <span class="jp">～ごろ</span> ~쯤 · <span class="jp">～まえ</span> 前 ~전 → <span class="jp">ごご さんじ ちょうどです</span>(오후 3시 정각) · <span class="jp">くじ ごふん まえです</span>(9시 5분 전) · <span class="jp">ごぜん じゅうじごろ</span>(오전 10시쯤)</li>
+  <li><b>요일</b>: <span class="jp">月(げつ)・火(か)・水(すい)・木(もく)・金(きん)・土(ど)・日(にち) + ようび</span> → <span class="jp">きょうは 何ようびですか</span> / <span class="jp">もくようびです</span></li>
+</ul>
+
+<h3>5. 위치를 나타내는 말 (5과)</h3>
+<table class="nt-t">
+<tr><th>上 うえ</th><th>下 した</th><th>中 なか</th><th>前 まえ</th><th>後ろ うしろ</th><th>左 ひだり</th><th>右 みぎ</th><th>となり</th></tr>
+<tr><td>위</td><td>아래</td><td>안·가운데</td><td>앞</td><td>뒤</td><td>왼쪽</td><td>오른쪽</td><td>옆</td></tr>
+</table>
+<ul>
+  <li>左·右는 <b>바라보는 사람 기준</b></li>
+  <li><span class="nt-tag">필기 ★</span> <b>'옆' 세 가지</b>: ① <span class="jp">となり</span> 같은 성질의 사물·사람이 나란히 연결 또는 가까이 있을 때(사람↔사람, 건물↔건물) ② <span class="jp">よこ</span> 중심이 되는 사물을 기준으로 수평(좌우) 위치의 옆(종류 상관없음) ③ <span class="jp">そば</span> 앞뒤·양옆·범위에 관계없이 가까운 거리 안이면 OK → <b>가장 넓은 범위</b><br>예: <span class="jp">田中さんの となりに せんせいが います</span> · <span class="jp">はこの よこに ボールが あります</span> · <span class="jp">えきの そばに ホテルが あります</span></li>
+  <li><span class="nt-tag sim">심화</span> <span class="jp">まんなか</span> 한가운데 · <span class="jp">ちかく 近く</span> 근처 · <span class="jp">むかい 向かい</span> 맞은편 · <span class="jp">あいだ</span> 사이(AとBの あいだ) · <span class="jp">そと 外</span> 밖 → <span class="jp">ぎんこうと えきの あいだに カフェが あります</span></li>
+</ul>
+
+<h3>6. 형용사 · 맛 · 식감 어휘</h3>
+<ul>
+  <li><b>3과 필수 い형용사</b>(반대말 짝): <span class="jp">おおきい↔ちいさい · ひろい↔せまい · あつい↔さむい · あかい · くろい · たのしい · いい(よい)</span></li>
+  <li><b>3과 필수 な형용사</b>: <span class="jp">しんせつだ・まじめだ・ひまだ・かんたんだ・ふくざつだ・たいせつだ・しあわせだ・べんりだ・へただ・ていねいだ</span></li>
+  <li><b>지도서 기타 い형용사</b>: <span class="jp">あまい 달다 · かるい 가볍다 · すずしい 시원하다 · ちかい 가깝다 · とおい 멀다 · はやい 빠르다</span></li>
+  <li><b>가족 소개에 좋은 형용사</b> <span class="nt-tag sim">심화</span>: <span class="jp">やさしい</span> 상냥하다 · <span class="jp">あかるい</span> 밝다 · <span class="jp">おもしろい・まじめだ・げんきだ</span></li>
+  <li><b>맛</b>: <span class="jp">あまい</span> 달다 · <span class="jp">からい</span> 맵다 · <span class="jp">しょっぱい</span> 짜다 · <span class="jp">すっぱい</span> 시다 · <span class="jp">にがい</span> 쓰다 · <span class="jp">うまい</span> 맛있다(남성적)</li>
+  <li><b>식감 오노마토페</b>: <span class="jp">もちもち</span> 쫄깃쫄깃(떡·우동) · <span class="jp">ふわふわ</span> 폭신폭신(팬케이크) · <span class="jp">さくさく</span> 바삭바삭(튀김·쿠키) · <span class="jp">とろとろ</span> 사르르(치즈·조림) · <span class="jp">ぷりぷり</span> 탱글탱글(새우·젤리) → <span class="jp">この うどんは もちもちで おいしいです</span></li>
+  <li><b>잘한다 두 가지</b>: <span class="jp">じょうずだ 上手だ</span> 남의 기술·솜씨를 칭찬·평가(나에게 쓰면 자랑 → 칭찬받으면 <span class="jp">いいえ、まだまだです</span>, 윗사람 실력 평가엔 안 쓰는 게 좋음) / <span class="jp">とくいだ 得意だ</span> 자신 있게 잘하는 분야(나·남 모두 OK). 반대말 <span class="jp">にがてだ 苦手だ</span>(자신 없다) · <span class="jp">へただ</span>(서툴다)</li>
+</ul>
+
+<h3>7. 동사 (6과 102~103쪽)</h3>
+<table class="nt-t">
+<tr><th>1그룹</th><td class="jp">会う あう 만나다 · あそぶ 놀다 · 行く いく 가다 · すわる 앉다 · はなす 이야기하다 · よむ 읽다</td></tr>
+<tr><th>2그룹</th><td class="jp">見る みる 보다 · 食べる たべる 먹다</td></tr>
+<tr><th>3그룹</th><td class="jp">来る くる 오다 · する 하다</td></tr>
+<tr><th>더 (활동지)</th><td class="jp">のむ(1) 마시다 · かく(1) 쓰다 · まつ(1) 기다리다 · のる(1) 타다 · かう(1) 사다 · ねる(2) 자다 · おきる(2) 일어나다 · べんきょうする(3) 공부하다 · かえる(1★) 돌아가다</td></tr>
+</table>
+</section>
+
+
+<section class="nt-part">
+<h2>Ⅲ. 문법</h2>
+
+<h3>1. い형용사</h3>
+<table class="nt-t">
+<tr><th>형태</th><th>만드는 법</th><th class="jp">かわいい</th><th class="jp">いい ★</th></tr>
+<tr><td>기본형</td><td>～い</td><td class="jp">かわいい</td><td class="jp">いい(よい)</td></tr>
+<tr><td>정중형</td><td>+ です</td><td class="jp">かわいいです</td><td class="jp">いいです</td></tr>
+<tr><td>수식형</td><td>그대로 + 명사</td><td class="jp">かわいい ねこ</td><td class="jp">いい てんき</td></tr>
+<tr><td>연결형 (5과)</td><td>い → くて (~하고, ~해서)</td><td class="jp">かわいくて</td><td class="jp">よくて</td></tr>
+<tr><td>부정 정중형 (5과)</td><td>い → く ないです (= く ありません)</td><td class="jp">かわいく ないです</td><td class="jp">よく ないです</td></tr>
+<tr><td>과거 정중형 (4과)</td><td>い → かったです</td><td class="jp">かわいかったです</td><td class="jp">よかったです</td></tr>
+<tr><td>과거 반말</td><td>い → かった</td><td class="jp">かわいかった</td><td class="jp">よかった</td></tr>
+<tr><td>과거 부정 <span class="nt-tag sim">심화</span></td><td>い → く なかったです</td><td class="jp">かわいく なかったです</td><td class="jp">よく なかったです</td></tr>
+</table>
+<ul>
+  <li>정중형·수식형은 <b>그대로 붙이기만</b>, 나머지는 끝의 い를 자르고 바꿔요.</li>
+  <li><b>いい는 예외</b>: 원래 よい에서 온 말이라 활용할 때는 よ로(<span class="jp">よくて・よく ないです・よかったです</span>). <span class="jp">いくて・いく ないです・いかったです</span> ✕. 정중형 <span class="jp">いいです</span>·수식형 <span class="jp">いい てんき</span>는 그대로 OK. 복합어도 같아요: <span class="jp">かっこいい → かっこよくて</span></li>
+  <li><span class="jp">あまり・ぜんぜん</span> 뒤에는 반드시 부정: <span class="jp">とても からいです</span>(매우 맵다) · <span class="jp">すこし からいです</span>(조금) · <span class="jp">あまり からく ないです</span>(별로 안) · <span class="jp">ぜんぜん からく ないです</span>(전혀 안)</li>
+</ul>
+
+<h3>2. な형용사 · 명사</h3>
+<table class="nt-t">
+<tr><th>형태</th><th>만드는 법</th><th class="jp">きれいだ</th><th>명사 がくせい</th></tr>
+<tr><td>기본형</td><td>～だ</td><td class="jp">きれいだ</td><td class="jp">がくせいだ</td></tr>
+<tr><td>정중형</td><td>だ → です</td><td class="jp">きれいです</td><td class="jp">がくせいです</td></tr>
+<tr><td>수식형</td><td>だ → <b>な</b> + 명사</td><td class="jp">きれいな へや</td><td class="jp">がくせいの ～</td></tr>
+<tr><td>연결형 (5과)</td><td>だ → で</td><td class="jp">きれいで</td><td class="jp">がくせいで</td></tr>
+<tr><td>부정 정중형</td><td>だ → じゃ ないです (= じゃ ありません = では ありません)</td><td class="jp">きれいじゃ ないです</td><td class="jp">がくせいじゃ ないです</td></tr>
+<tr><td>과거 정중형 (4과)</td><td>だ → でした</td><td class="jp">きれいでした</td><td class="jp">がくせいでした</td></tr>
+<tr><td>과거 반말</td><td>だ → だった</td><td class="jp">きれいだった</td><td></td></tr>
+<tr><td>과거 부정 <span class="nt-tag sim">심화</span></td><td>だ → じゃ なかったです</td><td class="jp">きれいじゃ なかったです</td><td></td></tr>
+</table>
+<ul>
+  <li>명사를 꾸밀 때만 だ → な (그래서 이름이 な형용사). 명사는 な형용사와 쌍둥이(다른 건 수식형뿐).</li>
+  <li><b>가장 격식 있는 부정</b>: <span class="jp">～では ありません</span></li>
+  <li><b>★ 함정 (시험 출제 1순위)</b>: 끝이 い여도 な형용사 → <span class="jp">きれいだ・ゆうめいだ・きらいだ・とくいだ</span>. <span class="jp">きれいくないです・きれかったです</span> ✕</li>
+  <li><b>구별법</b>: ① 사전형이 だ로 끝나면 な형용사 ② 명사 앞에서 な가 붙으면 な형용사(<span class="jp">きれいな へや・ゆうめいな おかし</span>) ③ 한자로: <span class="jp">綺麗・有名・得意</span>처럼 い가 한자 속 → な형용사 / <span class="jp">高い・大きい</span>처럼 い가 한자 밖 → い형용사 (예외 <span class="jp">嫌い</span>)</li>
+  <li>명사 연결: <span class="jp">わたしは がくせいで、18さいです</span>(저는 학생이고 18살입니다)</li>
+</ul>
+
+<h3>3. 연결형 〜くて · 〜で의 두 가지 뜻 (5·6과)</h3>
+<ul>
+  <li><b>나열(~하고)</b>: <span class="jp">やすくて おいしいです</span> · <span class="jp">しずかで きれいです</span> · <span class="jp">しんせつで すてきです</span> (뒤에 い형용사도 OK: <span class="jp">かんたんで おいしいです</span>)</li>
+  <li><b>이유(~해서)</b>: <span class="jp">やすくて うれしいです</span>(싸서 기뻐요) · <span class="jp">たかい ところが こわくて……。</span>(높은 곳이 무서워서…….) · <span class="jp">あたまが いたくて……。</span></li>
+  <li>✕ <span class="jp">いたいて</span> → ○ <span class="jp">いたくて</span> / ✕ <span class="jp">いくて</span> → ○ <span class="jp">よくて</span></li>
+</ul>
+
+<h3>4. 조사</h3>
+<table class="nt-t">
+<tr><th>조사</th><th>쓰임</th><th>예</th></tr>
+<tr><td class="jp">が</td><td><b>すき·きらい·じょうず·へた·とくい 앞</b> (우리말 '을/를'이어도!) · 존재의 주어</td><td class="jp">まんがが すきです (を ✕) · つくえの うえに ほんが あります</td></tr>
+<tr><td class="jp">の</td><td>~의 / 위치 말 앞 (우리말엔 '의'가 없어도 꼭)</td><td class="jp">わたしの かぞく · つくえの うえ</td></tr>
+<tr><td class="jp">に</td><td>장소(있는 곳) · 시간 · 선택 · ~를 만나다 · 타다</td><td class="jp">こうえんに います · 7時に おきます · そばに します · 友だちに 会います · でんしゃに のります</td></tr>
+<tr><td class="jp">を</td><td>~을/를</td><td class="jp">えいがを 見ます · ももを ひとつ ください</td></tr>
+<tr><td class="jp">と</td><td>~와/과 (나열 · 함께 하는 사람)</td><td class="jp">ちちと ははと あにです · 友だちと あそびます</td></tr>
+<tr><td class="jp">へ / より</td><td>편지 받는 사람(to) / 보내는 사람(from) <span class="nt-tag">필기</span></td><td class="jp">りこちゃんへ · ソミより</td></tr>
+<tr><td class="jp">も</td><td>~도</td><td class="jp">ぼくも まんがが すきです</td></tr>
+</table>
+<ul>
+  <li><span class="jp">きのう・きょう・あした・いま</span> 뒤에는 に를 붙이지 않아요.</li>
+  <li><span class="nt-tag">필기</span> <b>に vs へ</b>: に = 점(있는 곳·도착하는 곳), へ = 방향. 위치(あります)·선택(～に します)은 に만, 편지 받는 사람은 へ만, 가다·오다는 둘 다 OK</li>
+</ul>
+
+<h3>5. 지시어 こ · そ · あ · ど (3과)</h3>
+<table class="nt-t">
+<tr><th></th><th>こ (나와 가까움)</th><th>そ (상대와 가까움)</th><th>あ (모두에게 멂)</th><th>ど (모름)</th></tr>
+<tr><td>사물</td><td class="jp">これ</td><td class="jp">それ</td><td class="jp">あれ</td><td class="jp">どれ</td></tr>
+<tr><td>방향</td><td class="jp">こちら</td><td class="jp">そちら</td><td class="jp">あちら</td><td class="jp">どちら</td></tr>
+<tr><td>장소</td><td class="jp">ここ</td><td class="jp">そこ</td><td class="jp">あそこ</td><td class="jp">どこ</td></tr>
+<tr><td>명사 수식</td><td class="jp">この</td><td class="jp">その</td><td class="jp">あの</td><td class="jp">どの</td></tr>
+</table>
+<ul>
+  <li>장소의 あ줄만 모양이 달라요(<span class="jp">あそこ</span>, あこ ✕). <span class="jp">こちら</span>는 '이분'(사람을 정중하게)으로도 써요. 회화체는 <span class="jp">こっち・そっち</span>.</li>
+  <li><span class="jp">この・その・あの・どの</span> 뒤에는 반드시 명사(<span class="jp">その しゃしん</span>). 반려동물도 <span class="jp">この こ</span>(이 아이)라고 불러요.</li>
+</ul>
+
+<h3>6. 존재와 위치 · 장소 묻기 (5과)</h3>
+<ul>
+  <li><b>사물·식물 → あります</b> (스스로 움직이지 못함: つくえ·さくら·くるま·ケーキ·はな) / <b>사람·동물 → います</b> (いぬ·さかな·ともだち·せんせい·ねこ). 꽃·나무는 살아 있어도 あります!</li>
+  <li>공식: <span class="jp">[장소]の [위치]に [사물·사람]が あります/います</span> → <span class="jp">つくえの 上に ほんが あります</span> · <span class="jp">いすの 下に ねこが います</span></li>
+  <li>장소 묻기: <span class="jp">～は どこですか</span> / <span class="jp">～は どこに ありますか(いますか)</span> → <span class="jp">トイレは コンビニの となりに あります</span></li>
+</ul>
+
+<h3>7. 비교 (4과)</h3>
+<ul>
+  <li><span class="jp">AとBと どちらが いいですか</span> → <span class="jp">Aの ほうが いいです</span> (ほう 方 = 쪽, 편). 실수: と를 하나만 쓰기, ほうが 앞의 の 빠뜨리기</li>
+  <li>두 가지 중 → <span class="jp">どちら</span> / 세 가지 이상 → <span class="jp">どれ・なに</span> + <span class="jp">～の なかで ～が いちばん</span>: <span class="jp">くだものの なかで なにが いちばん すきですか</span> → <span class="jp">いちごが いちばん すきです</span> (ほう ✕)</li>
+  <li><span class="jp">どちらも いいです</span>(둘 다 좋다) · <span class="jp">どちらでも いいです</span>(어느 쪽이든 상관없다)</li>
+</ul>
+
+<h3>8. 선택 (5과)</h3>
+<ul><li><span class="jp">何に しますか</span>(무엇으로 하겠습니까?) → <span class="jp">～に します</span>. 친구끼리 <span class="jp">何に する？ → うどんに する</span></li></ul>
+
+<h3>9. 동사 그룹과 ます형 (6과)</h3>
+<ul>
+  <li>동사의 기본형은 모두 う단으로 끝나요. <b>판별 순서</b>: ① する·来る? → 3그룹 ② る로 끝나지 않으면 → 1그룹(会う·行く·よむ) ③ る 바로 앞이 い단·え단이면 → 2그룹(見る·食べる), 아니면 1그룹(すわる)</li>
+  <li><b>예외 1그룹</b>(모양은 2그룹): <span class="jp">かえる・はいる・はしる・しる・きる</span> → <span class="jp">かえります</span> (着る 입다는 2그룹 → 着ます)</li>
+</ul>
+<table class="nt-t">
+<tr><th>그룹</th><th>ます형 만들기</th><th>예</th></tr>
+<tr><td>1그룹</td><td>어미 う단 → い단 + ます</td><td class="jp">会います · 行きます · あそびます · すわります · はなします · よみます</td></tr>
+<tr><td>2그룹</td><td>る를 떼고 + ます</td><td class="jp">見ます · 食べます</td></tr>
+<tr><td>3그룹</td><td>통째로 암기</td><td class="jp">来る → 来ます(きます) · する → します</td></tr>
+</table>
+<ul>
+  <li><b>과거</b>: ます → ました (그룹 상관없음) · <b>부정</b> <span class="nt-tag sim">심화</span>: ます → ません, ませんでした (ましたせん ✕)</li>
+  <li><b>미래형이 따로 없어요</b>: ます가 현재·습관·미래 모두 → <span class="jp">あした 行きます</span>(내일 갈 거예요)</li>
+  <li><b>です? ます?</b> です는 명사·형용사 뒤, ます는 동사 뒤 (<span class="jp">行くです・食べるです</span> ✕)</li>
+  <li><b>반말 질문</b>: 기본형 그대로, 질문은 ↗ 대답은 ↘ → <span class="jp">あした 行く？↗ ― うん、行く。↘</span> / <span class="jp">これ、食べる？ ― うん、食べる。</span> · <span class="jp">うん</span> 응 ↔ <span class="jp">ううん</span> 아니 · 정중하게는 <span class="jp">行きますか</span></li>
+</ul>
+
+<h3>10. 종조사 · 억양</h3>
+<ul>
+  <li><span class="jp">～かな</span> 혼잣말로 망설임·단정을 피해 부드럽게(<span class="jp">どんな おかしが いいかな</span>) · <span class="jp">～ね</span> 동의·확인(상대도 아는 것: <span class="jp">おいしいですね</span>) · <span class="jp">～よ</span> 새로운 정보 전달(상대가 모르는 것)</li>
+  <li><span class="jp">ほんとう。↘</span> 진짜임(사실) / <span class="jp">ほんとう？↗</span> 진짜?!(놀람·맞장구). ほ가 높고 んとう가 낮아지지 않게(평판형)</li>
+  <li><span class="jp">そうですね</span> 그렇군요 (そうです + ね)</li>
+</ul>
+</section>
+
+
+<section class="nt-part">
+<h2>Ⅳ. 의사소통 표현</h2>
+
+<h3>1. 외출 · 귀가 · 방문 인사 (3과)</h3>
+<table class="nt-t">
+<tr><th>상황</th><th>말하는 사람</th><th>대답하는 사람</th></tr>
+<tr><td>집을 나설 때</td><td class="jp">いってきます</td><td class="jp">いってらっしゃい</td></tr>
+<tr><td>집에 돌아왔을 때</td><td class="jp">ただいま</td><td class="jp">おかえり(なさい)</td></tr>
+<tr><td>친구 집에 들어갈 때</td><td class="jp">おじゃまします</td><td class="jp">いらっしゃい</td></tr>
+<tr><td>교무실에 들어갈 때</td><td class="jp">しつれいします</td><td class="jp">(どうぞ)</td></tr>
+<tr><td>방문을 마치고 나올 때</td><td class="jp">おじゃましました (ありがとうございました)</td><td class="jp">また きてね / また どうぞ</td></tr>
+</table>
+<ul>
+  <li><b>직역</b>: <span class="jp">いってきます</span> = 行って + 来ます(갔다 오겠습니다) · <span class="jp">ただいま</span> = ただ今(방금 돌아왔습니다) · <span class="jp">おかえり</span> = 帰る의 명사형 + お(돌아옴) · <span class="jp">おじゃまします</span> = 邪魔(じゃま 방해) → 방해하겠습니다 / <span class="jp">おじゃましました</span> = 방해했습니다(실례 많았습니다)</li>
+  <li>～ます(지금부터) ↔ ～ました(과거). 교무실도 나올 때는 <span class="jp">しつれいしました</span></li>
+  <li>윗사람에게는 <span class="jp">おかえりなさい</span>, <span class="jp">いってらっしゃい</span>는 그대로</li>
+  <li><span class="jp">いらっしゃい</span> 집에 온 손님에게 / <span class="jp">いらっしゃいませ</span> 가게·식당 점원이 손님에게(いらっしゃる '오시다'의 명령형) / <span class="jp">しつれいします</span> 교무실·직장</li>
+  <li>밑바탕: 迷惑(めいわく) — 남에게 폐를 끼치지 않으려는 마음</li>
+</ul>
+
+<h3>2. どうぞ (3과)</h3>
+<ul>
+  <li>차와 과자를 내밀며 <b>드세요</b> · 현관문을 열어 주며 <b>들어오세요</b> · 전철에서 자리를 양보하며 <b>앉으세요</b> · 선물을 건네며 <b>받으세요</b></li>
+  <li>본질: 나의 공간·물건·권리를 상대를 위해 내어 주는 말 → 대답은 <span class="jp">どうも</span> / <span class="jp">ありがとうございます</span> (<span class="jp">おかし、どうぞ。― どうも。</span> · <span class="jp">せんせい、どうぞ。― ありがとうございます。</span>)</li>
+</ul>
+
+<h3>3. 축하 · 감사 · ございます (4과)</h3>
+<table class="nt-t">
+<tr><th></th><th>친구·가족에게</th><th>선생님·어른에게</th></tr>
+<tr><td>안녕(아침)</td><td class="jp">おはよう</td><td class="jp">おはようございます</td></tr>
+<tr><td>축하</td><td class="jp">おめでとう</td><td class="jp">おめでとうございます</td></tr>
+<tr><td>감사</td><td class="jp">ありがとう</td><td class="jp">ありがとうございます (더 정중: どうも ありがとうございます)</td></tr>
+<tr><td>안녕(낮)</td><td class="jp">こんにちは</td><td><b>ございます ✕</b> (함정!)</td></tr>
+</table>
+<ul>
+  <li>축하할 일(한국 한자음과 비슷): <span class="jp">たんじょうび 誕生日 · にゅうがく 入学 · ごうかく 合格 · そつぎょう 卒業</span> → <span class="jp">たんじょうび おめでとう ― ありがとう</span></li>
+  <li><span class="jp">ありがとう ございました</span> = 이미 끝난 일에 감사(수업이 끝났을 때·가게를 나올 때) · <span class="jp">どうも</span> = 정말 / 가볍게 고마워요</li>
+  <li>더 알아보기: <span class="jp">あけまして おめでとう</span> 새해 복 많이 받으세요 · <span class="jp">どういたしまして</span> 천만에요 · <span class="jp">おたんじょうび おめでとう</span> (お를 붙여 공손하게) 생일 축하해요</li>
+  <li>어원 <span class="nt-tag sim">심화</span>: <span class="jp">めでたい → めでたく → めでとう</span>(경사스럽다, 소리 변화) · <span class="jp">ありがたい 有り難い</span> = '있기 어렵다' → 드물고 귀하다 → 고맙다</li>
+</ul>
+
+<h3>4. すみません · 사과 (4과)</h3>
+<ul>
+  <li>세 가지 뜻: 실수로 부딪혔을 때 <b>미안합니다</b> · 식당에서 점원을 부를 때 <b>여기요(저기요)</b> · 문을 잡아 줬을 때 <b>감사합니다</b> → 공통점: 상대에게 폐를 끼쳐 미안한 마음</li>
+  <li>어원: 済(す)む(해결되다·끝나다) + ません → 남에게 면목이 서지 않아 마음이 편치 않다 <span class="nt-tag">필기</span> すむ = ① 끝나다 ② 면목이 서다 → 부정 すみません = 면목이 서지 않다</li>
+  <li>회화에선 <span class="jp">すいません</span>도 쓰지만 정중한 사과는 <span class="jp">すみません</span>, 더 정중히 <span class="jp">申し訳(もうしわけ)ありません</span></li>
+  <li>すみません? ありがとう?: 길을 알려 준 사람에게 → ありがとう · 내 발을 밟은 사람이 → すみません · 생일 선물 → ありがとう · 점원이 물건을 찾아 줬을 때 → 둘 다(すみません이 더 자연스러움: 수고를 끼쳐 미안한 마음까지 전하니까)</li>
+  <li><span class="nt-tag">필기</span> 사과 정중함 순서: <span class="jp">ごめん → すみません → ごめんなさい → もうしわけございません</span></li>
+</ul>
+
+<h3>5. 쇼핑 · 주문 (4·5과)</h3>
+<ul>
+  <li>주문 공식: <span class="jp">[물건]を [개수] ください</span> → <span class="jp">ももを ひとつ ください</span> · <span class="jp">ケーキを ひとつと コーヒーを ふたつ ください</span></li>
+  <li>가격: <span class="jp">すみません。ペンは いくらですか。― 300円(さんびゃくえん)です。</span></li>
+  <li>손님 3단계: ① <span class="jp">あのう、すみません</span> ② <span class="jp">これ いくらですか</span> ③ <span class="jp">ひとつ ください</span> (+ <span class="jp">ありがとうございます</span>)</li>
+  <li>편의점 <span class="nt-tag sim">심화</span>: <span class="jp">おつり</span> 거스름돈 · <span class="jp">レシート</span> 영수증 · <span class="jp">ふくろ</span> 봉투 · <span class="jp">おはし</span> 젓가락 · <span class="jp">ポイントカード</span> · 점원 <span class="jp">おべんとう、あたためますか</span> → <span class="jp">はい、おねがいします</span> / <span class="jp">いいえ、だいじょうぶです</span></li>
+  <li>식당 <span class="nt-tag sim">심화</span>: <span class="jp">～を ひとつ おねがいします</span> · <span class="jp">おかいけい おねがいします</span>(계산) · 점원 <span class="jp">はい、しょうしょう おまちください</span> · <span class="jp">おかわり</span> 한 그릇 더 · <span class="jp">おしぼり</span> 물수건 · <span class="jp">取り皿 とりざら</span> 앞접시 · <span class="jp">ごはんの おかわり、おねがいします</span></li>
+</ul>
+
+<h3>6. 식사 표현 (5과)</h3>
+<ul>
+  <li><span class="jp">ようこそ</span> 환영합니다(어원: よく + 来た → 잘 왔다) · 더 정중하게 <span class="jp">ようこそ いらっしゃいました</span> · <span class="jp">日本へ ようこそ！</span></li>
+  <li><span class="jp">おまたせしました</span> 오래 기다리셨습니다('(제가) 기다리게 했습니다' 겸양, 점원→손님·비즈니스) · 친구끼리 <span class="jp">おまたせ！</span></li>
+  <li><span class="jp">いただきます</span>(いただく = '받다'의 겸손한 말 → 음식을 만든 사람·자연·음식이 된 생명에 감사) / <span class="jp">ごちそうさまでした</span>(ご馳走 = 이리저리 뛰어다니며 준비함 → 손님을 위해 준비한 수고에 감사). 줄여서 <span class="jp">ごちそうさま</span>, 낮춰서 <span class="jp">ごちそうさん</span>. 두 손을 모으고(合掌 がっしょう), 식당을 나설 때 점원에게도 인사</li>
+  <li><span class="jp">おなかが いっぱい</span> 배부르다 ↔ <span class="jp">おなかが すいた</span>(= ぺこぺこ) 배고프다 · <span class="jp">ぜんぜん からく ないです。だいじょうぶです。</span></li>
+</ul>
+
+<h3>7. 시간 · 거절 · 상황 설명 (6과)</h3>
+<ul>
+  <li><span class="jp">いま、何時ですか。― ～時 ～分です。</span> · <span class="jp">きょうは 何ようびですか。― ～ようびです。</span></li>
+  <li><span class="jp">どうですか</span> 어떻습니까?(권유·상대의 생각을 물을 때) · 친구에게 <span class="jp">どう？↗</span></li>
+  <li>거절: <span class="jp">～は ちょっと……。</span>(~은/는 좀…….) → <span class="jp">やきそばは ちょっと……</span> · <span class="jp">9時は ちょっと……</span> · <span class="jp">土ようびは ちょっと……</span> · <span class="jp">じてんしゃは ちょっと……</span></li>
+  <li>거절에도 온도 <span class="nt-tag sim">심화</span>: 친구 <span class="jp">ごめん、あしたは ちょっと……。</span> / 기본 <span class="jp">～は ちょっと……。</span> / 정중 <span class="jp">いいえ、だいじょうぶです。ありがとうございます。</span> 일본에서는 <span class="jp">いやです</span>(싫어요)라고 딱 잘라 말하기보다 말끝을 흐리고 듣는 사람이 뜻을 헤아려요(察する).</li>
+  <li>상황 설명: <span class="jp">どうしたの？</span>(친구) / <span class="jp">どうしましたか</span>(정중) → <span class="jp">高い ところが こわくて……。</span> · <span class="jp">あたまが いたくて……。</span> · <span class="jp">かばんが おもくて……。</span> · <span class="jp">へやが さむくて……。</span> (이유를 말하다 끝을 흐림)</li>
+</ul>
+
+<h3>8. 리액션 · 편지 · 경어</h3>
+<ul>
+  <li><span class="jp">あら</span> 주로 여성의 가벼운 놀람(어머) · <span class="jp">あ、～だ！</span> 무언가 발견, 남녀 공용(<span class="jp">あ、ねこだ！</span>) · <span class="jp">わあ</span> 감탄·기쁨(<span class="jp">わあ、かわいい！</span>) · <span class="jp">うーん</span> 고민 · <span class="jp">あのう</span> 조심스럽게 말 걸기</li>
+  <li><span class="jp">ひさしぶり</span> 오랜만이야 → 정중하게 <span class="jp">おひさしぶりです</span></li>
+  <li><b>편지</b>: 받는 사람 + <span class="jp">へ</span>, 보내는 사람 + <span class="jp">より</span> (に·から ✕, へ·より 없이 이름만 써도 OK, 친하지 않은 상대·비즈니스 메일엔 안 씀, 자기 이름엔 호칭 ✕: ソミさんより ✕). 자주 쓰는 말 <span class="nt-tag sim">심화</span>: <span class="jp">お元気ですか</span> · <span class="jp">いつも ありがとう</span> · <span class="jp">また あそぼうね</span> · <span class="jp">これからも よろしく</span>. 전통 편지는 세로로 쓰고 오른쪽 위에서 아래로 읽어요.</li>
+  <li><b>경어 세 가지</b>: 존경어(상대를 높임: <span class="jp">いらっしゃる</span> 오시다·계시다 · <span class="jp">めしあがる</span> 드시다) · 겸양어(나를 낮춤: <span class="jp">わたくし</span> 저 · <span class="jp">うかがう</span> 여쭙다·찾아뵙다) · 정중어(말 자체를 정중하게: <span class="jp">です・ます・ございます</span>)</li>
+</ul>
+</section>
+
+
+<section class="nt-part">
+<h2>Ⅴ. 문화 파트</h2>
+
+<h3>3과 · 일본의 주거 문화</h3>
+<ul>
+  <li><b>화장실과 욕실을 따로</b>: 한국은 화장실+욕실이 한 공간·세면대는 변기 옆 / 일본은 분리, 변기 물탱크 위에서 손을 씻어요. 이유: ① 목욕 문화(매일 욕조에 몸을 담금 → 가족이 함께 쓰기 편하게) ② 물 절약(손 씻은 물이 물탱크로 들어가 재활용) ③ 기후(고온 다습 → 분리하면 위생·관리에 유리)</li>
+  <li><b>목조 건물이 많아요</b>: 지진에 강한 유연한 구조, 고온 다습한 기후에 맞게 통풍이 잘 되는 구조. 장점 습기 조절·지진 / 단점 방음·화재</li>
+</ul>
+<table class="nt-t">
+<tr><th class="jp">一戸建て いっこだて</th><th class="jp">マンション</th><th class="jp">アパート</th></tr>
+<tr><td>단독 주택 · 일본인이 가장 선호 · 보통 2층 목조, 작은 정원과 주차장</td><td>철근 콘크리트 중·고층 공동주택 · 내진 설계 · <b>한국의 '아파트'</b></td><td>2~3층 저층 공동주택(다세대) · 원룸 형태가 많고 비교적 좁다</td></tr>
+</table>
+<ul>
+  <li><b>한국의 '아파트' ≠ 일본의 アパート</b> (한국 아파트 ≈ マンション)</li>
+  <li><b>間取り(まどり)</b>: L 거실 · D 식사 공간 · K 부엌 → 3LDK = 방 3개 + 거실 + 식사 공간 + 부엌 · 1K = 방 1개 + 부엌</li>
+</ul>
+<table class="nt-t">
+<tr><th>비교</th><th>한국</th><th>일본</th></tr>
+<tr><td>인기 있는 집</td><td>고층 아파트</td><td>단독 주택(いっこだて)</td></tr>
+<tr><td>주된 건축 재료</td><td>철근 콘크리트</td><td>목재(목조)</td></tr>
+<tr><td>겨울 난방</td><td>바닥 난방(온돌)</td><td>고타쓰·온풍기 등 공기를 데우는 난방</td></tr>
+<tr><td>신발 벗는 곳</td><td>현관</td><td>玄関(げんかん) — 한 단 높은 마루로 올라간다</td></tr>
+<tr><td>전압</td><td>220V</td><td>100V</td></tr>
+</table>
+<ul>
+  <li>이런 차이의 이유: 지진이 잦고 고온 다습한 기후</li>
+  <li><b>와시쓰(和室)</b> 구성: <span class="jp">畳 たたみ</span> 짚으로 만든 바닥재, 습기·온도 조절 · <span class="jp">床の間 とこのま</span> 바닥보다 약간 높여 족자·꽃으로 꾸민 공간 · <span class="jp">押し入れ おしいれ</span> 이불·방석 수납 공간 · <span class="jp">ふすま</span> 종이를 두껍게 바른 미닫이문(방과 방 사이) · <span class="jp">しょうじ</span> 얇은 창호지를 바른 미닫이문(빛이 들어옴) · <span class="jp">こたつ</span> 탁자 안 전열 기구 + 이불을 덮은 난방 기구</li>
+  <li><b>다다미 넓이</b>: 1장 ≈ 90 × 180 × 6cm(지역마다 조금씩 다름) ≈ 1.62㎡ · 다다미 1장 = 1畳(じょう) · 부동산 광고의 '6畳' = 다다미 6장 크기의 방 ≈ 9.7㎡(약 3평)</li>
+  <li><b>욕실(おふろ)</b>: 한국은 주로 샤워, 한 사람이 쓰고 물을 뺌 / 일본은 몸을 먼저 씻고 욕조에 몸을 담그며, 가족이 순서대로 같은 물을 써요. 욕조의 온도 조절 장치로 마지막 사람까지 따뜻하게, 남은 물은 청소·세탁에 재활용</li>
+  <li><b>방문 예절</b>: 약속을 미리 하고 방문 · 작은 선물(おみやげ / <span class="nt-tag">필기</span> <span class="jp">てみやげ</span> = 가정 방문 때 손수(手 = 손) 들고 가는 소소한 먹거리) 준비 · 현관에서 신발 코를 <b>바깥(문 쪽)</b>으로 향하게 · 와시쓰에 들어갈 때 슬리퍼를 벗기 · 문턱·다다미 가장자리·방석은 밟지 않기</li>
+  <li><b>지진 대비</b>: '불의 고리'라 불리는 환태평양 조산대 → 화산·지진이 잦아 현관에 비상 대비용품(非常用持ち出し袋)을 둬요.</li>
+  <li><b>OX</b>: 일본은 220V ✕(100V) · 모든 주택에 와시쓰가 있다 ✕ · 비상 대비용품이 없으면 벌금 ✕(벌금 규정 없음) · 일본의 アパート = 한국의 고층 아파트 ✕(アパート는 저층)</li>
+  <li>일본 주거 문화가 잘 보이는 작품: 이웃집 토토로 · 코쿠리코 언덕에서 · 귀를 기울이면 · 짱구는 못말려 (다다미방·고타쓰·현관 장면)</li>
+</ul>
+
+<h3>4과 · 선물 · 공예품 · 화폐 · 소비세</h3>
+<ul>
+  <li><b>가격표</b>: <span class="jp">本体価格(ほんたいかかく)</span> 세금 전 가격 / <span class="jp">税込(ぜいこみ)</span> 세금 포함 가격 → 계산할 때는 보통 큰 글씨인 税込 가격 (예: 本体価格 139円 / 税込 150円). 두 가격을 함께 적는 이유: 소비세</li>
+  <li><b>おみやげ(お土産)</b> = 여행·출장에서 사 오는 그 지역의 특산품·과자 / <b>プレゼント</b> = 생일·기념일 등 특별한 날의 선물 (교토 여행의 八つ橋·홋카이도 출장 후 회사에 돌리는 과자·수학여행 열쇠고리 = おみやげ / 친구 생일·크리스마스·졸업 꽃다발 = プレゼント)</li>
+  <li>교과서 66쪽 사슴 캐릭터 = 나라시(奈良市)의 「しかまろくん」. 나라는 일본의 옛 수도, 사슴이 공원을 자유롭게 돌아다녀요.</li>
+  <li><b>지역 특산품</b>: 北海道 白い恋人 · 京都 八つ橋 · 広島 もみじ饅頭 · 長崎 カステラ · 東京 東京ばな奈 · 静岡 うなぎパイ</li>
+  <li><b>공예품</b>(68쪽 사진): <span class="jp">招き猫 まねきねこ</span> 손님·재물을 부르는 고양이 인형 · <span class="jp">お守り おまもり</span> 재난을 피하고 행운을 부르는 부적 · <span class="jp">だるま</span> 소원을 빌며 한쪽 눈을 그리는 오뚝이 · <span class="jp">手まり てまり</span> 실을 감아 무늬를 놓은 공 · <span class="jp">こけし</span> 머리가 둥근 목각 인형(동북 지방)</li>
+  <li><b>てるてる坊主</b>: 날씨가 맑기를 바라며 창가·처마에 매다는 인형 · 장마철(6~7월)이나 소풍·운동회 전날 · 照る(てる) = 해가 비치다 · 비를 바랄 때는 거꾸로(さかさ坊主) · 동요 「てるてる坊主 てる坊主 あした 天気に しておくれ」(내일 날씨 맑게 해 줘)</li>
+</ul>
+<table class="nt-t">
+<tr><th>지폐</th><th>앞면 인물</th><th>어떤 사람</th><th>뒷면</th></tr>
+<tr><td>1,000円</td><td>北里柴三郎(기타사토 시바사부로)</td><td>일본 근대 의학의 아버지</td><td>富嶽三十六景(파도 그림)</td></tr>
+<tr><td>2,000円</td><td>(인물 없음) 오키나와 슈리성의 守礼門</td><td></td><td>源氏物語 그림</td></tr>
+<tr><td>5,000円</td><td>津田梅子(쓰다 우메코)</td><td>여성 교육의 선구자</td><td>등나무꽃</td></tr>
+<tr><td>10,000円</td><td>渋沢栄一(시부사와 에이이치)</td><td>근대 일본 경제의 아버지</td><td>도쿄역</td></tr>
+</table>
+<ul>
+  <li>지폐 4종류 · 동전 6종류(1·5·10·50·100·500円) · 구멍 뚫린 동전 = 5円·50円 · 기호 ¥</li>
+  <li><span class="nt-tag">필기</span> 동전에는 서력이 아닌 <b>연호</b>로 발행 연도가 새겨져 있어요(예: 大正3年 = 1914년)</li>
+  <li><b>2024년 새 지폐</b> <span class="nt-tag sim">심화</span>: 20년 만의 개편(2004년 이후 처음) · 위조 방지 강화 · 3D 홀로그램(각도를 바꾸면 인물이 회전) · 큰 아라비아 숫자 · 손끝으로 구별하는 촉각 표시(시각장애인 배려)</li>
+  <li><b>소비세</b>: 기본 10% / 식품 8% · 1989년 3%로 처음 도입 → 현재 10% · 2021년부터 세금 포함 총액 표시 의무화 · 주 2회 이상 발행되는 신문도 8% · 편의점 도시락 포장 8%(500円 → 540円) / 가게에서 먹기 10%(550円) / 모자 1,500円 → 1,650円</li>
+  <li><b>결제</b>: <span class="jp">現金 げんきん</span> 현금을 아직 많이 써요(동전 지갑!) · <span class="jp">クレジットカード</span> · <span class="jp">ICカード</span>(Suica·PASMO, 교통·편의점)</li>
+  <li><b>OX</b>: 동전에 연호 표시 ○ · 円의 기호 ¥ ○ · 점원에게 팁 ✕(팁 문화 없음) · 2,000엔 지폐는 지금도 흔하다 ✕(거의 쓰이지 않음) · 가게 안에서 먹으면 포장보다 소비세가 높다 ○(10% vs 8%)</li>
+</ul>
+
+<h3>5과 · 식사 예절과 음식 문화</h3>
+<ul>
+  <li><b>상차림 차이</b>: 한국은 숟가락+젓가락, 여러 반찬을 함께 나눠 먹음, 젓가락은 오른쪽에 세로 / 일본은 숟가락 ✕, 1인분씩 각자 그릇, 젓가락은 <b>앞쪽에 가로로</b></li>
+  <li><b>一汁三菜(いちじゅうさんさい)</b>: 一 하나 · 汁 국 · 三 셋 · 菜 반찬 → 밥(ごはん) + 국(みそしる) + 반찬 3가지(主菜 しゅさい 메인 1 + 副菜 ふくさい 2), 여기에 漬物(つけもの, 절임 채소)</li>
+  <li><b>먹는 법</b>: 밥그릇·국그릇은 <b>손에 들고</b> 먹고, 국은 그릇에 입을 대고 마셔요(건더기는 젓가락). 그릇을 상에 둔 채 고개를 숙여 먹는 것(犬食い いぬぐい)은 예의 없다고 여겨요.</li>
+</ul>
+<table class="nt-t">
+<tr><th colspan="2">삼가야 할 젓가락질 · 嫌い箸(きらいばし)</th></tr>
+<tr><td class="jp">拾い箸 ひろいばし</td><td>젓가락끼리 음식을 주고받기 (화장 후 유골을 옮기는 장례 의식 → 가장 금기)</td></tr>
+<tr><td class="jp">立て箸 たてばし</td><td>밥에 젓가락을 수직으로 꽂기 (고인에게 공양할 때의 행동 → 가장 금기)</td></tr>
+<tr><td class="jp">渡し箸 わたしばし</td><td>식사 도중 젓가락을 그릇 위에 걸쳐 놓기 ('식사 끝'이라는 뜻 → 箸置き はしおき 젓가락 받침에 내려놓기)</td></tr>
+<tr><td class="jp">刺し箸 さしばし</td><td>젓가락으로 음식을 찔러 먹기 (刺す 찌르다)</td></tr>
+<tr><td class="jp">寄せ箸 よせばし</td><td>젓가락으로 그릇을 끌어당기기</td></tr>
+<tr><td class="jp">迷い箸 まよいばし</td><td>무엇을 먹을지 젓가락을 이리저리</td></tr>
+<tr><td class="jp">なめ箸 なめばし</td><td>젓가락을 혀로 핥기</td></tr>
+<tr><td class="jp">指し箸 さしばし</td><td>젓가락으로 사람을 가리키기 (指す 가리키다 · 刺し箸와 읽기가 같아 한자로 구별!)</td></tr>
+</table>
+<ul>
+  <li><b>음식 분류</b>: <span class="jp">麺類 めんるい</span> 면류 · <span class="jp">丼もの どんぶりもの</span> 덮밥류 · <span class="jp">鍋料理 なべりょうり</span> 전골류 · <span class="jp">寿司 すし</span> 초밥류 · <span class="jp">弁当 べんとう</span> 도시락</li>
+  <li><b>면류</b>: <span class="jp">そば</span> 메밀가루(차갑게 소스 つゆ에 찍어 먹기도) · <span class="jp">うどん</span> 밀가루(굵고 쫄깃, 가다랑어 맛국물 だし가 기본) · <span class="jp">ラーメン</span> 밀가루+간수 かんすい(중국 면 요리에서 발전, 노랗고 탱탱) · <span class="jp">年越しそば としこしそば</span> 12월 31일 밤, 가늘고 길게 오래 살기를 빌며 · 면을 후루룩 소리 내어 먹는 것(すする)은 실례가 아니에요(향을 함께 즐기는 방법)</li>
+  <li><b>덮밥류</b> 丼(どんぶり) = 덮밥·덮밥 그릇: <span class="jp">牛丼 ぎゅうどん</span> 牛 = 소고기(간장 양념 소고기 + 양파) · <span class="jp">天丼 てんどん</span> 天 = 天ぷら 튀김(새우·채소 튀김) · <span class="jp">カツ丼 カツどん</span> カツ = 勝つ 이기다 → 시험 합격 기원 · <span class="jp">親子丼 おやこどん</span> 親(부모) = 닭, 子(자식) = 달걀 · 보너스 <span class="jp">他人丼 たにんどん</span> 닭 대신 소·돼지고기 + 달걀 → 서로 '남남(他人)'. 돈부리는 <b>비비지 않고</b> 그릇을 들고 젓가락으로 떠서 먹어요. 유래: 에도 시대 상인 문화 → 빠르고 간편한 식사. どんぶり는 どぶん(퐁당) 소리에서 왔다는 설(정설 없음)</li>
+  <li><b>한국과 비교</b>: うどん ↔ 칼국수(우동은 굵고 둥근 면 + 가다랑어 국물, 칼국수는 납작한 면) · おでん ↔ 어묵탕(おでん은 어묵뿐 아니라 무·달걀·곤약·유부 등을 오래 졸인 요리 전체) · すき焼き ↔ 불고기 전골(달고 짠 간장 양념, 날달걀을 풀어 찍어 먹음)</li>
+  <li><b>전골류 鍋料理</b>(여럿이 냄비에 끓이며 함께): <span class="jp">しゃぶしゃぶ</span> 얇은 고기+채소를 소스에 찍어(이름 = 고기를 흔드는 소리) · <span class="jp">すき焼き</span> 간장+설탕으로 고기·파·두부를 자작하게, 날달걀에 찍어 · <span class="jp">おでん</span> 어묵·두부·무·달걀·곤약을 국물에 (한국어 오뎅 = 어묵 / おでん = 요리)</li>
+  <li><b>초밥류</b> すし飯(식초로 간한 밥) + ネタ(재료), 이름은 만드는 방법에서: <span class="jp">握り寿司 にぎりずし</span> 손으로 뭉친 밥 위에 재료(握る 쥐다) · <span class="jp">ちらし寿司</span> 그릇 속 밥 위에 재료를 흩뿌림(散らす) · <span class="jp">手巻き寿司 てまきずし</span> 김에 밥·재료를 원뿔형으로(手 손 + 巻く 말다)</li>
+  <li><b>도시락</b>('벤또'의 바른 우리말은 '도시락'): <span class="jp">幕の内弁当</span> 흰밥+달걀말이·어묵·생선구이, 가부키 공연 막간에 먹던 도시락(설) · <span class="jp">キャラ弁</span> 캐릭터·동물 모양(キャラクター+弁当) · <span class="jp">駅弁</span> 역(駅 えき)에서 파는 지역 특산물 도시락</li>
+  <li><b>ご当地グルメ</b> <span class="nt-tag sim">심화</span>(ご当地 = 그 지역, 名物 めいぶつ = 명물): 札幌 みそラーメン·ジンギスカン · 名古屋 みそカツ·ひつまぶし(장어 덮밥) · 大阪 たこやき·おこのみやき · 広島 ひろしまふう おこのみやき · 福岡 とんこつラーメン·めんたいこ · 沖縄 ゴーヤーチャンプルー(여주 볶음). 에키벤도 그 지역 名物로 만든 ご当地 도시락!</li>
+  <li><b>海鮮丼(かいせんどん)</b> 재료: マグロ·ブリ·エビ·イカ·タコ·ホタテ·イクラ·たまごやき (Ⅰ-4)</li>
+  <li><b>OX</b>: 일본 식당은 무료로 추가 반찬 ✕(메뉴에 포함된 만큼만, 더 먹으려면 유료) · 세계 최초 인스턴트 라면은 일본 ○(1958년 닛신 チキンラーメン, 안도 모모후쿠) · 면을 가위로 잘라 먹는 건 예절에 어긋남 ○(식탁에서 가위를 쓰는 문화가 없음) · 돈부리는 비벼 먹는다 ✕ · 면을 소리 내어 먹으면 실례 ✕ · おでん은 어묵 꼬치 하나 ✕(졸인 요리 전체)</li>
+</ul>
+<table class="nt-t">
+<tr><th>구분</th><th>한국 · 라면</th><th>일본 · ラーメン</th></tr>
+<tr><td>면</td><td>증기로 익혀 기름에 튀겨 말린 유탕면</td><td>튀기지 않은 생면 · 굵기와 모양이 가게마다 다양</td></tr>
+<tr><td>국물</td><td>분말 스프</td><td>돼지뼈·닭뼈·해산물을 오래 우린 육수 + 다레(양념)</td></tr>
+<tr><td>고명</td><td>파·달걀 등 취향대로</td><td>チャーシュー · 半熟卵 · メンマ · のり · ねぎ</td></tr>
+<tr><td>성격</td><td>집에서 간편하게 끓이는 인스턴트</td><td>전문점에서 사 먹는 '요리' · 줄 서는 맛집 문화</td></tr>
+</table>
+<ul>
+  <li><b>4대 라멘</b>(다레로 구별): <span class="jp">醤油ラーメン しょうゆ</span> 간장·도쿄 · <span class="jp">味噌ラーメン みそ</span> 된장·삿포로 · <span class="jp">塩ラーメン しお</span> 소금·하코다테 · <span class="jp">豚骨ラーメン とんこつ</span> 돼지뼈·후쿠오카</li>
+  <li><b>라멘 가게</b> <span class="nt-tag sim">심화</span>: <span class="jp">券売機(けんばいき)</span> 식권 자판기에서 먼저 표를 사요 · <span class="jp">替え玉(かえだま)</span> 국물은 두고 면만 추가 · 면 굳기 <span class="jp">かため</span> 꼬들·<span class="jp">ふつう</span> 보통·<span class="jp">やわらかめ</span> 퍼진 · <span class="jp">大盛り(おおもり)</span> 곱빼기 · <span class="jp">トッピング</span> 고명 추가 → <span class="jp">めんは かためで おねがいします</span></li>
+</ul>
+
+<h3>6과 · 일본의 교통 (99쪽)</h3>
+<ul>
+  <li>한국: 길의 오른쪽(우측통행), 운전석은 자동차의 왼쪽 / 일본: <b>길의 왼쪽(좌측통행)</b>, 운전석은 <b>오른쪽</b>. 좌측통행은 메이지 시대(1868~1912)에 정해졌고 영국의 영향을 받았다고 해요.</li>
+  <li>땅 위를 달리면 <span class="jp">電車 でんしゃ</span>, 땅 밑을 달리면 <span class="jp">地下鉄 ちかてつ</span> <span class="nt-tag">필기</span> · 노선마다 운영 회사가 달라서 갈아탈 때 표를 새로 사야 하는 경우도 있어요.</li>
+  <li><span class="jp">山手線 やまのてせん</span>: 도쿄 도심을 한 바퀴 도는 JR 순환선(서울 지하철 2호선과 비슷) · 사진 속 「東京・品川方面」= 도쿄·시나가와 방면</li>
+  <li>역에서 쓰는 말 <span class="nt-tag sim">심화</span>: <span class="jp">駅 えき</span> 역 · <span class="jp">切符 きっぷ</span> 표 · <span class="jp">改札 かいさつ</span> 개찰구 · <span class="jp">乗り換え のりかえ</span> 환승 · <span class="jp">～方面 ほうめん</span> ~방면 · <span class="jp">終電 しゅうでん</span> 막차</li>
+  <li>여행 꿀팁 <span class="nt-tag sim">심화</span>: 길을 건널 때는 오른쪽부터 확인! 에스컬레이터는 도쿄에선 왼쪽, 오사카에선 오른쪽에 서는 관습</li>
+</ul>
+</section>
+
+
+<section class="nt-part">
+<h2>Ⅵ. 시험 함정 모음 (활동지 '틀린 곳 고치기'에서)</h2>
+<table class="nt-t">
+<tr><th>✕ 틀린 말</th><th>○ 바른 말</th><th>이유</th></tr>
+<tr><td class="jp">きれいだ へやです</td><td class="jp">きれいな へやです</td><td>な형용사 수식형은 だ → な</td></tr>
+<tr><td class="jp">あおいな とりです</td><td class="jp">あおい とりです</td><td>い형용사는 그대로 + 명사</td></tr>
+<tr><td class="jp">きのうの えいがは おもしろいです</td><td class="jp">おもしろかったです</td><td>지난 일은 과거형</td></tr>
+<tr><td class="jp">トマトは すきくないです</td><td class="jp">すきじゃ ないです</td><td>すきだ는 な형용사</td></tr>
+<tr><td class="jp">(남에게) わたしの おかあさんです</td><td class="jp">わたしの ははです</td><td>남에게 내 가족은 겸양어</td></tr>
+<tr><td class="jp">ゆうめいの ホテル</td><td class="jp">ゆうめいな ホテル</td><td>な형용사 수식형</td></tr>
+<tr><td class="jp">ぼくは サッカーを すきです</td><td class="jp">サッカーが すきです</td><td>すき 앞은 が</td></tr>
+<tr><td class="jp">ここは しずかだ こうえんです</td><td class="jp">しずかな こうえん</td><td>な형용사 수식형</td></tr>
+<tr><td class="jp">りんごを みつ ください</td><td class="jp">みっつ</td><td>촉음 っ</td></tr>
+<tr><td class="jp">この ぼうしは まんえんです</td><td class="jp">いちまんえん</td><td>만 단위에는 いち</td></tr>
+<tr><td class="jp">りょこうは いかったです</td><td class="jp">よかったです</td><td>いい → よ</td></tr>
+<tr><td class="jp">へやは きれかったです</td><td class="jp">きれいでした</td><td>きれいだ는 な형용사</td></tr>
+<tr><td class="jp">どちらが いい？― いちごが いい</td><td class="jp">いちごの ほうが いい</td><td>둘 중 고르면 ～の ほうが</td></tr>
+<tr><td class="jp">つくえの 上に ねこが あります</td><td class="jp">ねこが います</td><td>동물은 います</td></tr>
+<tr><td class="jp">この へやは きれくないです</td><td class="jp">きれいじゃ ないです</td><td>な형용사 부정</td></tr>
+<tr><td class="jp">この 店は いくて やすいです</td><td class="jp">よくて</td><td>いい → よくて</td></tr>
+<tr><td class="jp">ラーメンは あまり からいです</td><td class="jp">あまり からく ないです</td><td>あまり + 부정</td></tr>
+<tr><td class="jp">いま、ななじです (7시)</td><td class="jp">しちじ</td><td>7시는 しちじ</td></tr>
+<tr><td class="jp">きょうは もくようびです (화요일)</td><td class="jp">かようび</td><td>火 = か</td></tr>
+<tr><td class="jp">あたまが いたいて……</td><td class="jp">いたくて</td><td>い → くて</td></tr>
+<tr><td class="jp">てんきが いくて……</td><td class="jp">よくて</td><td>いい → よくて</td></tr>
+<tr><td class="jp">行くです · 食べるです</td><td class="jp">行きます · 食べます</td><td>동사 뒤는 ます</td></tr>
+</table>
+</section>
+      </div>
+    </div>
+    <!-- NOTES-END -->
     <div class="cgroup" data-g="key">
       <div class="cg-head"><b>⭐ 시험 전 핵심 정리</b><span>3~4과 10가지 + 5~6과 11가지</span></div>
     <div class="key">
@@ -1976,6 +2550,9 @@ function exHtml(w) {
   const i = t.indexOf(esc(key));
   return i < 0 ? t : t.slice(0, i) + '<b>' + t.slice(i, i + esc(key).length) + '</b>' + t.slice(i + esc(key).length);
 }
+/* WS-START */
+const WS = {"3":{"name":"3과 おじゃまします","ans":[16,17],"pages":[{"t":"생각 열기 (교과서 50~51쪽) — おじゃまします — 일본 친구 집에 놀러 가요","x":"日本語 3과 おじゃまします 학번 이름 생각 열기 (교과서 50~51쪽) おじゃまします — 일본 친구 집에 놀러 가요 3과 학습 목표 차시가 끝날 때마다 할 수 있게 된 목표의 □에 체크하세요. 1차시 나의 가족과 남의 가족을 구별해 부를 수 있다 1차시 외출·귀가·방문 인사를 주고받을 수 있다 2차시 い형용사·な형용사의 형태를 바꿔 말할 수 있다 3차시 방문·가족 소개 대화문을 읽고 이해할 수 있다 4차시 호칭과 どうぞ를 상황에 맞게 쓸 수 있다 5차시 일본의 주거 문화를 이해할 수 있다 1 잘 듣고, 어떤 상황에서 하는 말인지 생각해 봅시다 교과서 51쪽 1 ただいま。 2 おじゃまします。 뜻 뜻 상황 상황 2 한국과 일본의 차이점 — 화장실과 욕실 교과서 51쪽 사진을 보고 일본 칸을 채워 보세요 살펴볼 점 한국의 화장실 ① 일본의 화장실 ② 구조 화장실 + 욕실이 한 공간 손 씻는 곳 세면대가 변기 옆에 3 일본은 왜 화장실과 욕실을 따로 둘까? 지도서 보충 설명 · 이유를 짧게 써 보세요 1 목욕 문화 2 물 절약 3 기후 매일 욕조에 몸을 담근다 → ? 변기 물탱크 위 손 씻는 곳 → ? 고온 다습한 날씨 → ? 4 일본 친구 집에 놀러 간다면? — 궁금한 것 두 가지 이번 과를 공부하며 답을 찾아보세요 ① ② 심화 ＋ 일본 주택의 특징 — 교과서 50쪽 사진 지진에 강한 유연한 구조 · 고온 다습한 기후에 맞게 통풍이 잘 되는 구조 → 목조 건물이 많다 장점 단점 힌트: 습기 조절 · 지진 / 방음 · 화재 3과 수업 활동지 · 생각 열기 1"},{"t":"1차시 · 듣고 말하기 1 (교과서 52~53쪽) — 가족 호칭 — 나의 가족 vs 남의 가족","x":"日本語 3과 おじゃまします 듣고 말하기 1 ① 1차시 · 듣고 말하기 1 (교과서 52~53쪽) 가족 호칭 — 나의 가족 vs 남의 가족 1 일본어의 두 가지 시선 — うち와 そと 교과서 52쪽 そと (밖) うち 나의 가족을 남에게 말할 때 → 짧고 겸손하게: ちち · はは · あに うち (안) そと 남의 가족을 부를 때 → 높여서: お〜さん (おとうさん) 나 · 내 가족 직접 부를 때 내 가족이라도 おとうさん · おかあさん (パパ · ママ도 OK) 주의 한국어와 달리 성별 구별 없음 → 남동생이 불러도 여동생이 불러도 あに · あね 2 가족 호칭 표 완성하기 장음 주의: おとうさん [오토-상] · おにいさん [오니-상] 가족 나의 가족 (うち) 다른 사람의 가족 (そと) 아버지 ちち 어머니 おかあさん 오빠 · 형 언니 · 누나 あね 남동생 おとうとさん 여동생 3 가족에 대해 묻고 답하기 「はい、わたしの 〜です。」 · 교과서 53쪽 1 A ソミさんの おねえさんですか。 (네, 저의 언니입니다.) B 2 A りこさんの おとうさんと おかあさんですか。 (네, 저의 아버지와 어머니입니다.) B 3 A はるとさんの おとうとさんですか。 (네, 저의 남동생입니다.) B 심화 ＋ 더 알아보기 — 할아버지 · 할머니도 うち / そと가 있다 そふ 祖父 おじいさん そぼ 祖母 おばあさん 내 할아버지 남의 할아버지 내 할머니 남의 할머니 직접 부를 때 お를 생략하기도: かあさん · とうさん / 친근하게: かあちゃん · とうちゃん 3과 수업 활동지 · 1차시 2"},{"t":"1차시 · 듣고 말하기 1 (교과서 53쪽) — 외출 · 귀가 · 방문 인사 — いってきます · おじゃまします","x":"日本語 3과 おじゃまします 듣고 말하기 1 ② 1차시 · 듣고 말하기 1 (교과서 53쪽) 외출 · 귀가 · 방문 인사 — いってきます · おじゃまします 1 외출 · 귀가 · 방문 인사 — 짝꿍 표현 완성하기 교과서 53쪽 1 집을 나설 때 2 집에 돌아왔을 때 말하는 사람 대답하는 사람 말하는 사람 대답하는 사람 いってきます。 ただいま。 3 친구 집에 들어갈 때 4 선생님 교무실에 들어갈 때 말하는 사람 대답하는 사람 말하는 사람 대답하는 사람 いらっしゃい。 (どうぞ。) 2 방문을 마치고 나올 때 — 「おじゃましました」 들어갈 때와 나올 때 인사가 달라요 들어갈 때 おじゃまします。 나올 때 おじゃましました。 〜ます (지금부터) → 실례하겠습니다 〜ました (과거) → 실례 많았습니다 · 잘 놀다 갑니다 집주인 また きてね。/ また どうぞ。(또 와) → 손님 おじゃましました。 ありがとうございました。 친구 집에서 놀고 돌아갈 때 나 : 친구 어머니 : また きてね。 3 인사말 속 원래 뜻 — 직역해 보기 교과서 51·53쪽 보충 설명 いってきます 行って + 来ます 직역: ただいま ただ今 (帰りました) 직역: おかえり 帰る의 명사형 + お 직역: おじゃまします 邪魔(じゃま) = 방해 직역: 4 일본 방문 예절 OX 지도서 보충 설명 · 하나는 틀렸어요! 틀린 것을 바르게 고쳐 쓰세요 1 약속을 미리 하고 방문한다. O/X 2 작은 선물(おみやげ)을 준비한다. O/X 3 현관에서 신발 코를 안쪽(집 안)으로 향하게 벗어 둔다. O/X 4 와시쓰(다다미방)에 들어갈 때는 슬리퍼를 벗는다. O/X 5 문턱 · 다다미 가장자리 · 방석은 밟지 않는다. O/X 고쳐 쓰기 심화 ＋ 비슷하지만 다른 말 — 상황에 맞게 쓰기 いらっしゃい いらっしゃいませ しつれいします 失礼します 집에 온 손님에게 (어서 와) 가게·식당 점원이 손님에게 교무실 들어갈 때 (나올 때 〜しました) 윗사람에게는 おかえりなさい · いってらっしゃい는 그대로 · 迷惑(めいわく): 남에게 폐를 끼치지 않으려는 마음 3과 수업 활동지 · 1차시 3"},{"t":"2차시 · 듣고 말하기 2 (교과서 54쪽) — い형용사 — 기본형 · 정중형 · 수식형","x":"日本語 3과 おじゃまします 듣고 말하기 2 ① 2차시 · 듣고 말하기 2 (교과서 54쪽) い형용사 — 기본형 · 정중형 · 수식형 い형용사 기본형 〜い 정중형 〜いです 수식형 〜い + 명사 → 정중형 · 수식형은 그대로 붙이기만! 1 い형용사 활용표 — 보기처럼 채우기 수식형 명사: かお 얼굴 · まんが 만화 · とり 새 · 교과서 54쪽 기본형 (뜻) 정중형 〜です 수식형 + 명사 부정형 (심화) 과거형 (심화) まるい 둥글다 まるいです まるい かお まるく ないです まるかったです かわいい 귀엽다 おもしろい 재미있다 あおい 파랗다 2 명사를 꾸며 말해 보기 형용사 + 명사 (그대로 붙이기) 1 둥근 얼굴 まるい · かお 2 파란 새 あおい · とり 3 재미있는 만화 おもしろい · まんが 4 귀여운 고양이 かわいい · ねこ 3 필수 い형용사 — 반대말 짝꿍과 함께 문장 만들기 재료 빈칸에 수식형 예시를 하나씩 (예: おおきい いえ) おおきい 크다 ちいさい 작다 ひろい 넓다 せまい 좁다 あかい 빨갛다 くろい 검다 あつい 덥다 さむい 춥다 たのしい 즐겁다 いい · よい 좋다 4 내 물건 묘사하기 — い형용사 + 명사 예) わたしの かばんは くろい かばんです。 ① ② 심화 ＋ ★ いい는 예외 — 변신할 때는 よい로 いい → 정중형 いいです · 수식형 いい てんき(좋은 날씨) → 여기까지는 그대로! 부정 よく ないです · 과거 よかったです いく ないです × / いかったです × 지도서 기타 い형용사 あまい 달다 · かるい 가볍다 · すずしい 시원하다 · ちかい 가깝다 · とおい 멀다 · はやい 빠르다 3과 수업 활동지 · 2차시 4"},{"t":"2차시 · 듣고 말하기 2 (교과서 55쪽) — な형용사 — 기본형 · 정중형 · 수식형","x":"日本語 3과 おじゃまします 듣고 말하기 2 ② 2차시 · 듣고 말하기 2 (교과서 55쪽) な형용사 — 기본형 · 정중형 · 수식형 な형용사 기본형 〜だ 정중형 だ → です 수식형 だ → な + 명사 → 그래서 な형용사! 1 な형용사 활용표 — 보기처럼 채우기 수식형 명사: へや 방 · かしゅ 가수 · え 그림 · 교과서 55쪽 기본형 (뜻) 정중형 〜です 수식형 な + 명사 부정형 (심화) 과거형 (심화) すきだ 좋아하다 すきです すきな ひと すきじゃ ないです すきでした きれいだ 깨끗하다 じょうずだ 잘하다 ゆうめいだ 유명하다 2 명사를 꾸며 말해 보기 だ를 떼고 な + 명사 1 깨끗한 방 きれいだ · へや 2 유명한 가수 ゆうめいだ · かしゅ 3 좋아하는 음식 すきだ · たべもの 4 친절한 선생님 しんせつだ · せんせい 3 필수 な형용사 — 수식형으로 바꿔 쓰기 빈칸에 수식형 예시를 하나씩 (예: しんせつな ひと) しんせつだ 친절하다 まじめだ 성실하다 ひまだ 한가하다 かんたんだ 간단하다 ふくざつだ 복잡하다 たいせつだ 중요하다 しあわせだ 행복하다 べんりだ 편리하다 へただ 서툴다 ていねいだ 정중하다 4 「잘한다」도 두 가지 — じょうずだ vs とくいだ 나에 대해 말할 때는 とくいだ! 남을 평가 じょうずだ 上手だ 나·남 모두 とくいだ 得意だ 기술·솜씨가 좋다고 남을 칭찬·평가할 때 자신 있고 잘하는 분야 → 나에 대해 말할 때 OK 나에게 쓰면 자랑처럼 들림 → 칭찬받으면 겸손하게 반대말 にがてだ(苦手だ, 자신 없다·서툴다) うたが じょうずですね。 → いいえ、まだまだです。 えいごが とくいです。 すうがくは にがてです。 선생님 등 윗사람의 실력 평가에는 쓰지 않는 게 좋음 남에게도 OK → りこさんは えが とくいです。 심화 ＋ 조사의 함정 — 「〜が すきです」 × ぼくは まんがを すきです。 ○ ぼくは まんがが すきです。 나는 만화를 좋아합니다. すきだ · きらいだ · じょうずだ · へただ · とくいだ(자신 있다) 앞에는 우리말로 '을/를'이어도 が! 1 わたしは すうがく とくいです。 (수학을 잘합니다) 2 いぬ きらいです。 3과 수업 활동지 · 2차시 5"},{"t":"2차시 · 듣고 말하기 2 (교과서 54~55쪽) — 형용사 종합 — い형용사 vs な형용사","x":"日本語 3과 おじゃまします 듣고 말하기 2 ③ 2차시 · 듣고 말하기 2 (교과서 54~55쪽) 형용사 종합 — い형용사 vs な형용사 1 마스터 매트릭스 — 두 형용사를 한눈에 이것만 채우면 2차시 끝! · 수식형 칸은 명사까지 이어 쓰기 형태 い형용사 かわいい な형용사 きれいだ 기본형 かわいい きれいだ 정중형 수식형 + いぬ → + へや → 부정형 과거형 2 함정 주의 — 끝이 い여도 な형용사! 알맞은 종류에 ○ · 시험 출제 1순위 きれい （い／な） おおきい （ い ／ な ） ゆうめい （ い ／ な ） かわいい （ い ／ な ） きらい （い／な） あおい （い／な） とくい （い／な） おいしい （ い ／ な ） 확인 방법 사전형이 だ로 끝나면 な형용사: きれいだ · ゆうめいだ · きらいだ · とくいだきれいい × 3 스피드 퀴즈 — 틀린 곳을 찾아 바르게 ( ) 안이 나타내려던 뜻이에요 1 きれいだ へやです。 (깨끗한 방입니다.) → 2 あおいな とりです。 (파란 새입니다.) → 3 きのうの えいがは おもしろいです。 (어제 본 영화는 재미있었습니다.) → 4 トマトは すきくないです。 (토마토는 좋아하지 않습니다.) → 심화 ＋ 수식형을 고르면 의미가 생긴다 — 나만의 표현 내가 좋아하는 ___한 것 (な형용사 + 명사) 우리 학교의 ___한 곳 (い형용사 + 명사) 예) すきな たべもの · ひろい たいいくかん(넓은 체육관) · きれいな こうえん 3과 수업 활동지 · 2차시 6"},{"t":"3차시 · 읽고 이해하기 (교과서 56~57쪽) — 하루토와 지호의 영상 통화 — 대화문 읽기","x":"日本語 3과 おじゃまします 읽고 이해하기 3차시 · 읽고 이해하기 (교과서 56~57쪽) 하루토와 지호의 영상 통화 — 대화문 읽기 1 · 현관 2 · 영상 통화 3 · 지호의 방 4 · 가족 사진 5 · 반려묘 おじゃまします ひさしぶり！ まんがが すき ちちと はは まるい かお 1 대화문을 읽고 뜻을 써 봅시다 하루토와 지호는 영상 통화로 서로의 방을 소개합니다 · 교과서 56~57쪽 1 ただいま。 2 おかえり。 3 あら、りこちゃん。いらっしゃい。どうぞ。 4 おじゃまします。 5 こんにちは。 6 ジホくん、ひさしぶり！ 7 それ、ぜんぶ まんがですか。 8 はい、そうです。ぼくは まんがが すきです。 9 ほんとう？ ぼくも！ にほんの まんがは とても おもしろいです。 10 その しゃしん、ジホさんの かぞくですか。 11 はい、ちちと ははと あにです。 12 あ、ねこだ！ 13 この こも ぼくの かぞくです。 14 わあ、かわいい！ まるい かお。 2 내용 확인 일본어 또는 우리말로 1 친구 집을 방문할 때 하는 인사말은? 2 지호의 가족은 모두 몇 명(마리)? 3과 수업 활동지 · 3차시 7"},{"t":"3차시 · 읽고 이해하기 (교과서 56~57쪽) — こそあど 지시사 · 억양 · 리액션","x":"日本語 3과 おじゃまします 읽고 이해하기 · 핵심 표현 3차시 · 읽고 이해하기 (교과서 56~57쪽) こそあど 지시사 · 억양 · 리액션 1 코 · 소 · 아 · 도 매트릭스 — 지시사 완성하기 교과서 57쪽 보충 설명 こ · 나와 가까움 そ · 상대와 가까움 あ · 모두에게 멂 ど · 모름 사물 (이것) これ 방향 (이쪽) どちら 장소 (여기) 명사 수식 (이 ~) その 주의 장소의 あ줄만 모양이 달라요 (あこ ×) · 방향 こちら는 '이분'(사람을 정중하게)으로도 쓰고, 회화체는 こっち · そっち 본문 속 지시사 찾기: それ、ぜんぶ まんがですか。 · その しゃしん · この こも ぼくの かぞくです。 1 （ ）は なんですか。 상대가 들고 있는 것 2 （ ）かばんは わたしのです。 내 앞의 가방 2 「ほんとう？」 억양 살리기 같은 말도 끝을 올리면 질문! ほんとう。 ↘ 진짜임. (사실을 말할 때) ほんとう？ ↗ 진짜?! (놀람·맞장구) 발음 주의 ほんとう의 う는 '우'가 아니라 と를 길게 [혼토-] · 「ほ」가 높고 「んとう」가 낮아지지 않게(평판형) 3 대화의 맛을 살리는 리액션 교과서 57쪽 보충 설명 あら あ、〜だ！ わあ 주로 여성의 가벼운 놀람 (어머) 무언가 발견 · 남녀 공용 (아!) 감탄·기쁨 (와) あら、りこちゃん。 あ、ねこだ！ (명사 + だ) わあ、かわいい！ 내가 지금 교실에서 발견한 것을 「あ、〜だ！」로 4 こそあど로 대화 만들기 — 교실 물건으로 예) A: それは なんですか。 B: これは けしゴムです。 1 짝이 들고 있는 물건을 물어보기 2 멀리 있는 물건(칠판 위 시계 등) 묻기 A A B B 심화 ＋ 본문 속 호칭 · 말투 〜くん ジホくん (친한 남자) · 〜ちゃん りこちゃん (친한 여자·아이) · 〜さん ジホさん (기본) ぼく 주로 남성이 쓰는 '나' · この こ = 이 아이 → 반려동물도 가족처럼 こ(子)라고 부른다 ひさしぶり 오랜만이야 → 정중하게 おひさしぶりです 3과 수업 활동지 · 3차시 8"},{"t":"4차시 · 쓰고 확인하기 (교과서 58쪽) — 쓰고 확인하기 — 인사 · 가족 소개 · 형용사","x":"日本語 3과 おじゃまします 쓰고 확인하기 4차시 · 쓰고 확인하기 (교과서 58쪽) 쓰고 확인하기 — 인사 · 가족 소개 · 형용사 1 상황에 알맞은 인사 쓰기 보기: ただいま · いらっしゃい · おじゃまします · いってらっしゃい 1 친구가 우리 집에 왔다 (나 → 친구) 2 가족이 학교에 간다 (나 → 가족) 3 학교에서 집에 돌아왔다 (나 → 가족) 4 친구 집 현관에 들어간다 (나 → 친구 가족) 2 가족 소개 문장 완성하기 저의 가족은 아버지와 어머니와 남동생과 저입니다. · 교과서 58쪽 わたしの かぞくは と と と わたしです。 3 나의 가족 소개하기 — 세 문장 가족 구성 + 가족 한 명 소개(형용사) + 좋아하는 것(〜が すきです) 보기 わたしの かぞくは ちちと ははと あねと わたしです。 あねは とても やさしいです。 ① ② ③ ※ 가족 구성은 자유롭게 정해도 좋아요. 반려동물도 가족으로 소개할 수 있어요: うちの いぬは まるい かおです。 심화 ＋ 가족을 소개할 때 쓰기 좋은 형용사 やさしい あかるい おもしろい まじめだ げんきだ 元気だ 상냥하다 밝다 재미있다 성실하다 건강하다 예) ちちは まじめな ひとです。(아버지는 성실한 사람입니다.) · いもうとは あかるいです。 4 여행 체크리스트 — 형용사 수식형 쓰기 교과서 58쪽 おいしい → りょうり 맛있는 요리 すてきだ → けしき 멋진 경치 あおい → うみ 파란 바다 ゆうめいだ → ホテル 유명한 호텔 나의 여행 체크리스트 한 줄 추가 3과 수업 활동지 · 4차시 9"},{"t":"4차시 · 일본인 이모저모 (교과서 59쪽) — 일본인의 호칭과 「どうぞ」","x":"日本語 3과 おじゃまします 일본인 이모저모 4차시 · 일본인 이모저모 (교과서 59쪽) 일본인의 호칭과 「どうぞ」 1 일본인의 호칭 — 언제 쓸까? 보기: 친한 여자·어린아이 / 친한 남자·후배 / 가장 기본 / 손님·공적인 상황 · 교과서 59쪽 친밀함 ← ちゃん くん さん 様 → 거리감 · 공식적 호칭 언제 쓸까? 예 さま (様) お客様 · 中沢ゆきこ様 (공적인 메일) さん すずきさん · キム・ヨンヒさん ちゃん なみちゃん くん (君) ゆうとくん 주의 자기 이름에는 さん을 붙이지 않는다 (わたしは キムさんです ×) · 선생님에게 ちゃん·くん × 2 마법의 단어 「どうぞ」 — 상황에 맞는 우리말 뜻 쓰기 교과서 59쪽 1 손님에게 차와 과자를 내밀며 2 현관문을 열어 주며 どうぞ。 → どうぞ。 → 3 전철에서 할머니께 자리를 양보하며 4 선물을 건네며 どうぞ。 → どうぞ。 → どうぞ의 본질 나의 공간·물건·권리를 상대를 위해 내어 주는 말 → 대답은 どうも / ありがとうございます 3 どうぞ로 짧은 대화 만들기 A: 〜、どうぞ。 → B: どうも。/ ありがとうございます。 1 친구에게 과자를 권할 때 2 선생님께 자리를 권할 때 (정중하게) A A B B 심화 ＋ 친구와 선생님, 이렇게 불러요 — 상황별 호칭 고르기 1 같은 반 친한 남자 친구 たくや 2 처음 만난 일본인 다나카 씨 3 친척 동생 ゆい (6살) 4 호텔에서 손님을 부를 때 お客 선생님은 이름 뒤에 せんせい: やまだせんせい (선생님 자체가 존칭이라 さん을 붙이지 않는다) 3과 수업 활동지 · 4차시 10"},{"t":"5차시 · 일본문화 이모저모 (교과서 60쪽) — 일본의 주거 문화 ① — 주택의 종류와 구조","x":"日本語 3과 おじゃまします 일본문화 이모저모 ① 5차시 · 일본문화 이모저모 (교과서 60쪽) 일본의 주거 문화 ① — 주택의 종류와 구조 1 일본의 주택 3가지 — 우리말로 정리하기 교과서 60쪽 · 지도서 보충 설명 一戸建て いっこだて マンション アパート 일본인이 가장 선호하는 형태 철근 콘크리트 중·고층 공동주택 2~3층의 저층 공동주택 보통 2층 목조 · 작은 정원과 주차장 내진 설계 · 한국의 '아파트'에 해당 원룸 형태가 많고 비교적 좁다 우리말로 우리말로 우리말로 주의! 한국의 '아파트' ≠ 일본의 アパート · 한국 아파트는 일본어로 マンション에 가깝다 2 집 구조 읽기 — 間取り(まどり) 부동산 광고에 꼭 나오는 표기 · 5차시 수업 자료 L Living D Dining K Kitchen 3LDK = 방 개 + 거실 + 식사 공간 + 부엌 1K = 우리 집을 일본식으로 표기하면? 예) 방 3개 + 거실·부엌 → 3LDK 3 한국과 일본의 주거 문화 비교 1~2차시와 5차시 내용을 종합해 일본 칸 채우기 비교 한국 일본 인기 있는 집 고층 아파트 주된 건축 재료 철근 콘크리트 겨울 난방 바닥 난방(온돌) 신발 벗는 곳 현관 玄関(げんかん) — 한 단 높은 마루로 올라간다 전압 220V 이런 차이가 생긴 지리적·환경적 이유는? 심화 ＋ 다다미로 방 넓이를 잰다 — 畳(じょう) 다다미 1장 ≈ 가로 90cm × 세로 180cm × 두께 6cm (지역마다 조금씩 다르다) 방의 넓이를 다다미 장 수로 나타낸다 → 다다미 1장 = 1畳 · 부동산 광고의 '6畳' = 다다미 6장 크기의 방 계산 다다미 1장 ≈ 1.62㎡ → 6畳 방 ≈ ㎡ (약 3평) · 우리 교실은 대략 몇 畳? 교실 넓이(㎡) ÷ 1.62로 어림해 보세요. 가로·세로 길이를 재어 계산하면 더 정확! 3과 수업 활동지 · 5차시 11"},{"t":"5차시 · 일본문화 이모저모 (교과서 60~61쪽) — 일본의 주거 문화 ② — 와시쓰 · 욕실 · 지진 대비","x":"日本語 3과 おじゃまします 일본문화 이모저모 ② 5차시 · 일본문화 이모저모 (교과서 60~61쪽) 일본의 주거 문화 ② — 와시쓰 · 욕실 · 지진 대비 1 와시쓰(和室) 구성 요소 — 알맞은 설명 기호 쓰기 교과서 60쪽 · 일본의 전통적인 방 畳 （ ） 床の間 （ ） 押し入れ （ ） たたみ とこのま おしいれ ふすま （ ） しょうじ （ ） こたつ （ ） ⓐ 짚으로 만든 바닥재 · 습기와 온도 조절 ⓑ 바닥보다 약간 높여 족자·꽃으로 꾸민 공간 ⓒ 이불이나 방석을 넣어 두는 수납 공간 ⓓ 종이를 두껍게 바른 미닫이문(방과 방 사이) ⓔ 얇은 창호지를 바른 미닫이문(빛이 들어옴) ⓕ 탁자 안 전열기구 + 이불을 덮은 난방 기구 바닥 난방(온돌)이 없는 일본의 겨울 난방은? 2 욕실(おふろ)과 목욕 문화 교과서 61쪽 · 몸을 먼저 씻고 욕조에 들어간다 한국 일본 목욕하는 방법 주로 샤워 욕조 물 한 사람이 쓰고 뺀다 욕조에는 물을 데우는 기능(온도 조절 장치)이 있어 마지막 사람까지 따뜻하게 · 남은 물은 청소·세탁에 재활용 3 OX 퀴즈 교과서 61쪽 더 알아보기 + 심화 Q1 교과서 일본은 220V의 전압을 사용한다. O/X Q2 교과서 일본의 모든 주택에는 와시쓰가 있다. O/X Q3 교과서 일본 가정에서는 비상 대비용품을 비치하지 않으면 벌금을 낸다. O/X Q4 심화 일본의 アパート는 한국의 고층 아파트와 같은 건물이다. O/X 심화 ＋ 지진 대비 — 비상 대비용품(非常用持ち出し袋) & 탐구 일본은 '불의 고리'라 불리는 환태평양 조산대 → 화산·지진이 잦아 현관에 비상 대비용품을 둔다 내가 넣을 비상용품 3가지 탐구: 일본 주거 문화가 잘 보이는 애니메이션·영화 장면 예) 이웃집 토토로 · 코쿠리코 언덕에서 · 귀를 기울이면 · 짱구는 못말려 — 다다미방·고타쓰·현관 장면 찾기 3과 수업 활동지 · 5차시 12"},{"t":"복습 1 · 수업 후 스스로 정리 — 3과 한 장 정리 노트 — 빈칸을 채워 완성하세요","x":"日本語 3과 おじゃまします 학번 이름 복습 1 · 수업 후 스스로 정리 3과 한 장 정리 노트 — 빈칸을 채워 완성하세요 1 가족 호칭 2 외출 · 귀가 · 방문 내 아버지 남의 아버지 나갈 때 ↔ 내 어머니 남의 어머니 올때 ↔ 내 형·오빠 남의 언니 방문 ↔ 내 남동생 내 여동생 직장·교무실 나의 쪽 남의 쪽 윗사람에게 おかえり 직접 부를 때 아빠 じゃま의 뜻 3 い형용사 4 な형용사 정중형 まるい 정중형 すきだ → 수식형 파란 새 수식형 깨끗한 방 부정 かわい 부정 じょうず 과거 おもしろ 과거 きれい 예외 いい → 부정 함정 · 는 な형용사 수식형 규칙 기본형 + 명사 まんが すきです。 (조사) 5 읽기 · 지시사 · 회화 6 호칭 · 문화 이것 그것 저것 가장 기본 호칭 공적 이~ 그~ 어느~ 친한 남자 친한 여자·아이 오랜만이야 드세요·들어오세요 진짜?(↗) 한국 아파트 ≈ 아, 고양이다! 단독 주택 모두 만화예요? ぜんぶ 전통 방 바닥 헷갈렸던 것 메모 3과 복습지 13"},{"t":"복습 2 · 확인 문제 (1~2차시) — 가족 호칭 · 인사 · 형용사","x":"日本語 3과 おじゃまします 스스로 풀고 정답 쪽에서 채점 복습 2 · 확인 문제 (1~2차시) 가족 호칭 · 인사 · 형용사 다시 확인하기 1 가족 호칭 — 일본어로 써 봅시다 나의 가족? 남의 가족? 먼저 생각! 1 (내 소개) 저의 언니입니다. 2 (친구에게) 하루토 씨의 형입니까? はると 3 (내 소개) 저의 아버지와 어머니입니다. 4 (친구에게) 리코 씨의 여동생입니까? りこ 2 상황에 맞는 인사 고르기 알맞은 쪽에 ○ 1 집을 나서는 나에게 엄마가 （ いってきます ／ いってらっしゃい ） 2 학원에서 돌아온 나 （ ただいま ／ おかえり ） 3 우리 집에 온 친구에게 （ いらっしゃい ／ いらっしゃいませ ） 4 친구 집 현관에서 （ おじゃまします ／ しつれいします ） 5 친구 집에서 놀고 돌아갈 때 （ おじゃまします ／ おじゃましました ） 3 형용사 바꾸기 빨간 글씨의 형태로 1 おおきい + いえ 수식형 2 しずかだ + まち 수식형 3 ゆうめいだ + かしゅ 수식형 4 あかい + くるま 수식형 5 たのしい 정중형 6 べんりだ 정중형 7 いい 부정형 (심화) 8 へただ 과거형 (심화) 4 틀린 부분을 찾아 바르게 고쳐 쓰세요 ( ) 안이 나타내려던 뜻 1 わたしの おかあさんです。 (남에게: 저의 어머니입니다.) → 2 ゆうめいの ホテルです。 (유명한 호텔입니다.) → 3 ぼくは サッカーを すきです。 (나는 축구를 좋아합니다.) → 4 ここは しずかだ こうえんです。 (여기는 조용한 공원입니다.) → 3과 복습지 14"},{"t":"복습 3 · 확인 문제 (3~5차시) — 대화 · 문화 · 나의 방 소개","x":"日本語 3과 おじゃまします 스스로 풀고 정답 쪽에서 채점 복습 3 · 확인 문제 (3~5차시) · 쓰기 대화 · 문화 · 나의 방 소개 1 대화 완성하기 본문 표현 활용 1 친구 집에 도착했다. 친구 어머니가 맞이하고, 나는 인사하며 들어간다. A いらっしゃい。どうぞ。 B 2 친구 방에 책이 많다. 상대 가까이 있는 책을 가리키며 '그거 전부 만화예요?'라고 묻고 답한다. A B 3 친구가 사진 속 사람이 내 가족인지 묻는다. '네, 아버지와 어머니와 누나예요.'라고 답하자. A その しゃしん、かぞくですか。 B 2 문화 퀴즈 — 짧게 답하기 1 일본 화장실·욕실의 특징 2 현관에서 신발 코는 어느 쪽? 3 どうぞ의 뜻 두 가지 4 공적인 메일의 호칭 5 3LDK의 '3'은? 6 다다미 6장 넓이의 방 3 도전! 우리 집 · 내 방 소개하기 수식형 형용사를 두 개 이상 넣어 세 문장으로 보기 わたしの へやは ちいさいです。 でも きれいな へやです。 ほんが すきです。 ① ② ③ 4 스스로 점검하기 ○ 자신 있음 · △ 조금 헷갈림 · × 다시 복습 うち / そと 가족 호칭을 구별한다 ○ △ × 외출·귀가·방문 인사를 주고받는다 ○ △ × い형용사 정중형·수식형을 만든다 ○ △ × な형용사 だ → です / な를 안다 ○ △ × こそあど와 〜が すきです를 쓴다 ○ △ × 호칭·どうぞ·일본 주거 문화를 안다 ○ △ × 3과 복습지 15"},{"t":"3과 정답 및 해설 (1/2)","x":"日本語 3과 おじゃまします (예)는 예시 답안 정답 · 채점 후 틀린 문제는 해당 쪽으로 돌아가 다시 확인! 3과 정답 및 해설 (1/2) 1쪽 · 생각 열기 4쪽 · い형용사 7쪽 · 대화문 ① 다녀왔습니다 (집에 돌아왔을 때) ② かわいいです · かわいい ねこ · かわいく ① 다녀왔습니다. ② 잘 다녀왔니? ③ 어머, 실례합니다 (남의 집에 들어갈 때) ないです · かわいかったです 리코야. 어서 와. 들어오렴. ④ 실례합니다. ⑤ 일본: 화장실과 욕실이 분리 / 변기 물탱크 おもしろいです · おもしろい まんが · 안녕. 위에서 손을 씻는다 おもしろく ないです · ⑥ 지호 군, 오랜만이야! ⑦ 그거, 전부 ① 욕조에 몸을 담그는 곳과 화장실을 나눠 おもしろかったです 만화예요? ⑧ 네, 그래요. 나는 만화를 가족이 함께 쓰기 편하게 あおいです · あおい とり · あおく 좋아해요. ② 손 씻은 물이 물탱크로 들어가 재활용 ないです · あおかったです ⑨ 정말? 저도요! 일본 만화는 아주 ③ 습기가 많아 분리하면 위생·관리에 유리 ① まるい かお ② あおい とり ③ 재미있어요. ⑩ 그 사진, 지호 씨의 おもしろい まんが ④ かわいい ねこ 가족인가요? 장점: 습기 조절이 쉽고 지진에 강하다 / 단점: 방음과 화재에 약하다 (예) おおきい いえ · ちいさい へや · ⑪ 네, 아버지와 어머니와 형이에요. ⑫ 아, ひろい こうえん · あつい ひ … 고양이다! ⑬ 이 아이도 저의 가족이에요. ⑭ 2쪽 · 가족 호칭 와, 귀엽다! 둥근 얼굴. 아버지 ちち/おとうさん · 어머니 はは/ 5쪽 · な형용사 확인: ① おじゃまします ② 사람 네 명과 おかあさん · 오빠·형 あに/おにいさん きれいです · きれいな へや · きれいじゃ 고양이 한 마리 언니·누나 あね/おねえさん · 남동생 ないです · きれいでした じょうずです · じょうずな え · 8쪽 · 지시사 · 회화 おとうと/おとうとさん · 여동생 いもうと/いもうとさん じょうずじゃ ないです · じょうずでした これ それ あれ どれ / こちら そちら ゆうめいです · ゆうめいな かしゅ · あちら どちら / ここ そこ あそこ どこ / ① はい、わたしの あねです。 ② はい、 ゆうめいじゃ ないです · ゆうめいでした この その あの どの わたしの ちちと ははです。 ③ はい、 わたしの おとうとです。 ① きれいな へや ② ゆうめいな かしゅ ③ ① それ ② この すきな たべもの ④ しんせつな せんせい (예) あ、とけいだ！ 3쪽 · 인사 조사: ① が ② が 대화 (예) A それは なんですか。 B これは ① いってらっしゃい ② おかえり(なさい) ペンです。 / A あれは なんですか。 B ③ おじゃまします ④ しつれいします 6쪽 · 형용사 종합 あれは とけいです。 나올 때: おじゃましました (실례 かわいいです / きれいです · かわいい 많았습니다) いぬ / きれいな へや 직역: 갔다 오겠습니다 / 방금 (돌아왔습니다) / かわいく ないです / きれいじゃ ないです 돌아옴 / 방해하겠습니다 / 방해했습니다 · かわいかったです / きれいでした OX: 3번 X → 신발 코를 바깥(문 쪽)으로 な: きれい ゆうめい きらい とくい / い: 향하게 벗어 둔다 · 나머지 O おおきい かわいい あおい おいしい ① きれいな へやです ② あおい とりです ③ おもしろかったです ④ すきじゃ ないです 정답 · 선생님 확인용으로 따로 빼서 배부할 수 있어요 16"},{"t":"3과 정답 및 해설 (2/2)","x":"日本語 3과 おじゃまします (예)는 예시 답안 정답 · 채점 후 틀린 문제는 해당 쪽으로 돌아가 다시 확인! 3과 정답 및 해설 (2/2) 9쪽 · 쓰고 확인하기 12쪽 · 와시쓰 · 욕실 14쪽 · 확인 문제 ① いらっしゃい ② いってらっしゃい ③ 畳ⓐ 床の間ⓑ 押し入れⓒ ふすまⓓ ① わたしの あねです。 ② はるとさんの ただいま ④ おじゃまします しょうじⓔ こたつⓕ おにいさんですか。 ③ わたしの ちちと ちち · はは · おとうと 고타쓰·온풍기 등 공기를 데우는 난방 ははです。 ④ りこさんの おいしい · すてきな · あおい · 욕조에 몸을 담근다 / 가족이 순서대로 같은 いもうとさんですか。 ゆうめいな 물을 쓴다 인사: ① いってらっしゃい ② ただいま ③ Q1 X(100V) Q2 X Q3 X(벌금 규정은 없다) いらっしゃい ④ おじゃまします ⑤ 10쪽 · 호칭 · どうぞ Q4 X(アパート는 저층) おじゃましました 様: 손님·공적인 상황 / さん: 가장 기본 / ① おおきい いえ ② しずかな まち ③ ちゃん: 친한 여자·어린아이 / くん: 친한 13쪽 · 정리 노트 ゆうめいな かしゅ ④ あかい くるま ⑤ 남자·후배 ① ちち おとうさん / はは おかあさん / たのしいです ⑥ べんりです ⑦ よく ① 드세요 ② 들어오세요 ③ 앉으세요 ④ あに おねえさん / おとうと いもうと / ないです ⑧ へたでした 받으세요 うち そと / パパ 고치기: ① わたしの ははです ② ① たくやくん ② たなかさん ③ ② いってきます いってらっしゃい / ゆうめいな ホテル ③ サッカーが ゆいちゃん ④ お客様 ただいま おかえり / おじゃまします すきです ④ しずかな こうえん 대화 (예) A おかし、どうぞ。 B どうも。 / いらっしゃい / しつれいします / なさい / 방해 15쪽 · 대화 · 문화 A せんせい、どうぞ。 B ありがとうございます。 ③ まるいです / あおい とり / かわいく ① B おじゃまします。 ② A それ、ぜんぶ ないです / おもしろかったです / よく まんがですか。 B はい、そうです。 11쪽 · 주택 ないです / 그대로 ③ B はい、ちちと ははと あねです。 단독 주택 / 맨션(한국의 아파트) / 아파트 ① 화장실과 욕실이 분리 ② 바깥(문) 쪽 ③ ④ すきです / きれいな へや / (저층 다세대 주택) 드세요·들어오세요·받으세요 등 ④ 様 ⑤ じょうずじゃ ないです / きれいでした / L 거실 · D 식사 공간 · K 부엌 / 3 / 방 1개 + きれい · ゆうめい / が 방의 개수 ⑥ 6畳(약 9.7㎡) 부엌 ⑤ これ それ あれ / この その どの / 비교: 단독 주택(いっこだて) · 목재(목조) · ひさしぶり / ほんとう？ / あ、ねこだ！ / 고타쓰·온풍기(공기 난방) · 100V まんがですか 이유: 지진이 잦고 고온 다습한 기후 ⑥ さん 様 / くん ちゃん / どうぞ / 약 9.7㎡ (1.62 × 6) マンション / いっこだて / わしつ たたみ 심화 ＋ 3과 핵심 단어장 일본어를 가리고 뜻만 보고 말해 보세요 ただいま 다녀왔습니다 おかえり 잘 다녀왔니? いってきます 다녀오겠습니다 いってらっしゃい 잘 다녀와 おじゃまします 실례합니다 いらっしゃい 어서 와 ちち (나의) 아버지 はは (나의) 어머니 あに (나의) 형·오빠 あね (나의) 언니·누나 おとうと 남동생 いもうと 여동생 かぞく 가족 しゃしん 사진 まんが 만화 ぜんぶ 전부 ひさしぶり 오랜만 ほんとう 정말 まるい 둥글다 かわいい 귀엽다 おもしろい 재미있다 あおい 파랗다 すきだ 좋아하다 きれいだ 예쁘다·깨끗하다 じょうずだ 잘하다 ゆうめいだ 유명하다 へや 방 かお 얼굴 どうぞ 드세요·들어오세요 たたみ 다다미 정답 · 선생님 확인용으로 따로 빼서 배부할 수 있어요 17"}]},"4":{"name":"4과 ありがとう","ans":[17,18],"pages":[{"t":"생각 열기 (교과서 66~67쪽) — ありがとう — 축하와 감사, 그리고 쇼핑","x":"日本語 4과 ありがとう 학번 이름 생각 열기 (교과서 66~67쪽) ありがとう — 축하와 감사, 그리고 쇼핑 4과 학습 목표 차시가 끝날 때마다 할 수 있게 된 목표의 □에 체크하세요. 1차시 개수·숫자를 세고 가격을 묻고 답할 수 있다 2차시 축하·감사 표현과 비교 표현을 말할 수 있다 2차시 형용사의 과거 정중형을 말할 수 있다 3차시 선물 고르기 대화문을 읽고 이해할 수 있다 4차시 すみません·ございます의 쓰임을 안다 5차시 일본의 선물 문화와 화폐를 이해한다 1 잘 듣고, 어떤 상황에서 하는 말인지 생각해 봅시다 교과서 67쪽 1 おめでとう。 2 ありがとう。 뜻 뜻 상황 상황 2 한국과 일본의 차이점 — 가격표를 보자 교과서 67쪽 사진 · 本体価格 139円 / 税込 150円 살펴볼 점 한국 삼각김밥 ① 일본 おにぎり ② 표시된 가격 1,200원 하나만 계산할 금액 보이는 가격 그대로 本体価格(ほんたいかかく) 세금 전 가격 税込(ぜいこみ) 세금 포함 가격 계산할 때는 보통 큰 글씨인 税込 가격! 일본 가격표에 두 가격이 함께 적힌 이유는? 3 여행 기념품, おみやげ 교과서 66쪽 お土産(おみやげ) = 여행지에서 사 오는 그 지역의 기념품·과자 교과서 66쪽 사진 속 사슴 캐릭터는 나라시(奈良市)의 「しかまろくん」 나라(奈良)는 일본의 옛 수도 · 사슴이 공원을 자유롭게 돌아다닌다 우리 지역(부산)의 おみやげ를 추천한다면? 심화 ＋ おめでとう · ありがとう는 어디서 왔을까? めでたい → めでたく → めでとう 경사스럽다 → (소리 변화: 우음편) ありがたい → ありがたく → ありがとう 有り難い = '있기 어렵다' → 드물고 귀하다 → 고맙다 생각해 보기 '있기 어려운 일'이 왜 '고맙다'가 되었을까? 4과 수업 활동지 · 생각 열기 1"},{"t":"1차시 · 듣고 말하기 1 (교과서 68쪽) — 물건 세기 — ひとつ ~ とお · 〜個","x":"日本語 4과 ありがとう 듣고 말하기 1 ① 1차시 · 듣고 말하기 1 (교과서 68쪽) 물건 세기 — ひとつ ~ とお · 〜個 1 고유어 수사 — 물건을 셀 때 쓰는 말 1~9는 모두 〜つ · 교과서 68쪽 1개 2개 3개 4개 주의 5개 6개 7개 8개 주의 9개 10개 주의 질문 いくつですか。 몇 개입니까? 작은 っ 주의: みっつ · よっつ · むっつ · やっつ 2 한자어 수사 + 個(こ) — 11개 이상도 셀 수 있다 숫자 뒤에 〜こ · 빨간 칸 = 소리가 바뀌는 숫자 1個 2個 3個 4個 5個 6個 にこ さんこ よんこ ごこ 7個 8個 9個 10個 11個 何個 ななこ きゅうこ 3 내 주변 물건 세어 보기 물건과 개수를 일본어로 · 예) りんごは みっつです。 1 내 필통 속 지우개 〜は いくつですか → 〜です 2 책상 위의 교과서 〜は いくつですか → 〜です 3 우리 반 창문 〜は いくつですか → 〜です 4 일본의 공예품 — 설명에 맞는 기호 쓰기 교과서 68쪽 사진 속 물건들 · 지도서 보충 학습 招き猫 （ ） お守り （ ） だるま （ ） 手まり （ ） こけし （ ） まねきねこ おまもり てまり ⓐ 재난을 피하고 행운을 부르는 부적 ⓑ 손님·재물을 부르는 고양이 인형 ⓒ 머리가 둥근 목각 인형(동북 지방) ⓓ 소원을 빌며 한쪽 눈을 그리는 오뚝이 ⓔ 실을 감아 무늬를 놓은 공 심화 ＋ 세는 대상에 따라 달라지는 조수사 〜枚 まい 〜本 ほん 〜冊 さつ 〜人 にん 종이·티셔츠 등 얇은 것 연필·병 등 긴 것 책·공책 사람 いちまい · にまい いっぽん · さんぼん いっさつ · にさつ ひとり · ふたり · さんにん 주의 사람 1·2명은 ひとり·ふたり(にん이 아님!) · 모르겠으면 ひとつ~とお로 세면 대부분 통한다 4과 수업 활동지 · 1차시 2"},{"t":"1차시 · 듣고 말하기 1 (교과서 68~69쪽) — 주문하기 · 100 ~ 10,000 숫자 읽기","x":"日本語 4과 ありがとう 듣고 말하기 1 ② 1차시 · 듣고 말하기 1 (교과서 68~69쪽) 주문하기 · 100 ~ 10,000 숫자 읽기 1 주문 공식 — 명사 + を + 개수 + ください 교과서 68쪽 · 과일 가게에서 주문해 보기 もも を ひとつ ください。 [물건] 복숭아 ~을/를 [개수] 한 개 주세요 1 수박을 두 개 주세요. すいか 2 사과를 세 개 주세요. りんご 3 귤을 다섯 개 주세요. みかん 4 케이크 1개, 커피 2개 주세요. ケーキ · コーヒー 2 백 단위 · 천 단위 읽기 — 히라가나로 쓰기 교과서 69쪽 · 빨간 칸 = 소리가 바뀌는 숫자 100 200 300 400 500 600 700 800 900 1,000 2,000 3,000 4,000 5,000 6,000 7,000 8,000 9,000 3 만 단위와 「円」 앞의 숫자 10,000 = 1 + 万 숫자 한국어 일본어 함정 포인트 10,000 만 한국어처럼 まん만 쓰면 × 20,000 이만 4円 사엔 よん이 아니다! 심화 ＋ 소리가 바뀌는 이유 — 음편(音便) 탁음화 さん + ひゃく → さんびゃく · さん + せん → さんぜん ん 뒤에서 소리가 탁해진다 촉음 + 반탁음 ろく + ひゃく → ろっぴゃく · はち + ひゃく → はっぴゃく 입을 빠르고 편하게 움직이기 위해 응용 3,600円 = 8,300円 = 응용 1,300円 = 6,600円 = 4과 수업 활동지 · 1차시 3"},{"t":"1차시 · 듣고 말하기 1 (교과서 69쪽) — 가격 묻고 답하기 — いくらですか","x":"日本語 4과 ありがとう 듣고 말하기 1 ③ 1차시 · 듣고 말하기 1 (교과서 69쪽) 가격 묻고 답하기 — いくらですか 1 가격 묻고 답하기 — 〜は いくらですか A의 질문과 B의 대답을 모두 써 보세요 · 교과서 69쪽 보기 A すみません。ペンは いくらですか。 B 300円です。 펜은 얼마입니까? — 300엔입니다. A 1 はし 젓가락 600円 B ほん A 2 本 책 800円 B A 3 ぼうし 모자 1,500円 B 2 가격표 빨리 읽기 — 히라가나로 쓰기 점원이 되어 소리 내어 읽어 보세요 350円 680円 1,800円 3,300円 6,800円 9,400円 12,000円 いくら? 3 실전 쇼핑 시나리오 — 빈 단계 채우기 '이거 두 개 주세요'로 주문해 봅시다 STEP 1 · 부르기 STEP 2 · 가격 묻기 STEP 3 · 대답 듣기 STEP 4 · 주문하기 STEP 5 · 감사 인사 すみません。 800円です。 심화 ＋ 헷갈리는 짝꿍 · 「は」의 발음 いくら いくつ 얼마 (가격) 몇 개 (개수) ペンは의 は는 조사 '~은/는' → [wa]로 읽는다. こんにちは · こんばんは의 は도 같은 이유로 [wa]! 빈칸에 いくら / いくつ りんごは ですか。 (몇 개?) これは ですか。 (얼마?) 심화 ＋ 일본 편의점 계산대에서 듣는 말 おつり レシート ふくろ おはし ポイントカード 거스름돈 영수증 봉투 젓가락 포인트 카드 점원 おべんとう、あたためますか。 도시락 데워 드릴까요? 네, 부탁해요 아니요, 괜찮아요 4과 수업 활동지 · 1차시 4"},{"t":"2차시 · 듣고 말하기 2 (교과서 70쪽) — 축하와 감사 — おめでとう · ありがとう","x":"日本語 4과 ありがとう 듣고 말하기 2 ① 2차시 · 듣고 말하기 2 (교과서 70쪽) 축하와 감사 — おめでとう · ありがとう 1 축하할 일 — 히라가나로 읽는 법 쓰기 우리 한자음과 비슷하다 · 교과서 70쪽 誕生日 入学 合格 卒業 생일 · 한국 한자음 '생일' 입학 · 한국 한자음 '입학' 합격 · 한국 한자음 '합격' 졸업 · 한국 한자음 '졸업' 2 반말과 정중한 말 — 「ございます」를 붙이자 どうも = 정말 친구 · 가족에게 선생님 · 어른에게 축하 おめでとう 감사 ありがとう 더 정중한 감사 ― 3 상황에 맞게 축하하고 감사하기 교과서 70쪽 · 보기) A たんじょうび おめでとう。 B ありがとう。 1 친구의 고등학교 입학 친구 ↔ 나 A B 2 친구의 대학 합격 친구 ↔ 나 A B 3 선배의 졸업 선배(정중하게) A B 심화 ＋ 발음 포인트 — 손뼉 치며 박자(拍) 세기 요음 작은 ゃ·ゅ·ょ는 앞 글자와 합쳐 1박 (じょ = 1박) 장음 끝의 う는 '우'가 아니라 앞 소리를 길게 늘이는 1박 (ありがとう [아리가토-]) たんじょうび 박 にゅうがく 박 ごうかく 박 そつぎょう 박 おめでとう 박 ありがとう 박 4 더 알아보기 — 이런 인사도 있어요 빈칸에 알맞은 우리말 뜻 쓰기 1 あけまして おめでとう 2 どういたしまして 3 おたんじょうび おめでとう 4 どうも 힌트: 새해 복 많이 받으세요 · 천만에요 · (お를 붙여 공손하게) 생일 축하해요 · 고마워요(가볍게) 4과 수업 활동지 · 2차시 5"},{"t":"2차시 · 듣고 말하기 2 (교과서 70쪽) — 두 가지 비교하기 — どちらが · 〜の ほうが","x":"日本語 4과 ありがとう 듣고 말하기 2 ② 2차시 · 듣고 말하기 2 (교과서 70쪽) 두 가지 비교하기 — どちらが · 〜の ほうが 1 두 가지 비교하기 — 공식 ほう(方) = 쪽, 편 · 교과서 70쪽 Q A と B と どちらが いいですか。 딸기 ~와 귤 (~과) 어느 쪽이 좋습니까? A A の ほうが いいです。 딸기 ~ 쪽이 좋습니다. 자주 하는 실수 と를 하나만 쓰기 · ほうが 앞의 の 빠뜨리기 → いちごの ほうが 2 나의 취향으로 대답하기 「〜の ほうが 〜です」로 · 교과서 70쪽 + 확장 1 ラーメンと うどんと どちらが いいですか。 라멘 / 우동 · 좋다 B 2 あかと しろと どちらが いいですか。 빨강 / 하양 · 좋다 B 3 いぬと ねこと どちらが すきですか。 개 / 고양이 · 좋아하다 B 4 なつと ふゆと どちらが すきですか。 여름 / 겨울 · 좋아하다 B 3 どちら와 どれ — 몇 개 중에서 고를까? 두 가지 중에서 세 가지 이상 중에서 묻는 말 どちら (어느 쪽) どれ · なに (어느 것 · 무엇) 대답의 핵심 심화 ＋ 셋 이상 비교 — 〜の なかで 〜が いちばん A くだものの なかで なにが いちばん すきですか。 과일 중 무엇을 가장 좋아해요? B いちごが いちばん すきです。 딸기를 가장 좋아합니다. (ほう ×) 1 스포츠 중에서 무엇이 가장 좋아? B 이런 대답도! どちらも いいです (둘 다 좋다) · どちらでも いいです (어느 쪽이든 상관없다) 주의 '~을 좋아하다'는 〜が すきです (を ×) 4과 수업 활동지 · 2차시 6"},{"t":"2차시 · 듣고 말하기 2 (교과서 71쪽) — 형용사의 과거 정중형 — 〜かったです · 〜でした","x":"日本語 4과 ありがとう 듣고 말하기 2 ③ 2차시 · 듣고 말하기 2 (교과서 71쪽) 형용사의 과거 정중형 — 〜かったです · 〜でした 과거 정중형 い형용사 〜い → 〜かったです な형용사 〜です → 〜でした ★ いい → よかったです 1 い형용사의 과거 — 〜かったです 교과서 71쪽 1 すしは おいしいです。 → 맛있었습니다. 2 おばけは こわいです。 → 무서웠습니다. 3 おんせんは いいです。 → 좋았습니다. ★ 4 えいがは おもしろいです。 → 재미있었습니다. 2 な형용사의 과거 — 〜でした 교과서 71쪽 げんき 1 元気です。 → 건강했습니다. 2 しごとは たいへんです。 → 힘들었습니다. 3 まちは にぎやかです。 → 북적였습니다. 4 こうえんは きれいです。 → 깨끗했습니다. ★ 3 활용표로 한눈에 정리하기 과거 반말: 〜かった / 〜だった · 과거 부정: 〜くなかったです / 〜じゃなかったです 기본형 현재 정중형 과거 정중형 과거 반말 과거 부정 (심화) おいしい おいしいです いい ★ いいです しずかだ しずかです ゆうめいだ ★ ゆうめいです 심화 ＋ 함정 두 가지 — 왜 그럴까? ① いい는 예외 원래 よい에서 온 말 → 활용할 때는 よ로: よかった · よくない いかったです × ② い로 끝나도 な형용사 きれい · ゆうめい · きらい → きれいでした きれかったです × 확인법 명사 앞에서 な가 붙으면 な형용사: きれいな へや · ゆうめいな おかし 4과 수업 활동지 · 2차시 7"},{"t":"3차시 · 읽고 이해하기 (교과서 72~73쪽) — 소미에게 줄 선물 — 대화문 읽기","x":"日本語 4과 ありがとう 읽고 이해하기 3차시 · 읽고 이해하기 (교과서 72~73쪽) 소미에게 줄 선물 — 대화문 읽기 1 · 생일 축하 편지 2 · 과자 가게 3 · 비교하기 4 · 가격·구매 5 · 감사 편지 おめでとう！ いらっしゃいませ。 どちらが いい？ ひとつ ください。 うれしかった！ 1 대화문을 읽고 뜻을 써 봅시다 리코와 하루토는 소미에게 줄 선물을 삽니다 · 교과서 72~73쪽 1 りこちゃんへ 元気ですか。 たんじょうび おめでとう！ ソミより 2 わあ、うれしい！ 3 いらっしゃいませ。 4 どんな おかしが いいかな……。 5 せんぱいは いちごと まっちゃと どちらが いいですか。 6 うーん、ぼくは いちごの ほうが いいかな。 7 そうですね。 8 あのう、すみません。これ いくらですか。 9 600円です。 10 ひとつ ください。 11 はい。 12 たんじょうびの プレゼント、ありがとう！ とても うれしかったです。 にほん ゆうめい これは 日本の 有名な おかしです。 りこより 2 내용 확인 일본어로 답하기 1 생일 축하 표현을 찾아 쓰면? 2 리코가 소미에게 준 선물과 가격은? 4과 수업 활동지 · 3차시 8"},{"t":"3차시 · 읽고 이해하기 (교과서 72~73쪽) — 편지 쓰기 · 종조사 · 쇼핑 3단계","x":"日本語 4과 ありがとう 읽고 이해하기 · 핵심 표현 3차시 · 읽고 이해하기 (교과서 72~73쪽) 편지 쓰기 · 종조사 · 쇼핑 3단계 1 친구에게 생일 축하 편지 쓰기 へ · より + おめでとう + 과거형 문장 하나 · 교과서 72쪽 ① へ ← 받는 사람 + へ (발음 [e]) より ← 보내는 사람 + より × (받는 사람)に, (보내는 사람)から라고 쓰지 않기 ○ へ·より 없이 이름만 써도 OK × 친하지 않은 상대·비즈니스 메일엔 안 씀 × 자기 이름엔 호칭 금지: ソミさんより 호칭 〜さん 누구에게나 · 〜ちゃん 친한 친구·아이 · 〜くん 남자 친구·후배 2 말끝에 붙어 기분을 나타내는 종조사 교과서 73쪽 보충 설명 〜かな 〜ね 〜よ ＋α 혼잣말로 망설임 · 단정을 피해 부드럽게 동의·확인 (상대도 아는 것) 새로운 정보 전달 (상대가 모르는 것) 1 この ケーキ、おいしいです 。 (함께 공감) 2 いちごが いいか ……。 (혼잣말) 3 손님이 물건을 살 때 · 3단계 [물건]を [개수] ください ① · 말 걸기 ② · 가격 묻기 ③ · 주문하기 あのう、すみません。 これ いくらですか。 ひとつ ください。 점원의 말 いらっしゃいませ = 어서 오세요 (いらっしゃる '오시다'의 명령형 · 줄여서 いらっしゃい) 심화 ＋ 편지·메시지에 자주 쓰는 말 — 위 편지에 하나 넣어 보세요 お元気ですか いつも ありがとう また あそぼうね これからも よろしく 잘 지내세요? (おげんき) 항상 고마워 또 놀자 앞으로도 잘 부탁해 세로쓰기 편지 일본의 전통적인 편지는 세로로 쓰고, 오른쪽 위에서 아래로 읽어 나간다. 심화 ＋ 창가의 인형 「てるてる坊主(ぼうず)」 날씨가 맑기를 바라며 창가나 처마에 매다는 인형 · 장마철(6~7월)이나 소풍·운동회 전날에 照る(てる) = 해가 비치다 · 비를 바랄 때는 거꾸로 매단다 → さかさ坊主 동요: てるてる坊主 てる坊主 あした 天気(てんき)に しておくれ 내일 날씨 맑게 해 줘 4과 수업 활동지 · 3차시 9"},{"t":"4차시 · 쓰고 확인하기 (교과서 74쪽) — 쓰고 확인하기 — 개수 · 가격 · 과거형 · 한자","x":"日本語 4과 ありがとう 쓰고 확인하기 4차시 · 쓰고 확인하기 (교과서 74쪽) 쓰고 확인하기 — 개수 · 가격 · 과거형 · 한자 1 개수 · 가격 쓰기 교과서 74쪽 ❶ 1 りんごを ください。 사과 2개 2 コーヒーは 円です。 400엔 3 みかんを ください。 귤 8개 4 ケーキは 円です。 650엔 2 과거 정중형으로 바꿔 쓰기 교과서 74쪽 ❷ + 연습 1 すしは おいしいです。 → すしは 。 맛있었다 2 まちは にぎやかです。 → まちは 。 북적였다 3 てんきは いいです。 → てんきは 。 좋았다 4 テストは かんたんです。 → テストは 。 간단했다 3 한자로 써 봅시다 교과서 74쪽 ❸ 日本 · 元気 + 더 알아보기 日本 にほん 일본 日曜日 · 本 元気 げんき(だ) 건강하다 天気 てんき 円 えん 엔(화폐 단위) 600円 天気 てんき 날씨 天気が いい 有名 ゆうめい(だ) 유명하다 有名な おかし 주의! 気는 한국식 氣(안쪽 米)가 아니라 일본식 気(안쪽 メ)로! 음독: 한자의 중국식 소리(にち·ほん) / 훈독: 일본 고유어 읽기(ひ·もと) 심화 ＋ 「日本」 にほん? にっぽん? — 합성어에서 자주 쓰는 쪽에 ○ 日本人 （ ほ ／ っぽ ） 日本語 （ ほ ／ っぽ ） 日本代表 （ ほ ／ っぽ ） 日本一 （ ほ ／ っぽ ） 日本列島 （ ほ ／ っぽ ） 日本大使館 （ ほ ／ っぽ ） 의미 차이는 없다! 도쿄의 日本橋는 にほんばし, 오사카의 日本橋는 にっぽんばし · 응원 구호 「ニッポン！」 4과 수업 활동지 · 4차시 10"},{"t":"4차시 · 일본인 이모저모 (교과서 75쪽) — 「すみません」과 「〜ございます」 · 경어","x":"日本語 4과 ありがとう 일본인 이모저모 4차시 · 일본인 이모저모 (교과서 75쪽) 「すみません」과 「〜ございます」 · 경어 1 「すみません」의 세 가지 뜻 상황을 떠올리며 우리말로 · 교과서 75쪽 1 실수로 부딪혔을 때 2 식당에서 점원을 부를 때 3 문을 잡아 줬을 때 すみません。 すみません。 すみません。 뜻 뜻 뜻 세 가지 뜻의 공통점은? 어원 済(す)む(해결되다·끝나다) + ません → '남에게 면목이 서지 않아 마음이 편치 않다' 말투 회화에선 すいません도 쓰지만, 정중한 사과는 すみません · 더 정중히 申(もう)し訳(わけ)ありません 2 붙이면 정중해지는 「〜ございます」 ★ 마지막 줄은 함정! · 교과서 75쪽 우리말 친구 · 가족에게 선생님 · 윗사람에게 안녕 (아침) おはよう 축하해 おめでとう 고마워 ありがとう 안녕 (낮) こんにちは +α ありがとう ございました = 이미 끝난 일에 감사 (수업이 끝났을 때 · 가게를 나올 때) 3 すみません? ありがとう? — 어울리는 말 고르기 す = すみません / あ = ありがとう 1 길을 알려 준 사람에게 （す／あ／둘다） 2 내 발을 밟은 사람이 나에게 （す／あ／둘다） 3 생일 선물을 받았을 때 （す／あ／둘다） 4 점원이 물건을 찾아 줬을 때 （す／あ／둘다） '둘 다'인 상황에서 일본 사람이 すみません을 자주 쓰는 이유는? 심화 ＋ 일본어 경어의 세 가지 — 분류해 보기 ⓐ 존경어 ⓑ 겸양어 ⓒ 정중어 상대방을 높이는 말 자신을 낮추는 말 말 자체를 정중하게 ≈ 드시다 · 계시다 ≈ 저 · 여쭙다 ≈ ~습니다 · ~요 いらっしゃる （ ） わたくし （ ） です （ ） めしあがる （ ） うかがう （ ） ございます （ ） 힌트 いらっしゃる 오시다·계시다 · めしあがる 드시다 · わたくし 저 · うかがう 여쭙다·찾아뵙다 4과 수업 활동지 · 4차시 11"},{"t":"5차시 · 일본문화 이모저모 (교과서 76~77쪽) — 일본의 선물 문화와 화폐","x":"日本語 4과 ありがとう 일본문화 이모저모 ① 5차시 · 일본문화 이모저모 (교과서 76~77쪽) 일본의 선물 문화와 화폐 1 おみやげ? プレゼント? — 구별하기 교과서 76쪽 · み = おみやげ / プ = プレゼント お土産 おみやげ プレゼント 여행·출장에서 사 오는 그 지역의 특산품·과자 생일·기념일 등 특별한 날을 위한 선물 친구 생일에 주는 선물 （み／プ） 교토 여행에서 사 온 八つ橋 （み／プ） 홋카이도 출장 후 회사에 돌리는 과자 （み／プ） 크리스마스 선물 （み／プ） 수학여행에서 사 온 열쇠고리 （み／プ） 졸업 축하 꽃다발 （み／プ） 2 일본의 화폐 — 지폐 4종류 · 동전 6종류 '어떤 사람?' 칸에 알맞은 설명 쓰기 보기 근대 일본 경제의 아버지 · 일본 근대 의학의 아버지 · 여성 교육의 선구자 지폐 앞면 인물 어떤 사람? 뒷면 1,000円 北里柴三郎 富嶽三十六景(파도 그림) 2,000円 (인물 없음) 오키나와 슈리성의 守礼門 源氏物語 그림 5,000円 津田梅子 등나무꽃 10,000円 渋沢栄一 도쿄역 동전 1円 · 5円 · 10円 · 50円 · 100円 · 500円 구멍 뚫린 동전은? → 3 일본 친구에게 한국 おみやげ 소개하기 빈칸을 채워 일본어로 소개해 보세요 これは かんこくの ゆうめいな です。 이것은 한국의 유명한 ___입니다. とても です。 아주 ___합니다. (형용사) どうぞ。 받으세요. 이 선물을 고른 이유 심화 ＋ 2024년 새 지폐의 비밀 20년 만의 개편 위조 방지 강화 · 2004년 이후 처음으로 새 지폐 발행 3D 홀로그램 각도를 바꾸면 인물이 회전하는 것처럼 보인다 누구나 쓰기 쉽게 큰 아라비아 숫자 · 손끝으로 구별할 수 있는 촉각 표시(시각장애인 배려) 우리나라 지폐에 넣고 싶은 인물과 이유는? 4과 수업 활동지 · 5차시 12"},{"t":"5차시 · 일본문화 이모저모 (교과서 77쪽) — 소비세와 결제 방법 · OX 퀴즈 · 탐구","x":"日本語 4과 ありがとう 일본문화 이모저모 ② 5차시 · 일본문화 이모저모 (교과서 77쪽) 소비세와 결제 방법 · OX 퀴즈 · 탐구 1 소비세 계산해 보기 교과서 77쪽 · 기본 10% / 식품 8% 상황 세율 本体価格 税込 가격 (계산) 편의점 도시락 · 포장 8% 500円 같은 도시락 · 가게에서 먹기 10% 500円 모자 10% 1,500円 역사 1989년 3%로 처음 도입 → 현재 10% · 2021년부터 세금 포함 총액 표시 의무화 · 주 2회 이상 발행되는 신문도 8% 2 결제 방법 — 한국과 무엇이 다를까? 現金 げんきん クレジットカード ICカード 현금 · 아직 많이 쓴다 (동전 지갑!) 신용카드 Suica · PASMO (교통·편의점) 한국과 다른 점 3 OX 퀴즈 교과서 77쪽 더 알아보기 + 심화 2문제 Q1 교과서 일본 동전에는 서력이 아닌 일본의 연호가 표시되어 있다. O/X Q2 교과서 일본의 화폐 단위 円은 기호 ¥으로 표시한다. O/X Q3 교과서 일본에서는 결제할 때 소비세 외에 별도로 점원에게 팁을 준다. O/X Q4 심화 일본의 2,000엔 지폐는 지금도 흔하게 쓰인다. O/X Q5 심화 음식을 가게 안에서 먹으면 포장할 때보다 소비세가 더 높다. O/X 심화 ＋ 탐구 — 친구에게 주고 싶은 일본의 지역 특산품 3가지 北海道 白い恋人 京都 八つ橋 広島 もみじ饅頭 長崎 カステラ 東京 東京ばな奈 静岡 うなぎパイ ① ② ③ 고른 이유 4과 수업 활동지 · 5차시 13"},{"t":"복습 1 · 수업 후 스스로 정리 — 4과 한 장 정리 노트 — 빈칸을 채워 완성하세요","x":"日本語 4과 ありがとう 학번 이름 복습 1 · 수업 후 스스로 정리 4과 한 장 정리 노트 — 빈칸을 채워 완성하세요 1 개수 세기 2 숫자 · 가격 3개 4개 300 600 8개 10개 800 3,000 몇 개입니까? 8,000 10,000 1個 6個 얼마입니까? これ 사과를 두 개 주세요. 세금 포함 본체 りんご ください。 4円 3 축하 · 감사 · 비교 4 형용사 과거형 생일 합격 おいしい → 축하합니다 いい → 천만에요 にぎやかだ → Aと Bと いいですか。 きれいだ → Aの いいです。 반말 과거 こわい → 셋 이상: 가장 반말 과거 しずかだ → 5 읽기 · 편지 표현 6 문화 · 경어 ~에게 ~로부터 すみません의 3뜻 사과 · · 어서 오세요 고맙습니다(정중) ~일까(혼잣말) 〜 ございます × 동의·확인 〜 새 정보 〜 여행 기념품 한 개 주세요 1만엔 인물 기뻤습니다 한국식 氣 → (일본식) 헷갈렸던 것 메모 4과 복습지 14"},{"t":"복습 2 · 확인 문제 (1~2차시) — 숫자 · 가격 · 축하 · 비교","x":"日本語 4과 ありがとう 스스로 풀고 정답 쪽에서 채점 복습 2 · 확인 문제 (1~2차시) 숫자 · 가격 · 축하 · 비교 다시 확인하기 1 숫자와 가격을 히라가나로 みかん 6개 ケーキ 9개 300円 1,600円 8,800円 3,500円 10,000円 14,000円 2 틀린 부분을 찾아 바르게 고쳐 쓰세요 ( ) 안이 나타내려던 뜻이에요 1 りんごを みつ ください。 (사과를 세 개 주세요.) → 2 この ぼうしは まんえんです。 (이 모자는 만 엔입니다.) → 3 りょこうは いかったです。 (여행은 좋았습니다.) → 4 へやは きれかったです。 (방은 깨끗했습니다.) → 5 どちらが いい？— いちごが いい。 (딸기 쪽이 좋아.) → 3 상황에 맞게 대화 완성하기 1 선생님께 대학 합격을 축하드리고, 선생님이 감사 인사를 한다. A B 2 친구가 콜라와 커피 중 어느 쪽이 좋은지 묻는다. 내 취향으로 답하자. A コーラと コーヒーと どちらが いい？ B 3 가게에서 점원을 불러 이 모자가 얼마인지 묻고, 점원이 1,500엔이라고 답한다. A B 4 친구 생일 선물로 과자와 꽃 중 어느 쪽이 좋을지 묻고 답한다. A B 4과 복습지 15"},{"t":"복습 3 · 확인 문제 (2~5차시) — 과거형 · 편지 · 문화","x":"日本語 4과 ありがとう 스스로 풀고 정답 쪽에서 채점 복습 3 · 확인 문제 (2~5차시) · 쓰기 과거형 · 편지 · 문화 다시 확인하기 1 형용사 과거 정중형으로 바꾸기 빨간 글씨가 바꿀 형태예요 1 えいがは おもしろい 과거 정중 2 こうえんは しずかだ 과거 정중 3 てんきは いい 과거 정중 4 しごとは たいへんだ 과거 정중 5 テストは むずかしい 과거 정중 6 あの みせは ゆうめいだ 과거 정중 2 소미의 답장 완성하기 へ · より · ございます · 과거형 へ (받는 사람: 리코) プレゼント、 ！ (정중하게 고맙습니다) とても です。 (기뻤다) (보내는 사람: 소미) 3 문화 퀴즈 — 짧게 답하기 1 점원을 부를 때 すみません의 뜻 2 こんにちは에 ございます를? 3 여행지 기념품을 일본어로 4 세금 포함 가격 표시는? 5 날씨가 맑기를 바라는 인형 6 5,000엔 지폐의 인물 4 나의 지난 주말 일기 — 형용사 과거형으로 세 문장 예) どようびは とても たのしかったです。 ① ② ③ 5 스스로 점검하기 ○ 자신 있음 · △ 조금 헷갈림 · × 다시 복습 ひとつ~とお와 〜個를 안다 ○ △ × 300·600·800·3000·8000·10000 ○ △ × いくらですか로 가격을 묻는다 ○ △ × おめでとう·ありがとう + ございます ○ △ × どちらが / 〜の ほうが / いちばん ○ △ × 〜かったです · 〜でした · よかった ○ △ × 4과 복습지 16"},{"t":"4과 정답 및 해설 (1/2)","x":"日本語 4과 ありがとう (예)는 예시 답안 정답 · 채점 후 틀린 문제는 해당 쪽으로 돌아가 다시 확인! 4과 정답 및 해설 (1/2) 1쪽 · 생각 열기 4쪽 · 가격 6쪽 · 비교 ① 축하해 (생일 등을 축하할 때) ② 고마워 ① A すみません。はしは いくらですか。 (예) ① ラーメンの ほうが いいです。 ③ (선물을 받을 때) B ろっぴゃくえんです。 ねこの ほうが すきです。 일본: 本体価格와 税込, 두 가지 가격 / 세금 ② B はっぴゃくえんです。 ③ B どちら → 〜の ほうが / どれ·なに → 〜が (소비세)을 더한 税込 가격 せんごひゃくえんです。 いちばん (예) 부산 어묵 · 씨앗호떡 さんびゃくごじゅうえん · (예) サッカーが いちばん すき。 '있기 어려운 일 = 드물고 귀한 일'이 일어나 ろっぴゃくはちじゅうえん · 7쪽 · 과거형 감사하다는 뜻 せんはっぴゃくえん · さんぜんさんびゃくえん い: おいしかったです · こわかったです · 2쪽 · 개수 よかったです · おもしろかったです ろくせんはっぴゃくえん · ひとつ ふたつ みっつ よっつ いつつ きゅうせんよんひゃくえん · な: 元気でした · たいへんでした · むっつ ななつ やっつ ここのつ とお いちまんにせんえん にぎやかでした · きれいでした 1個 いっこ · 6個 ろっこ · 8個 はっこ STEP2 これ、いくらですか。 STEP4 표: おいしかったです·おいしかった· (はちこ) · 10個 じゅっこ(じっこ) · 11個 これを ふたつ ください。 STEP5 おいしくなかったです / よかったです· じゅういっこ · 何個 なんこ ありがとうございます。 よかった·よくなかったです (예) けしごむは ふたつです。 いくつ / いくら しずかでした·しずかだった· 공예품: 招き猫ⓑ お守りⓐ だるまⓓ しずかじゃなかったです / 편의점: はい、おねがいします。 / 手まりⓔ こけしⓒ ゆうめいでした·ゆうめいだった· いいえ、だいじょうぶです。 ゆうめいじゃなかったです 3쪽 · 주문 · 숫자 5쪽 · 축하 · 감사 ① すいかを ふたつ ください。 ② 8쪽 · 대화문 たんじょうび · にゅうがく · ごうかく · りんごを みっつ ください。 ① 리코에게 잘 지내요? 생일 축하해! そつぎょう ③ みかんを いつつ ください。 소미로부터 ② 와, 기뻐! ③ 어서 오세요. おめでとうございます / ④ ケーキを ひとつと コーヒーを ふたつ ④ 어떤 과자가 좋을까……. ⑤ 선배는 딸기와 ありがとうございます / どうも ください。 말차 중에 어느 쪽이 좋아요? ありがとうございます ひゃく にひゃく さんびゃく よんひゃく ⑥ 음, 나는 딸기 쪽이 좋은데. ⑦ 그렇군요. ⑧ ① A にゅうがく おめでとう。 B ごひゃく ろっぴゃく ななひゃく 저기, 실례합니다. 이거 얼마예요? ありがとう。 ② ごうかく おめでとう。 はっぴゃく きゅうひゃく ⑨ 600엔입니다. ⑩ 한 개 주세요. ⑪ 네. ③ A そつぎょう おめでとうございます。 せん にせん さんぜん よんせん ごせん B ありがとう。 ⑫ 생일 선물 고마워! 정말 기뻤어요. 이건 ろくせん ななせん はっせん きゅうせん 일본의 유명한 과자예요. 리코로부터 박: 5 · 4 · 4 · 4 · 5 · 5 いちまん / にまん / よえん 확인: ① たんじょうび おめでとう！ ② 새해 복 많이 받으세요 · 천만에요 · 생일 さんぜんろっぴゃくえん / (일본의 유명한) おかし · 600円 축하해요 · 고마워요 はっせんさんびゃくえん 9쪽 · 편지 · 종조사 せんさんびゃくえん / 종조사: ① ね ② な ろくせんろっぴゃくえん 편지 (예) 〇〇へ / たんじょうび おめでとう！ / きのうは たのしかったです。 / 〇〇より 정답 · 선생님 확인용으로 따로 빼서 배부할 수 있어요 17"},{"t":"4과 정답 및 해설 (2/2)","x":"日本語 4과 ありがとう (예)는 예시 답안 정답 · 채점 후 틀린 문제는 해당 쪽으로 돌아가 다시 확인! 4과 정답 및 해설 (2/2) 10쪽 · 쓰고 확인하기 13쪽 · 소비세 · OX 15쪽 · 확인 문제 ① ふたつ ② よんひゃく ③ やっつ ④ 540円 · 550円 · 1,650円 むっつ · ここのつ · さんびゃくえん · ろっぴゃくごじゅう (예) 일본은 아직 현금을 많이 써서 동전 せんろっぴゃくえん ① おいしかったです ② にぎやかでした 지갑이 필요하다 はっせんはっぴゃくえん · ③ よかったです ④ かんたんでした Q1 O Q2 O Q3 X(팁 문화 없음) Q4 X(거의 さんぜんごひゃくえん · いちまんえん · にほん: 日本人 日本語 日本列島 쓰이지 않음) Q5 O(10% vs 8%) いちまんよんせんえん 日本大使館 / にっぽん: 日本代表 日本一 ① みっつ ② いちまんえん ③ 14쪽 · 정리 노트 よかったです ④ きれいでした ⑤ 11쪽 · 이모저모 ① みっつ よっつ / やっつ とお / いちごの ほうが いい。 ① 미안합니다 ② 여기요(저기요) ③ いくつですか / いっこ ろっこ / を ふたつ ① A ごうかく おめでとうございます。 B 감사합니다 ② さんびゃく ろっぴゃく / はっぴゃく ありがとう。 공통점: 상대에게 폐를 끼쳐 미안한 마음 さんぜん / はっせん いちまん / ② (예) コーヒーの ほうが いい。 おはようございます / いくらですか / 税込 本体価格 / よえん ③ A すみません。この ぼうしは おめでとうございます / ③ たんじょうび ごうかく / いくらですか。 B ありがとうございます / こんにちは おめでとうございます / せんごひゃくえんです。 (ございます ×) どういたしまして / どちらが / ほうが / ④ (예) A おかしと はなと どちらが いい？ 고르기: ① あ ② す ③ あ ④ 둘 다 いちばん B はなの ほうが いい。 (すみません이 더 자연스러움) ④ おいしかったです / よかったです / 이유: 상대에게 수고를 끼쳐 미안한 마음까지 にぎやかでした / きれいでした / 16쪽 · 과거형 · 편지 · 문화 함께 전하기 때문 こわかった / しずかだった ① おもしろかったです ② しずかでした 경어: いらっしゃるⓐ わたくしⓑ ですⓒ ⑤ へ より / いらっしゃいませ / かな / ね ③ よかったです ④ たいへんでした ⑤ めしあがるⓐ うかがうⓑ ございますⓒ よ / ひとつ ください / うれしかったです むずかしかったです ⑥ ゆうめいでした ⑥ 부를 때 · 감사 / ありがとうございます / りこちゃんへ / ありがとうございます / 12쪽 · 선물 · 화폐 こんにちは / おみやげ / 渋沢栄一 / 気 うれしかった / ソミより み: 八つ橋 · 홋카이도 과자 · 열쇠고리 / プ: ① 여기요(저기요) ② 붙이지 않는다 ③ 생일 · 크리스마스 · 꽃다발 おみやげ ④ 税込 ⑤ てるてる坊主 ⑥ 北里: 일본 근대 의학의 아버지 / 津田: 여성 津田梅子 교육의 선구자 / 渋沢: 근대 일본 경제의 일기 (예) にちようびは とても 아버지 いそがしかったです。 구멍 동전: 5円 · 50円 (예) これは かんこくの ゆうめいな のりです。とても おいしいです。 심화 ＋ 4과 핵심 단어장 일본어를 가리고 뜻만 보고 말해 보세요 ひとつ 한개 いくつ 몇개 いくら 얼마 〜円 えん ~엔 ください 주세요 すみません 저기요·실례합니다 ひゃく 100 せん 1,000 いちまん 10,000 たんじょうび 생일 にゅうがく 입학 ごうかく 합격 そつぎょう 졸업 おめでとう 축하해 ありがとう 고마워 どちら 어느 쪽 ほう 쪽, 편 いちばん 가장 うれしい 기쁘다 こわい 무섭다 たいへんだ 힘들다 にぎやかだ 북적이다 元気だ げんきだ 건강하다 おかし 과자 せんぱい 선배 プレゼント 선물 有名だ ゆうめいだ 유명하다 おみやげ 기념품 いらっしゃいませ 어서 오세요 どういたしまして 천만에요 정답 · 선생님 확인용으로 따로 빼서 배부할 수 있어요 18"}]},"5":{"name":"5과 いただきます","ans":[15,16],"pages":[{"t":"생각 열기 (교과서 83쪽) — いただきます — 일본의 식탁을 들여다보자","x":"日本語 5과 いただきます 학번 이름 생각 열기 (교과서 83쪽) いただきます — 일본의 식탁을 들여다보자 5과 학습 목표 차시가 끝날 때마다 할 수 있게 된 목표의 □에 체크하세요. 1차시 위치·존재·장소 표현을 말할 수 있다 1차시 「何に しますか」로 고르고 답할 수 있다 2차시 형용사 연결형·부정 정중형을 말할 수 있다 3차시 식당 대화문을 읽고 이해할 수 있다 4차시 위치·형용사·한자를 쓸 수 있다 5차시 일본의 식사 예절과 음식 문화를 안다 1 잘 듣고, 어떤 상황에서 하는 말인지 생각해 봅시다 교과서 83쪽 なに 1 トイレは どこですか。 2 何に しますか。 뜻 뜻 상황 상황 2 한국과 일본의 상차림, 무엇이 다를까? 교과서 83쪽 사진을 보고 일본 칸을 채워 보세요 살펴볼 점 한국 사진 ① 일본 사진 ② 숟가락 숟가락 + 젓가락을 함께 쓴다 반찬 담는 법 여러 반찬을 함께 나눠 먹는다 젓가락 놓는 방향 오른쪽에 세로로 3 일본의 기본 상차림 「一汁三菜」 교과서 133쪽 보충 설명 一 汁 三 菜 副菜 副菜 ③ いち じゅう さん さい ① つけもの ② 한 글자씩 뜻을 써 보세요. 一汁三菜(いちじゅうさんさい) 반찬 3 = 主菜(しゅさい, 메인) 1 + 副菜(ふくさい) 2 ▲ 앉는 사람 쪽 · 젓가락은 앞쪽에 가로로 여기에 漬物(つけもの, 절임 채소)를 곁들인다. ① ② ③ 보기: ごはん · みそしる · 主菜 심화 ＋ 海鮮丼(かいせんどん) 속 재료 이름을 우리말로 マグロ ブリ エビ イカ タコ ホタテ イクラ たまごやき 보기 참치 · 방어 · 새우 · 오징어 · 문어 · 가리비 · 연어알 · 계란말이 해산물·외래어는 가타카나로 쓰는 경우가 많다! 5과 수업 활동지 · 생각 열기 1"},{"t":"1차시 · 듣고 말하기 1 (교과서 84쪽) — 위치를 나타내는 말 — 上・下・中・となり …","x":"日本語 5과 いただきます 듣고 말하기 1 ① 1차시 · 듣고 말하기 1 (교과서 84쪽) 위치를 나타내는 말 — 上・下・中・となり … 1 위치를 나타내는 말 — 읽는 법을 써 봅시다 교과서 84쪽 · 左·右는 바라보는 사람 기준 上 下 中 前 後ろ 左 右 위 아래 안·가운데 앞 뒤 왼쪽 오른쪽 2 '옆'도 세 가지! となり · よこ · そば 알맞은 말을 （ ）에 써 보세요 となり 같은 종류끼리 나란히 よこ 좌우 · 수평 방향 そば 근처 · 방향 상관없음 사람↔사람, 건물↔건물처럼 기준의 왼쪽·오른쪽 옆 앞뒤좌우 가까운 곳 모두 같은 성질의 것이 바로 옆 (종류는 상관없음) 가장 넓은 범위의 '옆' たなか 1 田中さんの （ ） に せんせいが います。 두 사람이 나란히 앉아 있다 2 はこの （ ） に ボールが あります。 상자 바로 오른쪽 옆에 공이 있다 3 えきの （ ） に ホテルが あります。 역 근처 어딘가에 호텔이 있다 3 '~ 위에 ~이 있습니다' 문장 만들기 빈 블록에 알맞은 조사를 쓰고, 문장을 만들어 보세요 いす うえ ほん あります 의자 (의) 위 에 책 이/가 있습니다 1 책상 위에 책이 있습니다. つくえ · ほん 2 의자 아래에 고양이가 있습니다. いす · ねこ 3 학교 앞에 친구가 있습니다. がっこう · ともだち 4 우리 교실에서 찾기 — 내 주변 물건의 위치 말하기 예) かばんは つくえの 下に あります。 ① ② 심화 ＋ 위치를 더 자세하게 말하기 まんなか 近く ちかく 向かい むかい あいだ 外 そと 한가운데 근처 맞은편 사이 밖 AとBの あいだ = A와 B 사이 예) ぎんこうと えきの あいだに カフェが あります。 은행과 역 사이에 카페가 있습니다. 주의! 우리말 '책상 위'에는 '의'가 없지만, 일본어는 꼭 の로 잇는다 → つくえの うえ 5과 수업 활동지 · 1차시 2"},{"t":"1차시 · 듣고 말하기 1 (교과서 84~85쪽) — 있다(あります/います) · 어디? · 무엇으로?","x":"日本語 5과 いただきます 듣고 말하기 1 ② 1차시 · 듣고 말하기 1 (교과서 84~85쪽) 있다(あります/います) · 어디? · 무엇으로? 1 あります? います? — 알맞은 말을 써 봅시다 사물·식물 → あります / 사람·동물 → います いぬ 개 つくえ 책상 さくら 벚나무 さかな 물고기 ともだち 친구 （ ） （ ） （ ） （ ） （ ） くるま 자동차 ケーキ 케이크 せんせい 선생님 はな 꽃 ねこ 고양이 （ ） （ ） （ ） （ ） （ ） 생각해 보기 꽃·나무는 살아 있는데 왜 あります일까? 2 장소를 묻고 답하기 — 지도를 보고 〜は どこですか。 → 〜の 〜に あります / います。 Q1 がっこうは どこですか。 こうえん → 공원 じんじゃ 신사 Q2 こうえんは どこですか。 いぬ → Q3 いぬは どこに いますか。 としょかん がっこう → 도서관 학교 Q4 じんじゃは どこですか。 ▲ 지도를 보는 사람 (아래 = 앞) → 3 고를 때 쓰는 말 — 명사 + に します 메뉴에서 하나 골라 대답을 써 보세요 · 교과서 85쪽 なに メニュー 정중 A 何に しますか。 무엇으로 하겠습니까? ぎゅうどん うどん そば B 소고기덮밥 우동 메밀국수 친구 A 何に する？ 뭐로 할래? ラーメン コーラ コーヒー 라멘 콜라 커피 B 심화 ＋ 일본 식당에서 바로 쓰는 주문 표현 いらっしゃいませ 〜を ください 어서 오세요 (점원이 손님에게) ~을/를 주세요 〜を ひとつ おねがいします おかいけい おねがいします ~ 하나 부탁합니다 계산 부탁합니다 개수 세기 ひとつ 1개 · ふたつ 2개 · みっつ 3개 예) ラーメンを ふたつ ください。 라멘 두 개 주세요. 5과 수업 활동지 · 1차시 3"},{"t":"2차시 · 듣고 말하기 2 (교과서 86쪽) — い형용사 — 〜くて · 〜く ないです","x":"日本語 5과 いただきます 듣고 말하기 2 ① 2차시 · 듣고 말하기 2 (교과서 86쪽) い형용사 — 〜くて · 〜く ないです い형용사 연결형 〜い → 〜くて ~하고, ~해서 부정 정중형 〜い → 〜く ないです = 〜く ありません (더 정중) 1 연결형 〜くて — 두 형용사를 이어 말해 봅시다 교과서 86쪽 やす 보기 安い ＋ おいしい → 安くて おいしいです。 싸고 맛있습니다. おお 1 おもい ＋ 大きい → 무겁고 큽니다. しろ 2 白い ＋ かわいい → 하얗고 귀엽습니다. 3 ひろい ＋ あかるい → 넓고 밝습니다. たか 4 高い ＋ おいしい → 비싸고 맛있습니다. 2 부정 정중형 〜く ないです — '아니요'로 대답하기 교과서 86쪽 1 A この ラーメンは からいですか。 B いいえ、 2 A へやは ひろいですか。 B いいえ、 3 A すしは 高いですか。 +あまり B いいえ、 4 A この カメラは いいですか。 +あまり B いいえ、 3 ★ 예외 「いい」 — 활용할 때는 「よい」로! 그냥 '좋습니다'는 いいです 그대로 OK 활용 いい로 만들면 よい로 만들면 연결형 いくて ( O / X ) 부정 정중형 いく ないです ( O / X ) 복합어 かっこいい 연결형 → 심화 ＋ 정도를 나타내는 말 — 얼마나 매울까? とても からいです すこし からいです あまり からく ないです ぜんぜん からく ないです 매우 맵다 조금 맵다 별로 안 맵다 전혀 안 맵다 あまり · ぜんぜん 뒤에는 반드시 부정이 온다! 〜くて는 '이유'도 된다 → やすくて うれしいです。 싸서 기쁩니다. 5과 수업 활동지 · 2차시 4"},{"t":"2차시 · 듣고 말하기 2 (교과서 87쪽) — な형용사 — 〜で · 〜じゃ ないです","x":"日本語 5과 いただきます 듣고 말하기 2 ② 2차시 · 듣고 말하기 2 (교과서 87쪽) な형용사 — 〜で · 〜じゃ ないです な형용사 연결형 〜だ → 〜で 부정 정중형 〜だ → 〜じゃ ないです = 〜じゃ ありません 1 연결형 〜で — 두 형용사를 이어 말해 봅시다 교과서 87쪽 · 뒤에는 い형용사도 OK 보기 しずかだ ＋ きれいだ → しずかで きれいです。 조용하고 깨끗합니다. 1 しんせつだ ＋ すてきだ → 친절하고 멋집니다. 2 かんたんだ ＋ おいしい → 간단하고 맛있습니다. 3 ゆうめいだ ＋ おいしい → 유명하고 맛있습니다. 2 부정 정중형 〜じゃ ないです — 대화 완성하기 교과서 87쪽 · 가장 격식 있는 부정: 〜では ありません みせ 1 A あの 店は しずかですか。 B いいえ、あまり 2 A えいごは とくいですか。 B いいえ、あまり す 3 A なつは 好きですか。 B いいえ、あまり 3 ★ 함정 주의 — い형용사? な형용사? 끝이 い여도 な형용사인 말이 있다! 알맞은 쪽에 ○ きれい （い／な） おおきい （ い ／ な ） ゆうめい （ い ／ な ） かわいい （ い ／ な ） きらい （い／な） しろい （い／な） とくい （い／な） あかるい （ い ／ な ） 한자로 구별하기 綺麗 · 有名 · 得意처럼 い가 한자 속 → な형용사 高い · 大きい처럼 い가 한자 밖 → い형용사 예외 嫌い 4 형용사 활용표 완성하기 2차시 내용을 한 장에! 활용 やすい いい ★ しずかだ きれいだ ★ 연결형 부정 정중형 더 정중한 부정 심화 ＋ 명사도 〜で로 이어진다 がくせいだ → がくせいで 예) わたしは がくせいで、18さいです。 저는 학생이고 18살입니다. 명사의 부정도 な형용사와 같은 모양 → がくせいじゃ ないです 학생이 아닙니다. 5과 수업 활동지 · 2차시 5"},{"t":"3차시 · 읽고 이해하기 (교과서 88~89쪽) — 식당에서 생긴 일 — 대화문 읽기","x":"日本語 5과 いただきます 읽고 이해하기 3차시 · 읽고 이해하기 (교과서 88~89쪽) 식당에서 생긴 일 — 대화문 읽기 STEP 1 · 도착 · 환영 STEP 2 · 메뉴 고르기 STEP 3 · 식사 STEP 4 · 식사 후 日本へ ようこそ！ これに します。 安くて おいしい！ おなかが いっぱい。 1 대화문을 읽고 뜻을 써 봅시다 일본에서 만난 친구들이 식당에서 음식을 먹습니다 · 교과서 88~89쪽 1 日本へ ようこそ！ 2 ソミちゃん、ジホくん！ 3 いろいろ ありますね。 なに 4 何に しますか。 5 ぼくは これに します。 6 おまたせしました。 7 いただきます。 みせ やす 8 この 店、安くて おいしいですね。 9 うんうん。 10 ジホくん、からいですか。 11 いいえ、ぜんぜん からく ないです。だいじょうぶです。 12 ああ、おなかが いっぱい。 13 あのう、トイレは どこですか。 14 トイレは コンビニの となりに あります。 2 내용 확인 — 일본어로 답하기 1 식사하기 전에 하는 인사말은? 2 화장실은 어디에 있습니까? 심화 ＋ 호칭과 '나'를 나타내는 말 〜ちゃん 주로 여자아이·아주 친한 사이 〜くん 주로 남자에게 붙이는 친근한 호칭 〜さん 가장 기본적인 존칭 ぼく 주로 남성이 쓰는 '나' わたし 남녀 모두 쓰는 '나' 선생님·윗사람 이름 뒤에는 ちゃん·くん을 쓰지 않는다! 5과 수업 활동지 · 3차시 6"},{"t":"3~4차시 · 쓰고 확인하기 (교과서 89~90쪽) — 핵심 표현 정리 · 쓰고 확인하기","x":"日本語 5과 いただきます 쓰고 확인하기 3~4차시 · 쓰고 확인하기 (교과서 89~90쪽) 핵심 표현 정리 · 쓰고 확인하기 1 대화문 속 핵심 표현 — 빈칸 채우기 교과서 89쪽 보충 설명 ようこそ — 환영합니다 おまたせしました — 오래 기다리셨습니다 き 어원: よく + 来た → 잘 왔다 '(제가) 기다리게 했습니다'라는 겸양 표현 더 정중하게: ようこそ 。 점원 → 손님, 비즈니스 상황에서 친구끼리 짧게: ！ (늦게 왔을 때) 어서 오세요 (점원): ぜんぜん ＋ 부정 — 전혀 ~하지 않다 おなかが いっぱい ↔ 배고프다 전혀 맵지 않아요: ぜんぜん 배부르다: おなかが いっぱい(です) 배고프다: おなかが (= ぺこぺこ) 전혀 깨끗하지 않아요: ぜんぜん 2 그림을 보고 위치 · 존재 문장 완성하기 교과서 90쪽 1 こたつの （ ）に みかんが（ ）。 テレビ みかん ●●● 2 テレビの （ ）に ねこが（ ）。 ねこ こたつ 3 빈칸에 알맞은 형용사 활용 쓰기 교과서 90쪽 · ねだん 가격 す ここは わたしが 好きな カフェです。 여기는 내가 좋아하는 카페입니다. ひろ 1 広いです。 조용하고 넓습니다. (しずかだ) ねだんも 2 。 가격도 비싸지 않습니다. (高い) 4 한자로 써 봅시다 교과서 90쪽 何·安 + 더 알아보기 店·高 何 なに · なん 무엇, 몇 何に · 何ですか 安 やす(い) 싸다 安くて おいしい 店 みせ 가게 この 店 高 たか(い) 비싸다 · 높다 高く ないです 반대말 짝꿍 安い(싸다) ↔ 高い(비싸다) · 高い(높다) ↔ 低い(ひくい, 낮다) 5과 수업 활동지 · 3~4차시 7"},{"t":"4차시 · 일본인 이모저모 (교과서 91쪽) — 일본인의 식사 예절 — 인사와 젓가락","x":"日本語 5과 いただきます 일본인 이모저모 4차시 · 일본인 이모저모 (교과서 91쪽) 일본인의 식사 예절 — 인사와 젓가락 1 식사 전 · 식사 후 인사 두 손을 모으고(合掌 がっしょう) 말하는 경우가 많다 · 교과서 91쪽 いただきます 잘 먹겠습니다 ごちそうさまでした 잘 먹었습니다 いただく = '받다'의 겸손한 말. 누구에게 감사하는 걸까? ご馳走(ちそう) = 이리저리 뛰어다니며 준비함. 그 뜻은? 줄여서 「ごちそうさま」, 낮춰서 「ごちそうさん」 · 식당을 나설 때 점원에게도 인사한다. 2 먹는 방법도 달라요 — 일본 칸 채우기 교과서 91쪽 사진 구분 한국 일본 밥그릇 · 국그릇 상에 놓은 채로 먹는다 국 먹기 숟가락으로 떠먹는다 젓가락 놓기 오른쪽에 세로로 심화 일본에서는 그릇을 상에 둔 채 고개를 숙여 먹는 것(犬食い, いぬぐい)을 예의 없다고 여긴다. 3 삼가야 할 젓가락 사용법, 嫌い箸(きらいばし) 알맞은 설명의 기호를 （ ）에 쓰세요 拾い箸 （ ） 立て箸 （ ） 渡し箸 （ ） 刺し箸 （ ） ひろいばし たてばし わたしばし さしばし 寄せ箸 （ ） 迷い箸 （ ） なめ箸 （ ） 指し箸 （ ） よせばし まよいばし なめばし さしばし ⓐ 젓가락끼리 음식을 주고받기 ⓑ 밥에 젓가락을 수직으로 꽂기 ⓒ 식사 도중 젓가락을 그릇 위에 걸쳐 놓기 ⓓ 젓가락으로 음식을 찔러 먹기 ⓔ 젓가락으로 그릇을 끌어당기기 ⓕ 무엇을 먹을지 젓가락을 이리저리 ⓖ 젓가락을 혀로 핥기 ⓗ 젓가락으로 사람을 가리키기 심화 ＋ 왜 금기일까? — 젓가락에 담긴 이야기 拾い箸 · 立て箸 장례 의식(화장 후 유골을 옮김 · 고인에게 공양)을 떠올리게 해서 가장 금기시된다. 渡し箸 '잘 먹었습니다(식사 끝)'라는 뜻이라 도중엔 실례 → 箸置き(はしおき, 젓가락 받침)에 내려놓자. 헷갈림 주의! 刺し箸 · 指し箸는 둘 다 さしばし → 한자로 구별: 刺す 찌르다 / 指す 가리키다 심화 ＋ 식사 자리에서 바로 쓰는 일본어 おかわり おはし おしぼり 取り皿 とりざら おいしかった 한 그릇 더 젓가락 물수건 앞접시 맛있었다 예) ごはんの おかわり、おねがいします。 밥 한 그릇 더 부탁합니다. とても おいしかったです。 아주 맛있었습니다. 5과 수업 활동지 · 4차시 8"},{"t":"5차시 · 일본문화 이모저모 (교과서 92~93쪽) — 일본의 음식 문화 ① — 면 · 덮밥","x":"日本語 5과 いただきます 일본문화 이모저모 ① · 읽기 자료 5차시 · 일본문화 이모저모 (교과서 92~93쪽) 일본의 음식 문화 ① — 면 · 덮밥 麺類 丼もの 鍋料理 寿司 弁当 めんるい · 면류 どんぶりもの · 덮밥류 なべりょうり · 전골류 すし · 초밥류 べんとう · 도시락 1 면류 — 면의 재료로 구별하기 교과서 92쪽 면 요리 면의 재료 특징 そば 소바 메밀가루 차갑게 소스(つゆ)에 찍어 먹기도 · 年越しそば うどん 우동 밀가루 굵고 쫄깃한 면 · 가다랑어 맛국물(だし)이 기본 ラーメン 라멘 밀가루 + 간수(かんすい) 중국 면 요리에서 발전 · 간수 덕분에 노랗고 탱탱 年越しそば(としこしそば) 12월 31일 밤, 가늘고 길게 오래 살기를 빌며 먹는다. すする 면을 후루룩 소리 내어 먹어도 실례가 아니다! 2 덮밥류 — 이름 속에 숨은 뜻 丼(どんぶり) = 덮밥 · 덮밥 그릇 牛丼 ぎゅうどん · 규동 天丼 てんどん · 텐동 牛(ぎゅう) =소고기· 간장 양념 소고기 + 양파 天 = 天ぷら(てんぷら) =튀김· 새우·채소 튀김 カツ丼 カツどん · 가쓰동 親子丼 おやこどん · 오야코동 カツ = 勝つ(かつ)이기다→시험 합격기원 음식 親(부모) =닭· 子(자식) =달걀→ 부모와 자식 먹는 방법 비빔밥은 숟가락으로 비벼 먹지만, 돈부리는 비비지 않고 그릇을 들고 젓가락으로 떠서 먹는다 보너스 他人丼(たにんどん): 닭 대신 소·돼지고기 + 달걀 → 서로 '남남(他人)'이라서! 3 우리나라에도 비슷한 음식이 있을까? 공통점과 차이점 비교 일본 음식 비슷한 한국 음식 다른 점 うどん 칼국수 우동은 굵고 둥근 면 + 가다랑어 국물 · 칼국수는 납작한 면 おでん 어묵탕 おでん은 어묵뿐 아니라 무·달걀·곤약·유부 등을 오래 졸인 요리 전체 すき焼き 불고기 전골 스키야키는 달고 짠 간장 양념에 끓여 날달걀을 풀어 찍어 먹는다 심화 ＋ 돈부리 이야기 & 일본어로 주문하기 유래 에도 시대 상인 문화 발달 → 빠르고 간편한 식사 선호 → 돈부리 문화 정착 どんぶり라는 말은 물에 무언가 떨어지는 소리(どぶん, 퐁당)에서 왔다는 설이 있다. (정설은 없음) 점원 いらっしゃいませ。何に しますか。 어서 오세요. 무엇으로 하시겠어요? 손님 ぎゅうどんに します。/ カツどんを ひとつ ください。 점원 はい、しょうしょう おまちください。 네, 잠시만 기다려 주세요. 5과 수업 활동지 · 5차시 9"},{"t":"5차시 · 일본문화 이모저모 (교과서 92~93쪽) — 일본의 음식 문화 ② — 전골 · 초밥 · 도시락","x":"日本語 5과 いただきます 일본문화 이모저모 ② · 읽기 자료 5차시 · 일본문화 이모저모 (교과서 92~93쪽) 일본의 음식 문화 ② — 전골 · 초밥 · 도시락 1 전골류 鍋料理 — 무엇이 다를까? 여럿이 냄비에 끓이며 함께 먹는 요리 しゃぶしゃぶ すき焼き おでん しゃぶしゃぶ · 샤부샤부 すきやき · 스키야키 おでん · 오뎅 얇은 고기 + 채소, 소스에 찍어 먹기 간장 + 설탕, 고기·파·두부를 자작하게 어묵·두부·무·달걀·곤약을 국물에 이름: 고기를 흔드는 소리 날달걀을 풀어 찍어 먹는다 한국어 오뎅 = 어묵 / おでん = 요리 2 초밥류 寿司 — 이름은 만드는 방법에서! すし飯(식초로 간한 밥) + ネタ(재료) 握り寿司 ちらし寿司 手巻き寿司 にぎりずし · 니기리즈시 ちらしずし · 지라시즈시 てまきずし · 데마키즈시 손으로 뭉친 밥 위에 재료 그릇 속 밥 위에 재료를 김에 밥·재료를 원뿔형으로 握る(にぎる) = 쥐다 散らす(ちらす) = 흩뿌리다 手(て) 손 + 巻く(まく) = 말다 일본어 TIP 두 말이 합쳐지면 뒤 말의 첫소리가 탁음으로 바뀐다 — 連濁(れんだく) にぎり＋すし → にぎりずし て＋かみ → てがみ 편지 はな＋ひ→ はなび불꽃놀이 ほん＋たな → ほんだな 책장 3 일본의 다양한 도시락 弁当 '벤또'는 일본어에서 온 말 → 바른 우리말은 '도시락' 幕の内弁当 キャラ弁 駅弁 まくのうちべんとう · 마쿠노우치 キャラべん · 캬라벤 えきべん · 에키벤 흰밥 + 달걀말이·어묵·생선구이 캐릭터·동물 모양으로 꾸민 도시락 역에서 파는 지역 특산물 도시락 가부키 공연의 막간에 먹던 도시락(설) キャラクター + 弁当의 줄임말 駅(えき, 역) + 弁当 외래어 줄임말 スマートフォン → スマホ · コンビニエンスストア → コンビニ · エアコンディショナー → エアコン 4 맛과 식감을 일본어로 — 맛 형용사 & 오노마토페 음식 리뷰·먹방에서 매일 들리는 말 あまい からい しょっぱい すっぱい にがい うまい 달다 맵다 짜다 시다 쓰다 맛있다(남성적) もちもち 쫄깃쫄깃 ふわふわ 폭신폭신 さくさく 바삭바삭 とろとろ 사르르 ぷりぷり 탱글탱글 もち · うどん パンケーキ 天ぷら · クッキー チーズ · 角煮 えび · ゼリー 예) この うどんは もちもちで おいしいです。 · 天ぷらが さくさくして おいしい！ 심화 ＋ ご当地グルメ — 지역마다 대표 음식이 있다 札幌 さっぽろ みそラーメン · ジンギスカン 名古屋 なごや みそカツ · ひつまぶし(장어 덮밥) 大阪 おおさか たこやき · おこのみやき 広島 ひろしま ひろしまふう おこのみやき 福岡 ふくおか とんこつラーメン · めんたいこ 沖縄 おきなわ ゴーヤーチャンプルー(여주 볶음) ご当地(ごとうち) = 그 지역 · 名物(めいぶつ) = 명물 → 에키벤도 그 지역의 名物로 만든 ご当地 弁当! 5과 수업 활동지 · 5차시 10"},{"t":"5차시 · 확인 학습 · 탐구 활동 (교과서 93쪽) — OX 퀴즈 & 라면 vs ラーメン","x":"日本語 5과 いただきます 더 알아보기 · 읽기 자료 5차시 · 확인 학습 · 탐구 활동 (교과서 93쪽) OX 퀴즈 & 라면 vs ラーメン 1 OX 퀴즈 — 정답과 해설 교과서 93쪽 더 알아보기 + 심화 3문제 Q1 교과서 일본의 식당에서는 무료로 추가 반찬이 제공된다. X → 반찬은 보통 메뉴에 포함된 만큼만, 더 먹으려면 따로 주문(유료) Q2 교과서 세계 최초의 인스턴트 라면은 일본에서 만들어졌다. O → 1958년 닛신(日清)의 チキンラーメン — 안도 모모후쿠 개발 Q3 교과서 일본에서 면 요리를 가위로 잘라 먹는 것은 식사 예절에 어긋난다. O → 면은 길게 이어 먹는 것 · 식탁에서 가위를 쓰는 문화가 없다 Q4 심화 돈부리(덮밥)는 숟가락으로 잘 비벼 먹는다. X → 비비지 않고, 그릇을 들고 젓가락으로 떠서 먹는다 Q5 심화 일본에서는 면을 소리 내어 먹으면 큰 실례가 된다. X → すする — 향을 함께 즐기는 방법이라 실례가 아니다 Q6 심화 일본의 おでん은 어묵 꼬치 하나를 가리키는 말이다. X → 어묵·무·달걀·곤약 등을 졸인 요리 전체를 가리킨다 2 한국의 라면 vs 일본의 ラーメン 같은 이름, 다른 음식 구분 한국 · 라면 일본 · ラーメン 면 증기로 익혀 기름에 튀겨 말린 유탕면 튀기지 않은 생면 · 굵기와 모양이 가게마다 다양 국물 분말 스프로 맛을 낸다 돼지뼈·닭뼈·해산물을 오래 우린 육수 + 다레(양념) 고명 파·달걀 등 취향대로 チャーシュー · 半熟卵 · メンマ · のり · ねぎ 성격 집에서 간편하게 끓이는 인스턴트 전문점에서 사 먹는 '요리' · 줄 서는 맛집 문화 3 일본의 4대 라멘 — 국물 맛으로 구별 맛(味)을 정하는 다레(タレ)에 따라 醤油ラーメン 味噌ラーメン 塩ラーメン 豚骨ラーメン しょうゆ · 간장 · 도쿄 みそ · 된장 · 삿포로 しお · 소금 · 하코다테 とんこつ · 돼지뼈 · 후쿠오카 예) わたしは とんこつラーメンが たべたいです。 나는 돈코쓰 라멘을 먹고 싶습니다. 심화 ＋ 라멘 가게에서 쓰는 일본어 券売機(けんばいき) 식권 자판기에서 먼저 표를 산다 替え玉(かえだま) 국물은 두고 면만 추가 麺の かたさ かため 꼬들 · ふつう 보통 · やわらかめ 퍼진 大盛り(おおもり) 곱빼기 · トッピング 고명 추가 손님 めんは かためで おねがいします。 면은 꼬들하게 부탁합니다. 5과 수업 활동지 · 5차시 11"},{"t":"복습 1 · 수업 후 스스로 정리 — 5과 한 장 정리 노트 — 빈칸을 채워 완성하세요","x":"日本語 5과 いただきます 학번 이름 복습 1 · 수업 후 스스로 정리 5과 한 장 정리 노트 — 빈칸을 채워 완성하세요 1 위치 · 존재 2 장소 · 선택 上 下 中 도서관은 어디입니까? 前 後ろ 옆(같은 종류) としょかんは 。 사물·식물 사람·동물 ~의 ~에 있습니다 〜の 〜に つくえ うえ ほん あります。 무엇으로 하겠습니까? 꽃·나무는 를 쓴다 しますか。 가장 넓은 '옆' 저는 우동으로 하겠습니다. うどん 。 3 い형용사 4 な형용사 やすい → 싸고 しずかだ → 조용하고 からい → 맵지 않습니다 しずかだ → いい → 좋고 끝이 い인 な형용사 · いい → 좋지 않습니다 きれいだ → 그다지(+부정) 전혀(+부정) 가장 격식 있는 부정 しずか 더 정중한 부정 からく がくせいだ → 학생이고 5 식당 표현 6 음식 문화 · 예절 환영합니다 상차림의 기본 어서 오세요 (점원) 젓가락 받침 가로로 오래 기다리셨습니다 밥에 꽂기 금지 잘 먹겠습니다 カツ丼 → カツ = 이기다 잘 먹었습니다 親子丼 → 親 = 子= 배부르다 おなかが 초밥 + 연탁 て＋まき＋すし → 헷갈렸던 것 메모 5과 복습지 12"},{"t":"복습 2 · 확인 문제 (1~3차시) — 위치 · 형용사 · 표현","x":"日本語 5과 いただきます 스스로 풀고 정답 쪽에서 채점 복습 2 · 확인 문제 (1~3차시) 위치 · 형용사 · 표현 다시 확인하기 1 위치 · 존재 문장을 일본어로 써 봅시다 「〜の 〜に 〜が あります / います」 1 가방 안에 책이 있습니다. かばん · ほん 2 학교 뒤에 공원이 있습니다. がっこう · こうえん 3 선생님 옆에 다나카 씨가 있습니다. となり 4 나무 아래에 개가 있습니다. き · いぬ 2 형용사 바꾸기 빨간 글씨의 형태로 바꿔 쓰세요 1 おいしい 연결형 2 ひろい 부정 정중형 3 いい 연결형 4 いい 부정 정중형 5 きれいだ 연결형 6 ゆうめいだ 부정 정중형 7 すきだ 부정 정중형 8 しんせつだ 연결형 3 틀린 부분을 찾아 바르게 고쳐 쓰세요 ( ) 안이 나타내려던 뜻이에요 1 つくえの 上に ねこが あります。 (책상 위에 고양이가 있습니다.) → 2 この へやは きれくないです。 (이 방은 깨끗하지 않습니다.) → 3 この 店は いくて やすいです。 (이 가게는 좋고 쌉니다.) → 4 ラーメンは あまり からいです。 (라멘은 그다지 맵지 않습니다.) → 4 상황에 맞게 대화 완성하기 1 식당 점원이 무엇으로 하겠냐고 묻는다. 라멘으로 하겠다고 답하자. なに A 何に しますか。 B 2 친구가 '이 카레 매워?'라고 묻는다. 전혀 맵지 않다고 답하자. A この カレー、からい？ B 5과 복습지 13"},{"t":"복습 3 · 확인 문제 (3~5차시) — 식당 표현 · 음식 문화","x":"日本語 5과 いただきます 스스로 풀고 정답 쪽에서 채점 복습 3 · 확인 문제 (3~5차시) · 쓰기 식당 표현 · 음식 문화 & 나의 가게 소개 1 이럴 땐 일본어로 뭐라고 할까? 1 밥을 먹기 전에 2 다 먹고 난 후에 3 친구를 공항에서 맞이하며 '일본에 온 걸 환영해!' 4 점원이 음식을 가져오며 '오래 기다리셨습니다' 5 배가 불러서 '아, 배부르다' 2 문화 퀴즈 — 짧게 답하기 1 一汁三菜의 '三菜'는? 2 일본에서 국은 어떻게 먹을까? 3 立て箸가 금기인 이유는? 4 渡し箸의 뜻은? 5 시험 전에 먹는 덮밥은? 6 駅弁은 어디서 파는 도시락? 3 식당 롤플레이 대본 완성하기 손님(나)의 대사를 써서 짝과 역할극을 해 보세요 점원 いらっしゃいませ。何に しますか。 나 점원 おまたせしました。 나 4 도전! 내가 좋아하는 가게 소개하기 위치 + 형용사 연결형 + 부정 정중형을 넣어 세 문장으로 보기 この カフェは えきの となりに あります。しずかで ひろいです。ねだんも 高く ないです。 ① ② ③ 5 스스로 점검하기 ○ 자신 있음 · △ 조금 헷갈림 · × 다시 복습 위치 명사와 となり·よこ·そば를 안다 ○ △ × あります · います를 구별한다 ○ △ × 〜は どこですか / 何に しますか ○ △ × い형용사 〜くて · 〜く ないです ○ △ × な형용사 〜で · 〜じゃ ないです ○ △ × 식사 예절과 음식 이름의 뜻을 안다 ○ △ × 5과 복습지 14"},{"t":"5과 정답 및 해설 (1/2)","x":"日本語 5과 いただきます (예)는 예시 답안 정답 · 채점 후 틀린 문제는 해당 쪽으로 돌아가 다시 확인! 5과 정답 및 해설 (1/2) 1쪽 · 생각 열기 4쪽 · い형용사 6쪽 · 대화문 ① 화장실은 어디입니까? (장소를 물을 때) ① おもくて 大きいです ② 白くて ① 일본에 오신 것을 환영합니다! ② 소미야, ② 무엇으로 하겠습니까? (메뉴를 고를 때) かわいいです 지호 군! ③ 여러 가지 있네요. ④ 무엇으로 일본: 숟가락 X · 1인분씩 각자 그릇 · 앞쪽에 ③ ひろくて あかるいです ④ 高くて 할래요? ⑤ 나는 이걸로 할게요. 가로로 おいしいです ⑥ 오래 기다리셨습니다. ⑦ 잘 먹겠습니다. ⑧ 一 하나 汁 국 三 셋 菜 반찬 / ① ごはん ② ① からく ないです ② ひろく ないです 이 가게, 싸고 맛있네요. ⑨ 응응. ⑩ 지호 군, みそしる ③ 主菜 ③ あまり 高く ないです ④ あまり よく 매워요? 참치 방어 새우 오징어 문어 가리비 연어알 ないです ⑪ 아니요, 전혀 맵지 않아요. 괜찮아요. ⑫ 아, 계란말이 いくて X → よくて / いく ないです X → 배부르다. ⑬ 저기, 화장실은 어디예요? ⑭ よく ないです / かっこよくて 화장실은 편의점 옆에 있습니다. 2쪽 · 위치 확인: ① いただきます。 ② トイレは うえ した なか まえ うしろ ひだり みぎ 5쪽 · な형용사 コンビニの となりに あります。 ① となり ② よこ ③ そば / の · に · が ① しんせつで すてきです ② かんたんで おいしいです ③ ゆうめいで おいしいです 7쪽 · 표현 · 쓰기 ① つくえの 上に ほんが あります。 ① しずかじゃ ないです ② とくいじゃ いらっしゃいました / いらっしゃいませ / ② いすの 下に ねこが います。 ないです ③ 好きじゃ ないです おまたせ ③ がっこうの 前に ともだちが います。 な: きれい ゆうめい きらい とくい / い: からく ないです / きれいじゃ ないです / 교실: (예) とけいは こくばんの 上に おおきい かわいい しろい あかるい すいた あります。 활용표: やすくて · やすく ないです · ① 上 · あります ② 前 · います 3쪽 · 존재·장소·선택 やすく ありません / よくて · よく ① しずかで ② 高く ないです います: いぬ さかな ともだち せんせい ないです · よく ありません / しずかで · 8쪽 · 식사 예절 ねこ しずかじゃ ないです · しずかじゃ 음식을 만든 사람 · 자연 · 음식이 된 생명 あります: つくえ さくら くるま ケーキ ありません / きれいで · きれいじゃ ないです · きれいじゃ ありません 손님을 위해 뛰어다니며 음식을 준비한 수고에 はな 감사 식물은 스스로 움직이지 못하므로 손에 들고 / 그릇에 입을 대고 마신다(건더기는 Q1 としょかんの となり(よこ)に 젓가락) / 앞쪽에 가로로 あります。 拾ⓐ 立ⓑ 渡ⓒ 刺ⓓ 寄ⓔ 迷ⓕ なめⓖ 指ⓗ Q2 としょかんの 後ろに あります。 Q3 こうえんの 中に います。 9~11쪽 · 음식 문화 Q4 こうえんの 右に(がっこうの 後ろに) 읽기 자료 쪽이라 정답이 본문에 들어 있어요. あります。 (빨간 글씨가 핵심) (예) わたしは そばに します。 / うどんに する。 정답 · 선생님 확인용으로 따로 빼서 배부할 수 있어요 15"},{"t":"5과 정답 및 해설 (2/2)","x":"日本語 5과 いただきます (예)는 예시 답안 정답 · 채점 후 틀린 문제는 해당 쪽으로 돌아가 다시 확인! 5과 정답 및 해설 (2/2) 12쪽 · 정리 노트 13쪽 · 확인 문제 14쪽 · 롤플레이 ① うえ した なか / まえ うしろ となり / ① かばんの 中に ほんが あります。 ② (예) うどんに します。 / うどんを ひとつ あります います / の に が / あります / がっこうの 後ろに こうえんが あります。 ください。 そば ③ せんせいの となりに 田中さんが (예) いただきます。 ※ 먹은 뒤: ② どこですか / あります / 何に / に います。 ④ きの 下に いぬが います。 ごちそうさまでした。 します ① おいしくて ② ひろく ないです ③ 14쪽 · 표현 · 문화 ③ やすくて / からく ないです / よくて / よくて ④ よく ないです ⑤ きれいで ⑥ ① いただきます ② ごちそうさまでした よく ないです / あまり ぜんぜん / ゆうめいじゃ ないです ⑦ すきじゃ ③ 日本へ ようこそ！ ④ ありません ないです ⑧ しんせつで おまたせしました ⑤ ああ、おなかが ④ しずかで / しずかじゃ ないです / 고치기: ① います ② きれいじゃ ないです いっぱい。 きれい · ゆうめい(とくい · きらい) / ③ よくて ④ からく ないです ① 반찬 3가지(主菜1+副菜2) ② 그릇에 입을 きれいじゃ ないです / では ありません / 대화: ① ラーメンに します。 ② ううん、 대고 마신다 ③ 고인에게 공양할 때의 행동 ④ がくせいで ぜんぜん からく ない。(からく ないです) 그릇 위에 젓가락을 걸쳐 놓기(식사 끝) ⑤ ⑤ ようこそ / いらっしゃいませ / カツ丼 ⑥ 역 おまたせしました / いただきます / ごちそうさまでした / いっぱい ⑥ 一汁三菜 / 箸置き / 立て箸 / 勝つ / 닭 · 달걀 / てまきずし 심화 ＋ 5과 핵심 단어장 일본어를 가리고 뜻만 보고 말해 보세요 上 うえ 위 下 した 아래 中 なか 안 前 まえ 앞 後ろ うしろ 뒤 左 ひだり 왼쪽 右 みぎ 오른쪽 となり 옆(나란히) よこ 옆(좌우) そば 근처 安い やすい 싸다 高い たかい 비싸다·높다 からい 맵다 ひろい 넓다 しずかだ 조용하다 きれいだ 깨끗하다 しんせつだ 친절하다 すてきだ 멋지다 かんたんだ 간단하다 とくいだ 잘하다 好きだ すきだ 좋아하다 あまり 그다지 ぜんぜん 전혀 店 みせ 가게 ようこそ 환영합니다 おまたせしました 오래 기다리셨습니다 だいじょうぶだ 괜찮다 おなかが いっぱい 배부르다 コンビニ 편의점 はしおき 젓가락 받침 정답 · 선생님 확인용으로 따로 빼서 배부할 수 있어요 16"}]},"6":{"name":"6과 いま、何時ですか","ans":[11],"pages":[{"t":"1차시 · 생각 열기 (교과서 99쪽) — 일본의 거리와 전철, 무엇이 다를까?","x":"日本語 6과 いま、何時ですか 학번 이름 1차시 · 생각 열기 (교과서 99쪽) 일본의 거리와 전철, 무엇이 다를까? 오늘의 학습 목표 수업이 끝난 뒤, 할 수 있게 된 목표의 □에 체크해 보세요. 1차시 시간과 요일을 묻고 답할 수 있다 1차시 거절 표현과 상황 설명을 할 수 있다 2차시 동사를 1·2·3그룹으로 나눌 수 있다 2차시 ます형·ました형을 만들 수 있다 1 잘 듣고, 어떤 상황에서 하는 말인지 생각해 봅시다 교과서 99쪽 なんじ 1 いま、何時ですか。 2 わたしは ちょっと……。 뜻 뜻 상황 상황 2 한국과 일본의 차이점을 찾아봅시다 교과서 사진을 보고 일본 칸을 채워 보세요 살펴볼 점 한국 일본 자동차가 달리는 쪽 길의 오른쪽 (우측통행) 운전석의 위치 자동차의 왼쪽 그 밖에 찾은 차이점 3 일본의 전철 이야기 생각 열기 · 문화 • 땅 위를 달리면 電車(でんしゃ), 땅 밑을 달리면 地下鉄(ちかてつ)로 심화 ＋ 역에서 쓰는 말 구분해 부른다. • 노선마다 운영 회사가 달라서, 갈아탈 때 표를 새로 사야 하는 경우도 駅 えき 切符 きっぷ 있다. 역 표 (승차권) • 山手線(やまのてせん)은 도쿄 도심을 한 바퀴 도는 JR 순환선으로, 改札 かいさつ 乗り換え のりかえ 서울 지하철 2호선과 비슷한 역할을 한다. 개찰구 환승, 갈아타기 사진 속 열차의 「東京・品川方面」은 무슨 뜻일까요? 〜方面 ほうめん 終電 しゅうでん ~방면 막차 심화 ＋ 알아 두면 좋은 일본 교통 문화 왜 왼쪽으로 달릴까? 일본 여행 꿀팁 좌측통행은 메이지 시대(1868~1912)에 정해졌으며, 영국의 길을 건널 때는 오른쪽부터 확인! 에스컬레이터는 도쿄에선 영향을 받았다고 한다. 왼쪽, 오사카에선 오른쪽에 서는 관습이 있다. 수업 활동지 · 1차시 1"},{"t":"1차시 · 듣고 말하기 1 (교과서 100쪽) — 시간 읽기 — 〜時(じ) · 〜分(ふん)","x":"日本語 6과 いま、何時ですか 듣고 말하기 1 ① 1차시 · 듣고 말하기 1 (교과서 100쪽) 시간 읽기 — 〜時(じ) · 〜分(ふん) なんじ A いま、何時ですか。 지금 몇 시입니까? B 〜時(じ) 〜分(ふん)です。 ~시 ~분입니다. 1 〜時(じ) — 읽는 법을 히라가나로 써 봅시다 교과서 100쪽 1時 2時 3時 4時 주의 5時 6時 7時 주의 8時 9時 주의 10時 11時 12時 2 알맞은 읽기에 ○ 하세요 숫자 4·7·9는 읽는 법이 두 가지! 시간에서는 한 가지만 쓴다 4時 （ よんじ ／ よじ ） 7時 （ しちじ ／ ななじ ） 9時 （ きゅうじ ／ くじ ） 3 〜分(ふん・ぷん) 읽기 읽는 법을 쓰고, ぷん으로 읽는 칸의 숫자에 ○ 하세요 1分 2分 3分 4分 5分 6分 7分 8分 9分 10分 20分 30分 40分 50分 何分 4 시계를 보고 일본어로 써 봅시다 예) 3:10 → さんじ じゅっぷん 12 12 12 12 9 3 9 3 9 3 9 3 6 6 6 6 심화 ＋ 시각을 더 자세하게 말하기 午前 ごぜん 午後 ごご ちょうど 〜ごろ 〜前 まえ 오전 오후 정각 ~쯤, ~경 ~전 ごご さんじ ちょうどです。 오후 3시 정각입니다. くじ ごふん まえです。 9시 5분 전입니다. 수업 활동지 · 1차시 2"},{"t":"1차시 · 듣고 말하기 1 (교과서 100~101쪽) — 요일 묻고 답하기 · 부드럽게 거절하기","x":"日本語 6과 いま、何時ですか 듣고 말하기 1 ② 1차시 · 듣고 말하기 1 (교과서 100~101쪽) 요일 묻고 답하기 · 부드럽게 거절하기 1 요일 — 〜ようび(曜日) 읽는 법을 히라가나로 써 봅시다 · 교과서 100쪽 月 火 水 木 金 土 日 월요일 화요일 수요일 목요일 금요일 토요일 일요일 なん A きょうは 何ようびですか。 B です。 2 どうですか — 어떻습니까? 권유하거나, 상대의 생각·사정을 물을 때 정중하게 コーヒーは どうですか。 친구에게 コーヒーは どう？ ↗ 커피는 어떻습니까? (드셔 보실래요?) 커피는 어때? (끝을 올려서) 3 거절 표현 — 〜は ちょっと……。 보기처럼 짝과 대화하고 써 봅시다 · 교과서 101쪽 보기 A やきそばは どうですか。 B やきそばは ちょっと……。 야키소바는 좀……. 1 9時 A くじ · 9시 B 2 土ようび A どようび · 토요일 B 3 じてんしゃ A 자전거 B 심화 ＋ 거절에도 온도가 있다 친구에게 ごめん、あしたは ちょっと……。 미안, 내일은 좀……. 기본 〜は ちょっと……。 ~은/는 좀……. 정중하게 いいえ、だいじょうぶです。ありがとうございます。 아니요, 괜찮습니다. 감사합니다. 일본에서는 「いやです(싫어요)」라고 딱 잘라 말하기보다 말끝을 흐리고, 듣는 사람이 뜻을 헤아린다(察する). 친구가 「あした、カラオケは どう？」라고 했어요. 부드럽게 거절해 봅시다. B 수업 활동지 · 1차시 3"},{"t":"1차시 · 듣고 말하기 1 (교과서 101쪽) — 이유·상황 설명하기 — 〜くて……。","x":"日本語 6과 いま、何時ですか 듣고 말하기 1 ③ 1차시 · 듣고 말하기 1 (교과서 101쪽) 이유·상황 설명하기 — 〜くて……。 1 상황 설명 — どうしたの？ 이유를 말하다가 끝을 흐린다 · 교과서 101쪽 말투 비교 A どうしたの？ 무슨 일이야? / 왜 그래? たか 친구 どうしたの？ B 高い ところが こわくて……。 높은 곳이 무서워서……. 정중 どうしましたか。 2 い형용사 연결형 만들기 — 〜くて 끝의 い를 떼고 くて를 붙인다 기본형 (뜻) 〜くて형 (~해서) 기본형 (뜻) 〜くて형 (~해서) いたい 아프다 やすい 싸다 おもい 무겁다 あつい 덥다 さむい 춥다 ねむい 졸리다 たかい 높다·비싸다 おいしい 맛있다 こわい 무섭다 いい 좋다 ★예외 3 그림 상황을 설명해 봅시다 A: どうしたの？ → B: 〜くて……。 · 교과서 101쪽 1 머리가 아프다 あたま · いたい B 2 가방이 무겁다 かばん · おもい B 3 방이 춥다 へや · さむい B 4 나의 상황 (자유) 예: ねむい · あつい B 심화 ＋ 〜くて의 두 가지 뜻 〜くて가 '나열(~하고)'인지 '이유(~해서)'인지 골라 ○ 하세요. a この ケーキは やすくて おいしいです。 （ 나열 ／ 이유 ） b あたまが いたくて……。 （ 나열 ／ 이유 ） c へやが ひろくて あかるいです。 ひろい 넓다 · あかるい 밝다 （ 나열 ／ 이유 ） d きょうは さむくて……。 （ 나열 ／ 이유 ） 더 나아가기 · な형용사와 명사는 〜で로 잇는다 きれいだ → きれいで · しずかだ → しずかで · がくせい → がくせいで へやは きれいで しずかです。 방은 깨끗하고 조용합니다. 수업 활동지 · 1차시 4"},{"t":"2차시 · 듣고 말하기 2 (교과서 102쪽) — 동사의 종류 — 1 · 2 · 3그룹 나누기","x":"日本語 6과 いま、何時ですか 듣고 말하기 2 ① 2차시 · 듣고 말하기 2 (교과서 102쪽) 동사의 종류 — 1 · 2 · 3그룹 나누기 1 교과서 동사 10개를 그룹별로 나눠 써 봅시다 동사의 기본형은 모두 う단으로 끝난다 · 교과서 102쪽 あ い 会う 만나다 あそぶ 놀다 行く 가다 すわる 앉다 はなす 이야기하다 よむ 읽다 み た く 見る 보다 食べる 먹다 来る 오다 する 하다 1그룹 5단 동사 2그룹 1단 동사 3그룹 불규칙 동사 2·3그룹이 아닌 나머지 전부 る 앞 글자가 い단·え단 + る 딱 두 개! 통째로 외운다 2 몇 그룹일까? — 판별 순서 위에서부터 차례로 질문해 보세요 ① する · 来る(くる)인가? —예→ 3그룹 ↓ 아니오 ② る로 끝나는가? — 아니오 → 1그룹 会う · 行く · よむ ↓예 ③ る 바로 앞 글자가 い단 · え단인가? —예→ 2그룹 見る · 食べる — 아니오 → 1그룹 すわる 3 처음 보는 동사도 판별할 수 있을까? （ ）에 그룹 번호를 쓰세요 のむ 마시다 かく 쓰다 ねる 자다 おきる 일어나다 （ ）그룹 （ ）그룹 （ ）그룹 （ ）그룹 まつ 기다리다 のる 타다 かう 사다 べんきょうする 공부하다 （ ）그룹 （ ）그룹 （ ）그룹 （ ）그룹 심화 ＋ 모양은 2그룹, 실제로는 1그룹인 동사 かえる 돌아가다 · はいる 들어가다 · はしる 달리다 · しる 알다 · きる 자르다 → 나올 때마다 따로 외우기! き 1그룹처럼 활용: かえります · はいります · はしります 비교: 着る(입다)는 2그룹 → 着ます 4 기본형으로 묻고 답하기 — 억양 표시 질문은 ↗, 대답은 ↘을 （ ）에 써 보세요 · 교과서 102쪽 A あした 行く 내일 갈래? A これ、食べる 이거 먹을래? B うん、行く 응, 갈래. B うん、食べる 응, 먹을래. うん 응 ↔ ううん 아니 · 정중하게 물을 때는 〜ますか。 (行きますか。 ↔ 行く？) 수업 활동지 · 2차시 5"},{"t":"2차시 · 듣고 말하기 2 (교과서 103쪽) — ます형(~ㅂ니다)과 ました형(~했습니다)","x":"日本語 6과 いま、何時ですか 듣고 말하기 2 ② 2차시 · 듣고 말하기 2 (교과서 103쪽) ます형(~ㅂ니다)과 ました형(~했습니다) 1 규칙 정리 — ます형(정중형) 만들기 교과서 103쪽 1그룹 · 어미 う단 → い단 + ます 2그룹 · る를 떼고 + ます 3그룹 · 통째로 암기 く き う く す ぶ む る 見る → 見ます 来る → 来ます ▼ ▼ ▼ ▼ ▼ ▼ い き し び み り 食べる → 食べます する → します 2 활용표를 완성해 봅시다 ます를 ました로 바꾸면 과거형! (그룹 상관없음) 기본형 뜻 그룹 ます형 (~ㅂ니다) ました형 (~했습니다) あ 보기 会う 만나다 1 会います 会いました い 行く 가다 あそぶ 놀다 すわる 앉다 はなす 이야기하다 よむ 읽다 み 見る 보다 た 食べる 먹다 く 来る 오다 する 하다 3 바꿔 써 봅시다 — ます → ました 문장 앞에 きのう(어제)를 붙여 써도 좋아요 · 교과서 103쪽 1 しんぶんを よみます。 → とも 2 友だちと あそびます。 → 3 えいがを 見ます。 → 4 べんきょうを します。 → 심화 ＋ 미래형이 따로 없다! ます가 현재·습관·미래를 모두 나타낸다. あした 行きます。 내일 갈 겁니다. 수업 활동지 · 2차시 6"},{"t":"2차시 · 심화 학습 — 부정형 · です와 ます · 조사 を・に・と","x":"日本語 6과 いま、何時ですか 듣고 말하기 2 ③ (심화) 2차시 · 심화 학습 부정형 · です와 ます · 조사 を・に・と 1 부정 정중형 — 〜ません · 〜ませんでした ます → ません ません + でした (× ましたせん) 〜ます 〜ました 〜ません 〜ませんでした 기본형 ~합니다 ~했습니다 ~하지 않습니다 ~하지 않았습니다 い 行く 行きます た 食べる く 来る する 2 묻고 답해 봅시다 ①② いいえ로 대답하기 · ③ 권유를 거절하기 がっこう 1 A あした 学校に 行きますか。 B 2 A きのう えいがを 見ましたか。 B 3 A いっしょに 行きませんか。 같이 가지 않을래요? B 3 です? ます? 바르게 쓰기 です는 명사·형용사 뒤, ます는 동사 뒤 1 おいしいです。 O/X 고쳐 쓰기 2 行くです。 O/X 고쳐 쓰기 3 えいがを 見ます。 O/X 고쳐 쓰기 4 食べるです。 O/X 고쳐 쓰기 4 조사 を · に · と （ ）에 알맞은 조사를 쓰세요. 필요 없으면 × を ~을/를 발음은 お와 같다 に ~에 장소 · 시간 と ~와/과 함께 하는 사람 1 えいが （ ） 見ます。 2 まつり （ ） 行きます。 3 友だち （ ） あそびます。 4 友だち （ ） 会います。 5 7時 （ ） おきます。 6 きのう （ ） しんぶんを よみました。 주의! '~를 만나다'는 に를 쓴다 (友だちに 会います) · きのう · きょう · あした · いま 뒤에는 に를 붙이지 않는다. 수업 활동지 · 2차시 7"},{"t":"복습 1 · 수업 후 스스로 정리 — 6과 한 장 정리 노트","x":"日本語 6과 いま、何時ですか 학번 이름 복습 1 · 수업 후 스스로 정리 한 장 정리 노트 — 빈칸을 채워 완성하세요 1 시간 〜時 2 분 〜分 지금 몇 시입니까? 1分 3分 いま、 ですか。 6分 8分 4時 7時 9時 5分 10分 9時30分 = くじ 20分 何分 오전 오후 ぷん으로 읽는 숫자 1·3·4· · 8 · 10 정각 ~쯤 30分을 한 글자로 3 요일 〜ようび 4 거절 · 상황 설명 月 ようび 火 ようび 거절 やきそばは ……。 水 ようび 木 ようび 정중한 사양 いいえ、 です。 金 ようび 土 ようび 무슨 일이야? ？ 日 ようび 무슨 일입니까? か。 오늘은 무슨 요일입니까? いたい → いい → きょうは ですか。 さむい → おもい → 5 동사의 종류 6 ます형 · 활용 3그룹 · 1그룹 う단 → 단 + ます 2그룹 る 앞이 단· 단 2그룹 를 떼고 + ます 1그룹 2·3그룹이 아닌 나머지 전부 来る → する → すわる → 그룹 ねる → 그룹 과거 ます → のむ → 그룹 おきる → 그룹 부정 ます → 예외 1그룹 かえる · はいる · 과거 부정 ます → 헷갈렸던 것 메모 복습지 · 1~2차시 8"},{"t":"복습 2 · 확인 문제 (1차시) — 시간 · 요일 · 표현","x":"日本語 6과 いま、何時ですか 스스로 풀고 정답 쪽에서 채점 복습 2 · 확인 문제 (1차시) 시간 · 요일 · 표현 다시 확인하기 1 시계를 보고 시각을 일본어로 써 봅시다 12 12 12 12 9 3 9 3 9 3 9 3 6 6 6 6 2 틀린 부분을 찾아 바르게 고쳐 쓰세요 ( ) 안이 나타내려던 뜻이에요 1 いま、ななじです。 (7시입니다.) → 2 きょうは もくようびです。 (화요일입니다.) → 3 あたまが いたいて……。 (머리가 아파서…….) → 4 てんきが いくて……。 (날씨가 좋아서……. てんき 날씨) → 3 상황에 맞게 대화를 완성해 봅시다 1 친구가 토요일에 같이 놀자고 한다. 부드럽게 거절해 보자. A 土ようびは どう？ B 2 친구가 힘들어 보인다. 무슨 일인지 묻고, '가방이 무거워서…'라고 답하자. A B 3 지금 몇 시인지 정중하게 묻고, '오후 2시 반'이라고 답하자. A B 심화 ＋ 이렇게도 읽을 수 있을까? 히라가나로 읽는 법을 써 보세요 9時5分前 午前10時ごろ 午後3時ちょうど 복습지 · 1차시 9"},{"t":"복습 3 · 확인 문제 (2차시) — 동사 활용 · 나의 하루","x":"日本語 6과 いま、何時ですか 스스로 풀고 정답 쪽에서 채점 복습 3 · 확인 문제 (2차시) · 쓰기 동사 활용 마스터 & 나의 하루 1 새 동사로 활용표를 완성해 봅시다 ★는 모양과 다르게 활용하는 동사! 기본형 그룹 〜ます 〜ました 〜ません 〜ませんでした のむ 마시다 ねる 자다 おきる 일어나다 かえる ★ 돌아가다 べんきょうする 공부하다 2 わたしの 一日 — 나의 하루를 일본어로 시간 + に + 동사 ます형 がっこう おきる 일어나다 学校に 行く 학교에 가다 あさごはんを 食べる 아침밥을 먹다 べんきょうを する 공부하다 うちに かえる 집에 돌아가다 テレビを 見る TV를 보다 ねる 자다 보기 7時に おきます。 7시에 일어납니다. 시간 뒤에는 に! ① ② ③ ④ 3 어제 한 일 · 하지 않은 일 きのう를 넣어 〜ました / 〜ませんでした로 한 문장씩 한일 안한일 4 스스로 점검하기 ○ 자신 있음 · △ 조금 헷갈림 · × 다시 복습 4·7·9시를 바르게 읽을 수 있다 ○ △ × 〜分을 ふん · ぷん으로 구별한다 ○ △ × 요일을 묻고 답할 수 있다 ○ △ × 〜は ちょっと……로 거절할 수 있다 ○ △ × 〜くて……로 이유를 말할 수 있다 ○ △ × 동사 그룹과 ます · ません형을 안다 ○ △ × 복습지 · 2차시 10"},{"t":"6과 정답 및 해설","x":"日本語 6과 いま、何時ですか (예)는 예시 답안 정답 · 채점 후 틀린 문제는 해당 쪽으로 돌아가 다시 확인! 정답 및 해설 1쪽 · 생각 열기 5쪽 · 동사의 종류 8쪽 · 정리 노트 ① 시간을 묻는 말 (버스 정류장 등) 1그룹: 会う 行く あそぶ すわる はなす ① 何時 / よじ しちじ くじ / はん / ごぜん ② 권유를 부드럽게 거절하는 말 よむ ごご / ちょうど ごろ 일본: 길의 왼쪽(좌측통행) / 운전석은 오른쪽 2그룹: 見る 食べる 3그룹: 来る する ② いっぷん さんぷん ろっぷん はっぷん 東京・品川方面 = 도쿄·시나가와 방면 のむ1 かく1 ねる2 おきる2 まつ1 のる1 ごふん じゅっぷん にじゅっぷん かう1 べんきょうする3 なんぷん / 6 / はん(半) 2쪽 · 시간 ③ げつ か すい もく きん ど にち / 억양: 질문 ↗ · 대답 ↘ いちじ にじ さんじ よじ ごじ ろくじ 何ようび しちじ はちじ くじ じゅうじ 6쪽 · ます · ました ④ ちょっと / だいじょうぶ / どうしたの / じゅういちじ じゅうにじ 行きます/行きました · あそびます/ どうしました / いたくて よくて さむくて ○: よじ · しちじ · くじ あそびました おもくて いっぷん にふん さんぷん よんぷん すわります/すわりました · はなします/ ⑤ 来る · する / い · え / 1 · 2 / 1 · 2 / ごふん ろっぷん ななふん はっぷん はなしました はしる (しる · きる도 정답) (はちふん) きゅうふん じゅっぷん よみます/よみました (이상 1그룹) ⑥ い / る / きます します / ました / (じっぷん) 見ます/見ました · 食べます/食べました ません / ませんでした にじゅっぷん さんじゅっぷん(=はん) (2그룹) よんじゅっぷん ごじゅっぷん なんぷん 9쪽 · 확인 문제 来ます(きます)/来ました · します/ ぷん: 1·3·4·6·8·10 (20~50, 何分도 ぷん) しました (3그룹) ① さんじ ② よじ はん ③ しちじ じゅうごふん ④ くじ ごじゅっぷん 시계: しちじ にじゅっぷん / くじ はん / ① しんぶんを よみました。 ② 友だちと よじ ごふん / じゅうにじ よんじゅっぷん あそびました。 고치기: ① しちじ ② かようび ③ いたくて ④ よくて ③ えいがを 見ました。 ④ べんきょうを 3쪽 · 요일 · 거절 대화(예): ① B 土ようびは ちょっと……。 しました。 げつ · か · すい · もく · きん · ど · にち ② A どうしたの？ B かばんが + ようび 7쪽 · 부정형 · 조사 おもくて……。 ① 9時は どうですか。— 9時は 行きました 行きません 行きませんでした ③ A いま、何時ですか。 B ごご にじ ちょっと……。 食べます 食べました 食べません はんです。 ② 土ようびは どうですか。— 土ようびは 食べませんでした 심화: くじ ごふん まえ / ごぜん じゅうじ ちょっと……。 来ます 来ました 来ません 来ませんでした ごろ / ごご さんじ ちょうど ③ じてんしゃは どうですか。— (き-) じてんしゃは ちょっと……。 10쪽 · 동사 · 쓰기 します しました しません しませんでした 심화: (예) ごめん、あしたは のむ 1: のみます のみました のみません ① いいえ、行きません。 ② いいえ、 ちょっと……。 のみませんでした 見ませんでした。 ねる 2: ねます ねました ねません ③ (예) すみません、あしたは 4쪽 · 〜くて ねませんでした ちょっと……。 いたくて おもくて さむくて たかくて おきる 2: おきます おきました O/X: ① O ② X→行きます ③ O ④ X→ こわくて おきません おきませんでした 食べます やすくて あつくて ねむくて おいしくて かえる 1(예외): かえります かえりました 조사: ① を ② に ③ と ④ に ⑤ に ⑥ × よくて かえりません かえりませんでした ① あたまが いたくて……。 ② かばんが べんきょうする 3: 〜します 〜しました おもくて……。 〜しません 〜しませんでした ③ へやが さむくて……。 ④ (예) (예) 7時に おきます。 8時に 学校に ねむくて……。 行きます。 심화: a 나열 · b 이유 · c 나열 · d 이유 4時に うちに かえります。 11時に ねます。 (예) きのう えいがを 見ました。 / きのう テレビを 見ませんでした。 정답 · 선생님 확인용으로 따로 빼서 배부할 수 있어요 11"}]}};
+/* WS-END */
 /* EX-START */
 // 단어장 예문 (examples/examples.tsv → examples/embed_examples.py). 키: 묶음:단어
 const EXAMPLES = {"3:ちち":["ちちは せんせいです。","(제) 아버지는 선생님입니다."],"3:はは":["ははは にほんの りょうりが すきです。","(제) 어머니는 일본 요리를 좋아합니다."],"3:あに":["あには こうこう いちねんせいです。","(제) 형(오빠)은 고등학교 1학년입니다."],"3:あね":["あねは りょうりが じょうずです。","(제) 누나(언니)는 요리를 잘합니다."],"3:おとうと":["おとうとは ゲームが すきです。","(제) 남동생은 게임을 좋아합니다."],"3:いもうと":["いもうとは とても かわいいです。","(제) 여동생은 아주 귀엽습니다."],"B:おとうさん":["はるとさんの おとうさんですか。","하루토 씨의 아버지입니까?"],"B:おかあさん":["ソミさんの おかあさんは しんせつです。","소미 씨의 어머니는 친절하십니다."],"B:おにいさん":["はるとさんの おにいさんは かしゅですか。","하루토 씨의 형은 가수입니까?"],"B:おねえさん":["りこさんの おねえさんは きれいですね。","리코 씨의 언니는 예쁘네요."],"B:おとうとさん":["やまださんの おとうとさんは がくせいですか。","야마다 씨의 남동생은 학생입니까?"],"B:いもうとさん":["いもうとさんは げんきですか。","여동생분은 잘 지내요?"],"B:おにいちゃん":["おにいちゃん、いってらっしゃい！","형(오빠), 잘 다녀와!"],"B:おねえちゃん":["おねえちゃん、この ケーキ おいしいね。","누나(언니), 이 케이크 맛있다."],"B:おじいさん":["はるとさんの おじいさんは とても げんきです。","하루토 씨의 할아버지는 아주 건강하십니다."],"B:おばあさん":["りこさんの おばあさんは しんせつな ひとです。","리코 씨의 할머니는 친절한 분입니다."],"B:わたし":["わたしは キム・ソミです。","저는 김소미입니다."],"B:ぼく":["ぼくは まんがが すきです。","나는 만화를 좋아합니다."],"B:～の":["これは わたしの かぞくの しゃしんです。","이것은 우리 가족의 사진입니다."],"3:はい":["はるとさんですか。 ― はい、そうです。","하루토 씨입니까? ― 네, 그렇습니다."],"3:～と":["わたしの かぞくは ちちと ははと あにと わたしです。","우리 가족은 아버지와 어머니와 형과 저입니다."],"3:いってきます":["いってきます！ ― いってらっしゃい。","다녀오겠습니다! ― 잘 다녀와."],"3:いらっしゃい":["いらっしゃい。どうぞ。","어서 와. 들어와."],"3:ただいま":["ただいま！ ― おかえり。","다녀왔습니다! ― 잘 다녀왔니?"],"3:おかえり":["おかえり。きょうは たのしかった？","어서 와. 오늘은 즐거웠니?"],"A:かえる":["ちちは しちじに かえります。","아버지는 7시에 돌아오십니다."],"3:いってらっしゃい":["おとうさん、いってらっしゃい！","아빠, 다녀오세요!"],"3:おじゃまします":["おじゃまします。 ― どうぞ。","실례합니다. ― 들어오세요."],"B:こんにちは":["こんにちは。わたしは はるとです。","안녕하세요. 저는 하루토입니다."],"B:どうぞ":["ケーキです。どうぞ。","케이크예요. 드세요."],"B:しつれいします":["せんせい、しつれいします。","선생님, 실례합니다."],"M:てみやげ":["これは てみやげです。どうぞ。","이건 (방문) 선물이에요. 받으세요."],"3:まるい":["まるい めがねが すてきです。","동그란 안경이 멋집니다."],"3:かわいい":["この ねこは とても かわいいです。","이 고양이는 아주 귀엽습니다."],"3:おもしろい":["この まんがは おもしろいです。","이 만화는 재미있습니다."],"3:かお":["ねこの かおは まるいです。","고양이 얼굴은 동그랗습니다."],"3:あおい":["あおい うみが きれいです。","파란 바다가 아름답습니다."],"3:とり":["あの とりは かわいいですね。","저 새는 귀엽네요."],"3:すきだ":["わたしは ねこが すきです。","저는 고양이를 좋아합니다."],"3:きれいだ":["この へやは きれいです。","이 방은 깨끗합니다."],"3:じょうずだ":["はるとさんは ゲームが じょうずです。","하루토 씨는 게임을 잘합니다."],"3:へや":["わたしの へやは ひろく ないです。","제 방은 넓지 않습니다."],"3:ゆうめいだ":["あの かしゅは ゆうめいです。","저 가수는 유명합니다."],"A:あつい":["なつは あついです。","여름은 덥습니다."],"A:ひまだ":["きょうは ひまです。","오늘은 한가합니다."],"A:ちいさい":["この かばんは ちいさいです。","이 가방은 작습니다."],"A:たのしい":["きのうの まつりは たのしかったです。","어제 축제는 즐거웠습니다."],"A:べんりだ":["コンビニは べんりです。","편의점은 편리합니다."],"A:さむい":["きのうは さむかったです。","어제는 추웠습니다."],"A:まじめだ":["あには まじめな がくせいです。","형은 성실한 학생입니다."],"A:あたたかい":["こたつは あたたかいです。","고타쓰는 따뜻합니다."],"A:たいせつだ":["かぞくは たいせつです。","가족은 소중합니다."],"A:せまい":["わたしの へやは せまいです。","제 방은 좁습니다."],"A:きらいだ":["いもうとは トマトが きらいです。","여동생은 토마토를 싫어합니다."],"C:あかい":["あかい ぼうしが かわいいです。","빨간 모자가 귀엽습니다."],"C:くろい":["くろい ねこが います。","검은 고양이가 있습니다."],"C:おそい":["この でんしゃは おそいです。","이 전철은 느립니다."],"C:はやい":["ちかてつは はやいです。","지하철은 빠릅니다."],"C:きたない":["この へやは きたないです。","이 방은 더럽습니다."],"C:すずしい":["きょうは すずしいですね。","오늘은 시원하네요."],"C:とおい":["がっこうは とおいです。","학교는 멉니다."],"C:ちかい":["コンビニは ちかいです。","편의점은 가깝습니다."],"C:ひくい":["この やまは ひくいです。","이 산은 낮습니다."],"C:あまい":["この ケーキは あまいです。","이 케이크는 답니다."],"C:かるい":["この かばんは かるいです。","이 가방은 가볍습니다."],"C:しあわせだ":["わたしは とても しあわせです。","저는 아주 행복합니다."],"C:ていねいだ":["せんせいは ていねいな ひとです。","선생님은 정중한 분입니다."],"C:ふくざつだ":["この メニューは ふくざつです。","이 메뉴는 복잡합니다."],"C:ふべんだ":["この へやは ふべんです。","이 방은 불편합니다."],"C:へただ":["ぼくは えいごが へたです。","나는 영어를 잘 못합니다."],"C:へんだ":["この しゃしんは へんです。","이 사진은 이상합니다."],"C:りっぱだ":["りっぱな ホテルですね。","훌륭한 호텔이네요."],"A:かしゅ":["あの ひとは ゆうめいな かしゅです。","저 사람은 유명한 가수입니다."],"A:ひと":["せんせいは しんせつな ひとです。","선생님은 친절한 분입니다."],"A:かばん":["これは べんりな かばんです。","이것은 편리한 가방입니다."],"A:がくせい":["わたしは こうこうの がくせいです。","저는 고등학교 학생입니다."],"A:トマト":["トマトは あかいです。","토마토는 빨갛습니다."],"A:テスト":["きのうの テストは かんたんでした。","어제 시험은 쉬웠습니다."],"3:あら":["あら、かわいい ねこですね。","어머, 귀여운 고양이네요."],"3:-ちゃん":["りこちゃん、こんにちは。","리코야, 안녕."],"3:-くん":["はるとくん、まんがが すきですか。","하루토 군, 만화 좋아해요?"],"B:-さん":["やまださんは せんせいです。","야마다 씨는 선생님입니다."],"B:-さま":["なかざわ ゆきこさま、ありがとう ございます。","나카자와 유키코 님, 감사합니다."],"B:せんせい":["ははと ちちは せんせいです。","어머니와 아버지는 선생님입니다."],"3:ひさしぶり":["ひさしぶり！ げんき？","오랜만이야! 잘 지냈어?"],"3:それ":["それは なんですか。","그것은 무엇입니까?"],"B:あれ":["あれは わたしの がっこうです。","저것은 우리 학교입니다."],"B:どれ":["どれが いいですか。","어느 것이 좋습니까?"],"3:ぜんぶ":["これ、ぜんぶ まんがですか。","이거 전부 만화예요?"],"3:まんが":["わたしは にほんの まんがが すきです。","저는 일본 만화를 좋아합니다."],"B:にほん":["にほんの まんがは ゆうめいです。","일본 만화는 유명합니다."],"3:そうです":["やまださんですか。 ― はい、そうです。","야마다 씨입니까? ― 네, 그렇습니다."],"3:～が":["わたしは いぬが すきです。","저는 개를 좋아합니다."],"3:ほんとう":["ほんとうですか。","정말이에요?"],"3:～も":["わたしも ねこが すきです。","저도 고양이를 좋아합니다."],"3:とても":["この けしきは とても きれいです。","이 경치는 아주 아름답습니다."],"3:その":["その しゃしんは すてきですね。","그 사진은 멋지네요."],"3:しゃしん":["これは かぞくの しゃしんです。","이것은 가족사진입니다."],"3:かぞく":["これは わたしの かぞくです。","이 사람들이 저희 가족입니다."],"3:あ":["あ、ねこが います。","아, 고양이가 있다."],"3:ねこ":["テレビの まえに ねこが います。","텔레비전 앞에 고양이가 있습니다."],"3:～だ":["これは わたしの かばんだ。","이건 내 가방이다."],"3:この":["この ペンは いくらですか。","이 펜은 얼마예요?"],"B:どの":["どの まんがが すきですか。","어느 만화를 좋아해요?"],"3:こ":["この こは わたしの ねこです。","이 아이는 우리 고양이예요."],"3:わあ":["わあ、すてきな ホテルですね。","와, 멋진 호텔이네요."],"3:おいしい":["この すしは おいしいです。","이 초밥은 맛있습니다."],"B:りょうり":["ははの りょうりは おいしいです。","어머니 요리는 맛있습니다."],"3:すてきだ":["すてきな しゃしんですね。","멋진 사진이네요."],"3:けしき":["ホテルの けしきは きれいでした。","호텔 경치는 아름다웠습니다."],"3:うみ":["なつは うみに いきます。","여름에는 바다에 갑니다."],"3:ホテル":["あの ホテルは たかいです。","저 호텔은 비쌉니다."],"3:いっこだて":["あの いっこだては おおきいですね。","저 단독 주택은 크네요."],"3:マンション":["マンションは がっこうの となりに あります。","맨션은 학교 옆에 있습니다."],"3:アパート":["この アパートは ちいさいです。","이 아파트(연립 주택)는 작습니다."],"3:わしつ":["わしつに たたみが あります。","와시쓰에 다다미가 있습니다."],"3:たたみ":["たたみの へやは しずかです。","다다미방은 조용합니다."],"3:とこのま":["とこのまは わしつに あります。","도코노마는 와시쓰에 있습니다."],"3:おしいれ":["おしいれの なかに ねこが います。","오시이레 안에 고양이가 있습니다."],"3:こたつ":["こたつの うえに みかんが あります。","고타쓰 위에 귤이 있습니다."],"3:トイレ":["あのう、トイレは どこですか。","저, 화장실은 어디예요?"],"3:おふろ":["おふろは トイレの となりに あります。","욕실은 화장실 옆에 있습니다."],"B:めがね":["あおい めがねが すてきです。","파란 안경이 멋집니다."],"B:ゲーム":["この ゲームは おもしろいです。","이 게임은 재미있습니다."],"B:こうこう":["こうこうは こうえんの となりに あります。","고등학교는 공원 옆에 있습니다."],"B:いちねんせい":["わたしは こうこう いちねんせいです。","저는 고등학교 1학년입니다."],"4:ひとつ":["ももを ひとつ ください。","복숭아를 한 개 주세요."],"4:ふたつ":["すいかを ふたつ ください。","수박을 두 개 주세요."],"4:みっつ":["りんごを みっつ ください。","사과를 세 개 주세요."],"4:よっつ":["かきを よっつ ください。","감을 네 개 주세요."],"4:いつつ":["みかんを いつつ ください。","귤을 다섯 개 주세요."],"N:むっつ":["おかしが むっつ あります。","과자가 여섯 개 있습니다."],"N:ななつ":["いちごを ななつ たべました。","딸기를 일곱 개 먹었습니다."],"N:やっつ":["ケーキが やっつ あります。","케이크가 여덟 개 있습니다."],"N:ここのつ":["おにぎりを ここのつ つくりました。","주먹밥을 아홉 개 만들었습니다."],"N:とお":["みかんを とお ください。","귤을 열 개 주세요."],"B:まねきねこ":["みせに まねきねこが あります。","가게에 마네키네코가 있습니다."],"B:おまもり":["これは ごうかくの おまもりです。","이것은 합격 부적입니다."],"B:だるま":["あかい だるまが みっつ あります。","빨간 다루마가 세 개 있습니다."],"B:てまり":["てまりは きれいですね。","테마리는 예쁘네요."],"B:こけし":["こけしが いつつ あります。","고케시가 다섯 개 있습니다."],"4:いくつ":["りんごは いくつですか。","사과는 몇 개예요?"],"4:もも":["ももは あまいです。","복숭아는 답니다."],"B:すいか":["すいかは おもいです。","수박은 무겁습니다."],"4:ください":["コーヒーを ください。","커피를 주세요."],"4:りんご":["りんごと みかんと どちらが いいですか。","사과와 귤 중 어느 쪽이 좋아요?"],"4:みかん":["みかんは やすいです。","귤은 쌉니다."],"B:かき":["この かきは おいしいですね。","이 감 맛있네요."],"B:かさ":["かさを ください。","우산을 주세요."],"N:いち":["いち、に、さん！","하나, 둘, 셋! (일, 이, 삼)"],"N:に":["いちごを にこ ください。","딸기를 두 개 주세요."],"N:さん":["りんごを さんこ ください。","사과를 세 개 주세요."],"N:よん":["ペンは よんひゃくえんです。","펜은 400엔입니다."],"N:ご":["ケーキを ごこ ください。","케이크를 다섯 개 주세요."],"N:ろく":["いま ろくじです。","지금 6시입니다."],"N:なな":["ななせんえんです。","7,000엔입니다."],"N:はち":["いま はちじです。","지금 8시입니다."],"N:きゅう":["きゅうひゃくえんです。","900엔입니다."],"N:じゅう":["いま じゅうじです。","지금 10시입니다."],"4:ひゃく":["この ペンは ひゃくえんです。","이 펜은 100엔입니다."],"N:にひゃく":["コーラは にひゃくえんです。","콜라는 200엔입니다."],"N:さんびゃく":["ペンは さんびゃくえんです。","펜은 300엔입니다."],"N:よんひゃく":["コーヒーは よんひゃくえんです。","커피는 400엔입니다."],"N:ごひゃく":["まっちゃは ごひゃくえんです。","말차는 500엔입니다."],"N:ろっぴゃく":["はしは ろっぴゃくえんです。","젓가락은 600엔입니다."],"N:ななひゃく":["ケーキは ななひゃくえんです。","케이크는 700엔입니다."],"N:はっぴゃく":["ほんは はっぴゃくえんです。","책은 800엔입니다."],"N:きゅうひゃく":["うどんは きゅうひゃくえんです。","우동은 900엔입니다."],"4:せん":["ぼうしは せんごひゃくえんです。","모자는 1,500엔입니다."],"N:にせん":["この かばんは にせんえんです。","이 가방은 2,000엔입니다."],"N:さんぜん":["すいかは さんぜんえんです。","수박은 3,000엔입니다."],"N:よんせん":["この ゲームは よんせんえんです。","이 게임은 4,000엔입니다."],"N:ごせん":["すきやきは ごせんえんです。","스키야키는 5,000엔입니다."],"N:ろくせん":["この めがねは ろくせんえんです。","이 안경은 6,000엔입니다."],"N:ななせん":["しゃぶしゃぶは ななせんえんです。","샤부샤부는 7,000엔입니다."],"N:はっせん":["この ぼうしは はっせんえんです。","이 모자는 8,000엔입니다."],"N:きゅうせん":["この ホテルは きゅうせんえんです。","이 호텔은 9,000엔입니다."],"4:いちまん":["この かばんは いちまんえんです。","이 가방은 10,000엔입니다."],"M:にまん":["あの ホテルは にまんえんです。","저 호텔은 20,000엔입니다."],"N:いっこ":["ケーキを いっこ ください。","케이크를 한 개 주세요."],"N:にこ":["おにぎりを にこ ください。","주먹밥을 두 개 주세요."],"N:さんこ":["トマトを さんこ ください。","토마토를 세 개 주세요."],"N:よんこ":["ももを よんこ ください。","복숭아를 네 개 주세요."],"N:ごこ":["いちごを ごこ たべました。","딸기를 다섯 개 먹었습니다."],"N:ろっこ":["みかんを ろっこ かいました。","귤을 여섯 개 샀습니다."],"N:ななこ":["おかしが ななこ あります。","과자가 일곱 개 있습니다."],"N:はっこ":["かきを はっこ ください。","감을 여덟 개 주세요."],"N:きゅうこ":["トマトが きゅうこ あります。","토마토가 아홉 개 있습니다."],"N:じゅっこ":["おにぎりを じゅっこ つくりました。","주먹밥을 열 개 만들었습니다."],"4:すみません":["すみません。ペンは いくらですか。","저기요. 펜은 얼마예요?"],"M:すむ":["べんきょうが すみました。","공부가 끝났습니다."],"M:ごめん":["ごめん！ ― だいじょうぶ。","미안! ― 괜찮아."],"M:ごめんなさい":["ごめんなさい。ケーキを ぜんぶ たべました。","미안해요. 케이크를 전부 먹었어요."],"M:もうしわけございません":["もうしわけございません。おまたせしました。","정말 죄송합니다. 오래 기다리셨습니다."],"4:ペン":["ペンを ください。","펜을 주세요."],"4:いくら":["この かばんは いくらですか。","이 가방은 얼마예요?"],"4:えん":["おかしは せんえんです。","과자는 1,000엔입니다."],"4:はし":["これは にほんの はしです。","이것은 일본 젓가락입니다."],"4:ほん":["この ほんは おもしろいです。","이 책은 재미있습니다."],"4:ぼうし":["しろい ぼうしを ください。","흰 모자를 주세요."],"4:たんじょうび":["きょうは わたしの たんじょうびです。","오늘은 제 생일입니다."],"4:おめでとう":["たんじょうび おめでとう！","생일 축하해!"],"4:ありがとう":["プレゼント、ありがとう！","선물 고마워!"],"B:～ございます":["おめでとう ございます。","축하합니다."],"B:おはよう":["おはよう ございます、せんせい。","안녕하세요, 선생님. (아침 인사)"],"4:にゅうがく":["にゅうがく おめでとう ございます。","입학 축하합니다."],"4:ごうかく":["ごうかく おめでとう！","합격 축하해!"],"4:そつぎょう":["そつぎょう おめでとう ございます。","졸업 축하합니다."],"B:せんぱい":["せんぱいは いちごと まっちゃと どちらが いいですか。","선배는 딸기와 말차 중 어느 쪽이 좋아요?"],"4:いちご":["いちごの ケーキが すきです。","딸기 케이크를 좋아합니다."],"4:どちら":["うみと やまと どちらが いいですか。","바다와 산 중 어느 쪽이 좋아요?"],"4:いい":["この かばんは いいですね。","이 가방 좋네요."],"4:ほう":["まっちゃの ほうが いいです。","말차 쪽이 좋습니다."],"B:やま":["やまの けしきは きれいです。","산 경치는 아름답습니다."],"B:くだもの":["くだものの なかで なにが いちばん すきですか。","과일 중에서 무엇을 가장 좋아해요?"],"B:いちばん":["いちごが いちばん すきです。","딸기를 가장 좋아합니다."],"B:なに":["なにが すきですか。","무엇을 좋아해요?"],"4:ラーメン":["ラーメンと うどんと どちらが いいですか。","라멘과 우동 중 어느 쪽이 좋아요?"],"4:うどん":["うどんの ほうが いいです。","우동 쪽이 좋습니다."],"4:あか":["あかと しろと どちらが いいですか。","빨강과 하양 중 어느 쪽이 좋아요?"],"4:しろ":["わたしは しろが すきです。","저는 흰색을 좋아합니다."],"4:こわい":["きのうの えいがは こわかったです。","어제 영화는 무서웠습니다."],"4:げんきだ":["げんきですか。 ― はい、げんきです。","잘 지내요? ― 네, 잘 지내요."],"4:たいへんだ":["きのうは たいへんでした。","어제는 힘들었습니다."],"4:にぎやかだ":["まちは にぎやかでした。","거리는 북적였습니다."],"4:～へ":["りこちゃんへ。たんじょうび おめでとう！","리코에게. 생일 축하해!"],"4:～より":["たんじょうび おめでとう！ ソミより","생일 축하해! 소미가."],"4:うれしい":["わあ、うれしい！","와, 기쁘다!"],"4:いらっしゃいませ":["いらっしゃいませ。なにに しますか。","어서 오세요. 무엇으로 하시겠어요?"],"B:てるてるぼうず":["へやに てるてるぼうずが あります。","방에 데루테루보즈가 있습니다."],"4:どんな":["どんな おかしが いいかな。","어떤 과자가 좋을까?"],"4:おかし":["にほんの おかしは あまいです。","일본 과자는 답니다."],"4:～かな":["どれが いいかな。","어느 게 좋을까?"],"4:まっちゃ":["まっちゃの ケーキを ください。","말차 케이크를 주세요."],"4:うーん":["うーん、いちごの ほうが いいかな。","음, 딸기 쪽이 좋으려나."],"4:～ね":["この ケーキ、おいしいですね。","이 케이크 맛있네요."],"4:あのう":["あのう、これは いくらですか。","저, 이거 얼마예요?"],"4:これ":["これを ください。","이것을 주세요."],"4:プレゼント":["これは たんじょうびの プレゼントです。","이건 생일 선물이에요."],"4:コーヒー":["コーヒーを ふたつ ください。","커피 두 잔 주세요."],"4:すし":["にほんの すしは ゆうめいです。","일본 초밥은 유명합니다."],"4:まち":["この まちは にぎやかですね。","이 동네는 북적이네요."],"B:とうきょう":["とうきょうは にぎやかな まちです。","도쿄는 번화한 도시입니다."],"4:ケーキ":["ケーキと コーヒーを ください。","케이크와 커피를 주세요."],"4:てんいん":["あの てんいんは しんせつです。","저 점원은 친절합니다."],"4:おみやげ":["これは とうきょうの おみやげです。","이건 도쿄 기념 선물이에요."],"5:うえ":["テレビの うえに ねこが います。","텔레비전 위에 고양이가 있습니다."],"5:した":["こたつの したに いぬが います。","고타쓰 아래에 개가 있습니다."],"5:なか":["かばんの なかに ペンが あります。","가방 안에 펜이 있습니다."],"5:となり":["としょかんは がっこうの となりに あります。","도서관은 학교 옆에 있습니다."],"M:よこ":["テレビの よこに ねこが います。","텔레비전 옆에 고양이가 있습니다."],"M:そば":["がっこうの そばに コンビニが あります。","학교 근처에 편의점이 있습니다."],"5:ひだり":["トイレは ひだりに あります。","화장실은 왼쪽에 있습니다."],"5:みぎ":["カフェは みせの みぎに あります。","카페는 가게 오른쪽에 있습니다."],"5:まえ":["やまださんは としょかんの まえに います。","야마다 씨는 도서관 앞에 있습니다."],"5:うしろ":["こうえんは としょかんの うしろに あります。","공원은 도서관 뒤에 있습니다."],"5:あります":["がっこうの まえに コンビニが あります。","학교 앞에 편의점이 있습니다."],"5:います":["こうえんに いぬが います。","공원에 개가 있습니다."],"5:としょかん":["としょかんは どこですか。","도서관은 어디예요?"],"5:がっこう":["がっこうは とおく ないです。","학교는 멀지 않습니다."],"5:どこ":["コンビニは どこに ありますか。","편의점은 어디에 있어요?"],"5:～に":["いぬは こうえんの なかに います。","개는 공원 안에 있습니다."],"5:こうえん":["こうえんは しずかです。","공원은 조용합니다."],"5:いぬ":["いぬと ねこと どちらが すきですか。","개와 고양이 중 어느 쪽을 좋아해요?"],"5:～に します":["わたしは そばに します。","저는 소바로 할게요."],"5:そば":["そばは やすくて おいしいです。","소바는 싸고 맛있습니다."],"5:メニュー":["メニューを ください。","메뉴판 주세요."],"5:ぎゅうどん":["ぎゅうどんに します。","규동으로 할게요."],"5:コーラ":["コーラを ひとつ ください。","콜라 하나 주세요."],"5:やすい":["この みせは やすいです。","이 가게는 쌉니다."],"5:おもい":["この かばんは おもくて おおきいです。","이 가방은 무겁고 큽니다."],"5:おおきい":["おおきい いぬが います。","큰 개가 있습니다."],"5:しろい":["しろい ねこが かわいいです。","하얀 고양이가 귀엽습니다."],"5:からい":["この ラーメンは からいです。","이 라멘은 맵습니다."],"5:いいえ":["からいですか。 ― いいえ、からく ないです。","매워요? ― 아니요, 맵지 않아요."],"5:ひろい":["この こうえんは ひろくて しずかです。","이 공원은 넓고 조용합니다."],"5:たかい":["あの やまは たかいです。","저 산은 높습니다."],"5:あまり":["この すしは あまり たかく ないです。","이 초밥은 그다지 비싸지 않습니다."],"5:しずかだ":["としょかんは しずかです。","도서관은 조용합니다."],"5:しんせつだ":["せんせいは しんせつで すてきです。","선생님은 친절하고 멋집니다."],"5:かんたんだ":["この りょうりは かんたんです。","이 요리는 간단합니다."],"5:あの":["あの みせの ラーメンは おいしいです。","저 가게 라멘은 맛있습니다."],"5:みせ":["この みせは にぎやかですね。","이 가게는 북적이네요."],"5:えいご":["えいごは かんたんじゃ ないです。","영어는 쉽지 않습니다."],"5:とくいだ":["ソミさんは えいごが とくいです。","소미 씨는 영어를 잘합니다."],"5:なつ":["なつは あつくて たのしいです。","여름은 덥고 즐겁습니다."],"5:ようこそ":["にほんへ ようこそ！","일본에 오신 것을 환영합니다!"],"5:いろいろ":["メニューが いろいろ ありますね。","메뉴가 여러 가지 있네요."],"5:おまたせしました":["おまたせしました。ぎゅうどんです。","오래 기다리셨습니다. 규동입니다."],"5:いただきます":["わあ、おいしい すきやき！ いただきます！","와, 맛있는 스키야키! 잘 먹겠습니다!"],"5:うんうん":["うんうん、おいしい！","응응, 맛있어!"],"5:ぜんぜん":["この ラーメンは ぜんぜん からく ないです。","이 라멘은 전혀 맵지 않습니다."],"5:だいじょうぶだ":["だいじょうぶですか。 ― はい、だいじょうぶです。","괜찮아요? ― 네, 괜찮아요."],"5:ああ":["ああ、おなかが いっぱい。","아, 배부르다."],"5:おなかが いっぱい":["ごちそうさまでした。おなかが いっぱいです。","잘 먹었습니다. 배가 불러요."],"5:コンビニ":["コンビニに いきます。","편의점에 갑니다."],"5:テレビ":["テレビを みます。","텔레비전을 봅니다."],"5:カフェ":["この カフェは しずかで すてきです。","이 카페는 조용하고 멋집니다."],"5:ねだん":["この みせは ねだんが やすいです。","이 가게는 가격이 쌉니다."],"5:ごちそうさまでした":["ごちそうさまでした。おいしかったです。","잘 먹었습니다. 맛있었어요."],"5:カツどん":["テストの まえに カツどんを たべます。","시험 전에 가쓰돈을 먹습니다."],"5:てんどん":["てんどんと カツどんと どちらが いいですか。","덴돈과 가쓰돈 중 어느 쪽이 좋아요?"],"5:おやこどん":["わたしは おやこどんに します。","저는 오야코돈으로 할게요."],"5:しゃぶしゃぶ":["しゃぶしゃぶは たかいですね。","샤부샤부는 비싸네요."],"5:すきやき":["すきやきは あまくて おいしいです。","스키야키는 달고 맛있습니다."],"5:おでん":["おでんは あたたかくて おいしいです。","오뎅은 따뜻하고 맛있습니다."],"5:ちらしずし":["ちらしずしは きれいですね。","지라시즈시는 예쁘네요."],"5:てまきずし":["かぞくと てまきずしを つくりました。","가족과 데마키즈시를 만들었습니다."],"5:まくのうちべんとう":["まくのうちべんとうを ひとつ ください。","마쿠노우치벤토 하나 주세요."],"5:キャラべん":["この キャラべんは かわいいです。","이 캐릭터 도시락은 귀엽습니다."],"5:キャラクターべんとう":["キャラべんは キャラクターべんとうです。","갸라벤은 캐릭터 도시락이에요."],"5:えきべん":["えきべんは おいしくて ゆうめいです。","에키벤은 맛있고 유명합니다."],"5:おにぎり":["おにぎりを ふたつ ください。","주먹밥 두 개 주세요."],"5:パンや":["パンやは コンビニの となりに あります。","빵집은 편의점 옆에 있습니다."],"T:いま":["いま なんじですか。","지금 몇 시예요?"],"T:なんじ":["なんじに おきますか。","몇 시에 일어나요?"],"M:でんしゃ":["でんしゃが きます。","전철이 옵니다."],"M:ちかてつ":["ちかてつは べんりです。","지하철은 편리합니다."],"T:～じ":["いま さんじです。","지금 3시입니다."],"T:いちじ":["いま いちじです。","지금 1시입니다."],"T:にじ":["にじに ともだちに あいます。","2시에 친구를 만납니다."],"T:さんじ":["さんじに カフェに いきます。","3시에 카페에 갑니다."],"T:よじ":["よじに としょかんに いきます。","4시에 도서관에 갑니다."],"T:ごじ":["ごじに かえります。","5시에 돌아옵니다."],"T:ろくじ":["ろくじに テレビを みます。","6시에 텔레비전을 봅니다."],"T:しちじ":["しちじに おきます。","7시에 일어납니다."],"T:はちじ":["はちじに がっこうに いきます。","8시에 학교에 갑니다."],"T:くじ":["くじに べんきょうを します。","9시에 공부를 합니다."],"T:じゅうじ":["じゅうじに しんぶんを よみます。","10시에 신문을 읽습니다."],"T:じゅういちじ":["じゅういちじに ねます。","11시에 잡니다."],"T:じゅうにじ":["じゅうにじに ラーメンを たべました。","12시에 라멘을 먹었습니다."],"M:～ふん":["ともだちを じゅっぷん まちました。","친구를 10분 기다렸습니다."],"M:いっぷん":["いま いちじ いっぷんです。","지금 1시 1분입니다."],"M:にふん":["いま にじ にふんです。","지금 2시 2분입니다."],"M:さんぷん":["いま さんじ さんぷんです。","지금 3시 3분입니다."],"M:よんぷん":["いま よじ よんぷんです。","지금 4시 4분입니다."],"M:ごふん":["いま ごじ ごふんです。","지금 5시 5분입니다."],"M:ろっぷん":["いま ろくじ ろっぷんです。","지금 6시 6분입니다."],"M:ななふん":["いま しちじ ななふんです。","지금 7시 7분입니다."],"M:はっぷん":["いま はちじ はっぷんです。","지금 8시 8분입니다."],"M:きゅうふん":["いま くじ きゅうふんです。","지금 9시 9분입니다."],"M:じゅっぷん":["いま じゅうじ じゅっぷんです。","지금 10시 10분입니다."],"M:はん":["いま さんじ はんです。","지금 3시 반입니다."],"T:～ようび":["どようびと にちようびは ひまです。","토요일과 일요일은 한가합니다."],"T:げつようび":["きょうは げつようびです。","오늘은 월요일입니다."],"T:かようび":["かようびに テストが あります。","화요일에 시험이 있습니다."],"T:すいようび":["すいようびに ともだちと あそびます。","수요일에 친구와 놉니다."],"T:もくようび":["もくようびに えいがを みます。","목요일에 영화를 봅니다."],"T:きんようび":["きんようびは たのしいです。","금요일은 즐겁습니다."],"T:どようび":["どようびに こうえんに いきます。","토요일에 공원에 갑니다."],"T:にちようび":["にちようびに かぞくと すしを たべました。","일요일에 가족과 초밥을 먹었습니다."],"T:きょう":["きょうは まつりです。","오늘은 축제입니다."],"T:なんようび":["きょうは なんようびですか。 ― もくようびです。","오늘은 무슨 요일이에요? ― 목요일이에요."],"6:あう":["あした ともだちに あいます。","내일 친구를 만납니다."],"6:あそぶ":["きのう ともだちと あそびました。","어제 친구와 놀았습니다."],"6:いく":["あした まつりに いきます。","내일 축제에 갑니다."],"6:すわる":["せんせいの となりに すわります。","선생님 옆에 앉습니다."],"6:はなす":["きのう せんせいと はなしました。","어제 선생님과 이야기했습니다."],"6:よむ":["まんがを よみました。","만화를 읽었습니다."],"6:みる":["えいがを みます。","영화를 봅니다."],"6:たべる":["おにぎりを たべます。","주먹밥을 먹습니다."],"6:くる":["ともだちが きます。","친구가 옵니다."],"6:する":["あした テストの べんきょうを します。","내일 시험공부를 합니다."],"V:はいる":["へやに はいります。","방에 들어갑니다."],"V:はしる":["おおきい いぬが はしります。","큰 개가 달립니다."],"V:しる":["ともだちの たんじょうびを しりました。","친구 생일을 알게 됐습니다."],"V:きる":["ケーキを きります。","케이크를 자릅니다."],"V:おきる":["きのうは くじに おきました。","어제는 9시에 일어났습니다."],"V:ねる":["じゅうにじに ねました。","12시에 잤습니다."],"V:でる":["はちじに へやを でます。","8시에 방을 나갑니다."],"V:わかる":["えいごが わかります。","영어를 압니다(이해합니다)."],"V:つくる":["ははと ケーキを つくりました。","어머니와 케이크를 만들었습니다."],"V:かく":["えいごを かきます。","영어를 씁니다."],"V:のむ":["コーヒーを のみます。","커피를 마십니다."],"V:かう":["おかしを みっつ かいました。","과자를 세 개 샀습니다."],"V:まつ":["ともだちを まちます。","친구를 기다립니다."],"V:きく":["せんせいに ききます。","선생님께 묻습니다."],"6:あした":["あしたは どようびです。","내일은 토요일입니다."],"6:うん":["うん、いいね。","응, 좋다."],"6:まつり":["まつりは にぎやかでした。","축제는 북적였습니다."],"6:きのう":["きのう えいがを みました。","어제 영화를 봤습니다."],"6:しんぶん":["ちちは しんぶんを よみます。","아버지는 신문을 읽습니다."],"6:ともだち":["ともだちと カフェに いきました。","친구와 카페에 갔습니다."],"6:えいが":["この えいがは おもしろかったです。","이 영화는 재미있었습니다."],"6:べんきょう":["べんきょうは たいへんです。","공부는 힘듭니다."],"T:どう":["コーヒーは どうですか。","커피는 어때요? (드실래요?)"],"T:ちょっと":["やきそばは ちょっと……。","야키소바는 좀……."],"T:やきそば":["やきそばを ふたつ ください。","야키소바 두 개 주세요."],"T:じてんしゃ":["わたしの じてんしゃは あかいです。","제 자전거는 빨갛습니다."],"T:どうしたの":["どうしたの？ ― かばんが おもくて……。","무슨 일이야? ― 가방이 무거워서……."],"T:ところ":["たかい ところが こわくて……。","높은 곳이 무서워서……."],"T:あたま":["あたまが いたいです。","머리가 아픕니다."],"T:いたい":["あたまが いたくて……。","머리가 아파서……."],"W:どういたしまして":["ありがとう。 ― どういたしまして。","고마워. ― 천만에요."],"W:はしおき":["この はしおきは かわいいですね。","이 젓가락 받침 귀엽네요."],"W:なんぷん":["いま なんじ なんぷんですか。","지금 몇 시 몇 분이에요?"],"W:ごぜん":["ごぜん しちじに おきます。","오전 7시에 일어납니다."],"W:ごご":["いま ごご にじ はんです。","지금 오후 2시 반입니다."],"W:ちょうど":["いま ごご さんじ ちょうどです。","지금 오후 3시 정각입니다."],"W:～ごろ":["じゅういちじごろ ねます。","11시쯤 잡니다."],"W:～まえ":["いま くじ ごふん まえです。","지금 9시 5분 전입니다."],"W:ねむい":["きょうは ねむくて……。","오늘은 졸려서……."],"W:のる":["でんしゃに のります。","전철을 탑니다."],"W:ううん":["ねこ、すき？ ― ううん、いぬが すき。","고양이 좋아해? ― 아니, 개를 좋아해."]};
@@ -3248,6 +3825,55 @@ $('#examArea').addEventListener('click', e => {
 ============================================================ */
 let activeTab = 'cards';
 const started = {};
+/* ============================================================
+   9-3. 수업 활동지 (3~6과, 62쪽) — 쪽 그림을 그대로 보여 줘요
+============================================================ */
+const wsLesson = () => (WS[S.wsLesson] ? S.wsLesson : '3');
+let wsZoom = false;
+function renderWS(page) {
+  const n = wsLesson(), L = WS[n];
+  S.wsPage = S.wsPage || {};
+  let p = page || S.wsPage[n] || 1;
+  p = Math.max(1, Math.min(L.pages.length, p));
+  S.wsPage[n] = p;
+  const q = $('#wsSearch').value.trim();
+  if (q) return renderWSSearch(q);
+  const isAns = L.ans.includes(p);
+  $('#wsArea').innerHTML = `
+    <div class="ws-nav">
+      <button class="btn" id="wsPrev" ${p === 1 ? 'disabled' : ''}>◀</button>
+      <select class="search" id="wsSel">${L.pages.map((x, i) => `<option value="${i + 1}" ${i + 1 === p ? 'selected' : ''}>${i + 1}쪽 · ${esc(x.t)}</option>`).join('')}</select>
+      <button class="btn" id="wsNext" ${p === L.pages.length ? 'disabled' : ''}>▶</button>
+    </div>
+    <div class="ws-tools"><span>${esc(L.name)} 활동지 · ${p} / ${L.pages.length}쪽${isAns ? ' · 정답 및 해설' : ''}</span>
+      <button class="tog ${wsZoom ? 'on' : ''}" id="wsZoom">🔍 ${wsZoom ? '원래 크기' : '크게 보기'}</button></div>
+    <div class="ws-page ${wsZoom ? 'zoom' : ''}"><img src="worksheets/${n}-${String(p).padStart(2, '0')}.jpg" alt="${esc(L.name)} 활동지 ${p}쪽: ${esc(L.pages[p - 1].t)}" loading="lazy"></div>
+    <div class="ws-nav"><button class="btn" id="wsPrev2" ${p === 1 ? 'disabled' : ''}>◀ 이전 쪽</button><span style="flex:1"></span><button class="btn primary" id="wsNext2" ${p === L.pages.length ? 'disabled' : ''}>다음 쪽 ▶</button></div>`;
+  const go = d => { renderWS(p + d); save(); $('#view-ws').scrollIntoView({ block: 'start' }); };
+  $('#wsPrev').onclick = $('#wsPrev2').onclick = () => go(-1);
+  $('#wsNext').onclick = $('#wsNext2').onclick = () => go(1);
+  $('#wsSel').onchange = e => { renderWS(+e.target.value); save(); };
+  $('#wsZoom').onclick = () => { wsZoom = !wsZoom; renderWS(p); };
+}
+function renderWSSearch(q) {
+  const key = q.toLowerCase(), hits = [];
+  Object.entries(WS).forEach(([n, L]) => L.pages.forEach((x, i) => {
+    const t = (x.t + ' ' + x.x), at = t.toLowerCase().indexOf(key);
+    if (at >= 0) hits.push({ n, p: i + 1, t: x.t, snip: t.slice(Math.max(0, at - 30), at + key.length + 40) });
+  }));
+  const mark = s => esc(s).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark>${m}</mark>`);
+  $('#wsArea').innerHTML = `<div class="small-note">「${esc(q)}」 찾은 쪽 ${hits.length}개</div>
+    <div class="ws-results">${hits.map(h => `<button data-n="${h.n}" data-p="${h.p}"><b>${h.n}과 ${h.p}쪽</b> · ${esc(h.t)}<small>…${mark(h.snip)}…</small></button>`).join('') || '<div class="empty">찾는 말이 없어요.</div>'}</div>`;
+  $('#wsArea').querySelectorAll('.ws-results button').forEach(b => b.onclick = () => {
+    $('#wsSearch').value = ''; S.wsLesson = b.dataset.n; save(); paintWSSeg(); renderWS(+b.dataset.p);
+  });
+}
+const paintWSSeg = () => document.querySelectorAll('#wsSeg button').forEach(b => b.classList.toggle('active', b.dataset.v === wsLesson()));
+$('#wsSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.wsLesson = b.dataset.v; $('#wsSearch').value = ''; save(); paintWSSeg(); renderWS(); };
+$('#wsSearch').addEventListener('input', () => renderWS());
+$('#wsAnsBtn').onclick = () => { $('#wsSearch').value = ''; const L = WS[wsLesson()]; const p = S.wsPage?.[wsLesson()] || 1; renderWS(L.ans.includes(p) && p < L.ans[L.ans.length - 1] ? p + 1 : L.ans[0]); save(); };
+paintWSSeg();
+
 function refreshActive(force) {
   if (activeTab === 'cards') buildDeck();
   else if (activeTab === 'quiz') startQuiz();
@@ -3255,6 +3881,7 @@ function refreshActive(force) {
   else if (activeTab === 'match') startMatch();
   else if (activeTab === 'list') renderList();
   else if (activeTab === 'exam') renderExam();
+  else if (activeTab === 'ws') renderWS();
   if (force) Object.keys(started).forEach(k => { if (k !== activeTab) delete started[k]; });
   started[activeTab] = true;
 }
