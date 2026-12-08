@@ -14,14 +14,13 @@ for n, line in enumerate(open(os.path.join(HERE, 'examples.tsv'), encoding='utf-
         continue
     parts = line.split('\t')
     assert len(parts) == 3 and all(parts), f'{n}번째 줄 형식 오류: {line}'
-    assert parts[0] not in ex, f'{n}번째 줄 중복: {parts[0]}'
-    ex[parts[0]] = [parts[1], parts[2]]
+    ex.setdefault(parts[0], []).append([parts[1], parts[2]])  # 같은 단어 여러 줄 = 예문 여러 개
 
 s = open(INDEX, encoding='utf-8').read()
 start, end = '/* EX-START */', '/* EX-END */'
 block = (f'{start}\n// 단어장 예문 (examples/examples.tsv → examples/embed_examples.py). 키: 묶음:단어\n'
          f'const EXAMPLES = {json.dumps(ex, ensure_ascii=False, separators=(",", ":"))};\n'
-         "WORDS.forEach(w => { const e = EXAMPLES[(w.src || w.l) + ':' + w.w]; if (e) { w.ex = e[0]; w.exk = e[1]; } });\n"
+         "WORDS.forEach(w => { const e = EXAMPLES[(w.src || w.l) + ':' + w.w]; w.exs = e || []; if (e) { w.ex = e[0][0]; w.exk = e[0][1]; } });\n"
          f'{end}')
 if start in s:
     a = s.index(start); b = s.index(end, a) + len(end)
@@ -31,4 +30,4 @@ else:
     assert s.count(anchor) == 1
     s = s.replace(anchor, anchor + block + '\n')
 open(INDEX, 'w', encoding='utf-8').write(s)
-print('examples embedded:', len(ex))
+print('examples embedded:', len(ex), 'words,', sum(map(len, ex.values())), 'sentences')
