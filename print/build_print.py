@@ -33,6 +33,7 @@ b { color: #0f172a; }
 .nt-t th { background: #f1f5f9; font-weight: 800; }
 .nt-t .hot { color: #be123c; font-weight: 800; }
 .nt-t .nw { white-space: nowrap; }
+.nt-ex td:first-child { width: 6.4em; word-break: keep-all; font-weight: 700; }
 .nt-tag { display: inline-block; font-size: 7.5pt; font-weight: 800; color: #b45309; border: 1px solid #f59e0b; border-radius: 4px; padding: 0 4px; line-height: 1.5; vertical-align: 1px; }
 .nt-tag.sim { color: #0369a1; border-color: #38bdf8; }
 """
