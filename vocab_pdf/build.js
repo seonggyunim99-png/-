@@ -23,13 +23,13 @@ const GROUPS = [
   ['i', 'い형용사', w => w.pos === 'い형용사'],
   ['na', 'な형용사', w => w.pos === 'な형용사'],
   ['v', '동사', w => w.pos === '동사'],
-  ['time', '숫자 · 세는 말 · 시간 · 요일', w => /^(수사|조수사|수사\(시간\))$/.test(w.pos) || /ようび$/.test(w.w) || TIME.has(w.w)],
+  ['time', '숫자 · 시간 · 요일', w => /^(수사|조수사|수사\(시간\))$/.test(w.pos) || /ようび$/.test(w.w) || TIME.has(w.w)],
   ['n', '명사', w => /^명사/.test(w.pos)],
-  ['ko', '지시어 · 대명사 · 의문사', w => /^(대명사|연체사|의문사)$/.test(w.pos)],
+  ['ko', '지시어 · 의문사', w => /^(대명사|연체사|의문사)$/.test(w.pos)],
   ['adv', '부사', w => w.pos === '부사'],
-  ['part', '조사 · 접미사 · 문장 끝 말', w => /^(조사|조동사|종조사|접미사)$/.test(w.pos)],
-  ['int', '감탄사 (짧은 대답·감탄)', w => w.pos === '감탄사'],
-  ['set', '인사말 · 관용 표현 (통째로 외우는 말)', w => /^(인사말|관용 표현)$/.test(w.pos)],
+  ['part', '조사 · 접미사', w => /^(조사|조동사|종조사|접미사)$/.test(w.pos)],
+  ['int', '감탄사', w => w.pos === '감탄사'],
+  ['set', '인사말 · 관용 표현', w => /^(인사말|관용 표현)$/.test(w.pos)],
 ];
 const groupOf = w => GROUPS.find(g => g[2](w))[0];
 const ORDER = [3, 4, 5, 6];
@@ -64,6 +64,7 @@ const POS2 = '위치를 더 자세하게 (5과 활동지 심화): まんなか �
 const TABLE = '식사 자리에서 쓰는 말 (5과 활동지 심화): おかわり 한 그릇 더 · おはし 젓가락 · おしぼり 물수건 · とりざら 앞접시';
 const RAMEN = '라멘 가게에서 쓰는 말 (5과 활동지 심화): けんばいき 식권 자판기 · かえだま 면 추가 · 면 굳기 かため/ふつう/やわらかめ · おおもり 곱빼기 · トッピング 고명 추가';
 const STATION = '역에서 쓰는 말 (6과 활동지 문화): えき 역 · きっぷ 표 · かいさつ 개찰구 · のりかえ 환승 · ～ほうめん ~방면 · しゅうでん 막차';
+const TASTE = '맛 표현: あまい 달다 · からい 맵다 · しょっぱい 짜다 · すっぱい 시다 · にがい 쓰다';
 const NOTE = {
   とり: 'あおい とり (파란 새) — い형용사 + 명사', ひと: '형용사 + ひと: しんせつな ひと · まじめな ひと', かばん: 'わたしの かばんは くろい かばんです (い형용사 + 명사)',
   ひまだ: '시간이 남아 한가할 때', まじめだ: '성격 소개에 자주 써요: ちちは まじめな ひとです', あたたかい: '날씨·방·물건이 따뜻할 때',
@@ -83,6 +84,8 @@ const NOTE = {
   きっぷ: STATION, かいさつ: STATION, のりかえ: STATION, しゅうでん: STATION,
   げつようび: '月(げつ) + ようび', かようび: '火(か) + ようび', すいようび: '水(すい) + ようび', もくようび: '木(もく) + ようび',
   きんようび: '金(きん) + ようび', どようび: '土(ど) + ようび',
+  しょっぱい: TASTE, すっぱい: TASTE, にがい: TASTE,
+  ごめんなさい: 'すみません보다 한 단계 정중한 사과. 정중한 순서: ごめん → すみません → ごめんなさい → もうしわけございません',
 };
 // 동사 쓰임 (어떤 조사와 함께 쓰는지)
 const VNOTE = {
@@ -148,80 +151,66 @@ function reasonOf(w) {
   if (w.w === 'います') return '기본형 いる (2그룹). 사람·동물이 있다';
   return vReason(w);
 }
+// 설명 끝의 출처 표시는 빼요: (5과 활동지) · (본문) · (수업 필기) · — 본문
+const clean = t => t.replace(/\s*\((?:\d과[^()]*|본문|수업 필기|필기|3과 확인하기)\)/g, '').replace(/\s*—\s*본문\.?/g, '.').replace(/\s+([.,])/g, '$1').trim();
 const exOf = w => (EXAMPLES[(w.src || w.l) + ':' + w.w] || [])[0];
 
 /* ---------- HTML ---------- */
 const CSS = `
-@page { size: A4; margin: 11mm 9mm 13mm; }
+@page { size: A4; margin: 12mm 10mm 13mm; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: 'Noto Sans KR', sans-serif; font-size: 8.6pt; color: #111827; }
+body { margin: 0; font-family: 'Noto Sans KR', sans-serif; font-size: 8.6pt; color: #000; }
 .jp { font-family: 'Noto Sans JP', 'Noto Sans KR', sans-serif; }
-.cover { border-bottom: 2.5px solid #111827; padding-bottom: 6px; margin-bottom: 8px; }
-.kicker { color: #be123c; font-weight: 800; font-size: 9.5pt; }
-h1 { font-size: 20pt; margin: 2px 0 3px; font-weight: 900; }
-.sub { color: #4b5563; font-size: 8.4pt; margin: 0 0 4px; }
-.name { float: right; font-size: 9.5pt; margin-top: 6px; }
-.toc { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 8.4pt; font-weight: 700; margin: 4px 0 0; padding: 0; list-style: none; }
-.toc b { color: #be123c; }
-.fix { border: 1.5px solid #fda4af; background: #fff1f2; border-radius: 6px; padding: 5px 9px; margin: 7px 0 4px; font-size: 8pt; line-height: 1.5; }
-.fix b { color: #9f1239; }
+h1 { font-size: 15pt; margin: 0 0 6px; font-weight: 800; }
+.name { float: right; font-size: 9.5pt; margin-top: 4px; font-weight: 400; }
 .grp { break-before: page; } .grp.first { break-before: auto; }
-h2 { font-size: 12.5pt; font-weight: 900; color: #fff; background: #1e293b; padding: 4px 10px; border-radius: 5px; margin: 0; break-after: avoid; }
-h2 small { font-weight: 600; font-size: 9pt; }
-.rule { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 8px; margin: 5px 0 3px; font-size: 7.9pt; line-height: 1.55; break-after: avoid; }
+h2 { font-size: 11pt; font-weight: 800; margin: 0 0 4px; padding-bottom: 2px; border-bottom: 1.5px solid #000; break-after: avoid; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-thead th { background: #f1f5f9; font-size: 7.8pt; font-weight: 800; text-align: left; padding: 3px 5px; border-bottom: 1.5px solid #94a3b8; }
-td { padding: 4px 5px; border-bottom: 1px solid #e5e7eb; vertical-align: top; line-height: 1.4; }
+th { font-size: 8pt; font-weight: 700; text-align: center; padding: 3px 4px; border: 1px solid #000; }
+td { padding: 4px 5px; border: 1px solid #555; vertical-align: top; line-height: 1.4; }
 tr { break-inside: avoid; }
-td.no { color: #64748b; font-size: 7.6pt; text-align: right; padding-right: 6px; }
+td.no { text-align: center; font-size: 8pt; }
 .w { font-size: 11pt; font-weight: 700; word-break: keep-all; }
 .w.long { font-size: 9.2pt; }
-.k { display: block; font-size: 8.2pt; color: #475569; }
-.p { display: block; font-size: 7.4pt; color: #64748b; }
-.ls { display: inline-block; font-size: 6.8pt; color: #64748b; border: 1px solid #cbd5e1; border-radius: 3px; padding: 0 3px; margin-top: 2px; }
-.m { font-weight: 600; word-break: keep-all; }
-td.write { background: repeating-linear-gradient(#fff 0 calc(100% - 1px), #cbd5e1 calc(100% - 1px) 100%); border-left: 1px dashed #cbd5e1; border-right: 1px dashed #cbd5e1; }
-.tag { display: inline-block; font-size: 7.3pt; font-weight: 800; border-radius: 3px; padding: 0 4px; margin-right: 4px; white-space: nowrap; color: #334155; background: #e2e8f0; }
-.tag.i { color: #9f1239; background: #ffe4e6; } .tag.na { color: #166534; background: #dcfce7; } .tag.v { color: #1e40af; background: #dbeafe; }
-.why { font-size: 7.5pt; color: #475569; }
-.fm { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; margin: 3px 0 2px; padding: 3px 5px; background: #f8fafc; border-radius: 4px; }
+.k { display: block; font-size: 8.2pt; }
+.p { display: block; font-size: 7.6pt; }
+.m { word-break: keep-all; }
+.tag { font-size: 7.8pt; font-weight: 700; }
+.fm { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; margin: 2px 0; }
 .fm div { font-size: 7.9pt; }
-.fm i { font-style: normal; display: inline-block; min-width: 40px; font-size: 6.9pt; font-weight: 800; color: #64748b; }
-.note { display: block; font-size: 7.7pt; color: #1f2937; margin-top: 2px; }
-.ex { display: block; font-size: 7.6pt; color: #475569; margin-top: 2px; }
-.ex::before { content: '예) '; font-weight: 800; color: #94a3b8; }
+.fm i { font-style: normal; display: inline-block; min-width: 40px; font-size: 7.2pt; }
+.note { display: block; font-size: 7.7pt; margin-top: 1px; }
+.ex { display: block; font-size: 7.6pt; margin-top: 1px; }
+.ex::before { content: '예) '; }
 .test td { height: 9mm; vertical-align: middle; }
-.test td.blank { background: #fafafa; border-bottom: 1px solid #94a3b8; }
 `;
-const tagCls = w => ({ 'い형용사': 'i', 'な형용사': 'na', '동사': 'v' })[w.pos] || '';
 const jpCell = w => `<span class="w jp${w.w.length > 7 ? ' long' : ''}">${esc(w.w)}</span>${w.kanji ? `<span class="k jp">${esc(w.kanji)}</span>` : ''}`;
 
 function page(mode) {
   const kind = {
-    full: ['단어장', '품사별로 모아 정리 · 활용과 특징 · 써 보기 칸'],
-    ja: ['테스트 · 일본어 쓰기', '뜻을 보고 일본어(히라가나·가타카나)를 쓰세요'],
-    ko: ['테스트 · 뜻 쓰기', '일본어를 보고 우리말 뜻을 쓰세요'],
+    full: ['일본어Ⅰ 3~6과 단어장', '품사별로 모아 정리 · 활용과 특징 · 써 보기 칸'],
+    ja: ['단어 테스트 (일본어 쓰기)', '뜻을 보고 일본어(히라가나·가타카나)를 쓰세요'],
+    ko: ['단어 테스트 (뜻 쓰기)', '일본어를 보고 우리말 뜻을 쓰세요'],
   }[mode];
   const cols = mode === 'full'
     ? '<col style="width:4.5%"><col style="width:17%"><col style="width:13%"><col style="width:13%"><col style="width:52.5%">'
     : '<col style="width:6%"><col style="width:34%"><col style="width:40%"><col style="width:20%">';
-  const head = mode === 'full' ? '<th></th><th>일본어 [읽기]</th><th>✍ 써 보기</th><th>뜻</th><th>품사 · 활용 · 특징 · 예문</th>'
-    : '<th></th><th>일본어</th><th>뜻</th><th>품사</th>';
+  const head = mode === 'full' ? '<th>번호</th><th>단어</th><th>쓰기</th><th>뜻</th><th>품사 · 활용 · 설명</th>'
+    : '<th>번호</th><th>단어</th><th>뜻</th><th>품사</th>';
   let html = '', no = 0;
   byGroup.forEach(([k, title, list], gi) => {
-    html += `<section class="grp${gi === 0 ? ' first' : ''}"><h2>${gi + 1}. ${esc(title)} <small>· ${list.length}단어</small></h2>
-${mode === 'full' && RULE[k] ? `<div class="rule jp">${RULE[k]}</div>` : ''}
+    html += `<section class="grp${gi === 0 ? ' first' : ''}"><h2>${esc(title)}</h2>
 <table class="${mode === 'full' ? '' : 'test'}"><colgroup>${cols}</colgroup><thead><tr>${head}</tr></thead><tbody>`;
     for (const w of list) {
       no++;
-      const tag = `<span class="tag ${tagCls(w)}">${esc(tagOf(w))}</span>`;
+      const tag = `<span class="tag">${esc(tagOf(w))}</span>`;
       if (mode === 'full') {
-        const fm = forms(w), why = reasonOf(w), note = noteOf(w), ex = exOf(w);
+        const fm = forms(w), note = clean(noteOf(w)), ex = exOf(w);
         html += `<tr><td class="no">${no}</td>
-<td>${jpCell(w)}<span class="p">[${esc(w.p)}]</span><span class="ls">${w.l}과</span></td>
+<td>${jpCell(w)}<span class="p">[${esc(w.p)}]</span></td>
 <td class="write"></td>
 <td class="m">${esc(w.m)}</td>
-<td>${tag}${why ? `<span class="why">${esc(why)}</span>` : ''}
+<td>${tag}
 ${fm ? `<div class="fm jp">${fm.map(([a, b]) => `<div><i>${a}</i>${esc(b)}</div>`).join('')}</div>` : ''}
 ${note ? `<span class="note jp">${esc(note)}</span>` : ''}${ex ? `<span class="ex jp">${esc(ex[0])} — ${esc(ex[1])}</span>` : ''}</td></tr>`;
       } else if (mode === 'ja') {
@@ -232,16 +221,10 @@ ${note ? `<span class="note jp">${esc(note)}</span>` : ''}${ex ? `<span class="e
     }
     html += '</tbody></table></section>';
   });
-  const toc = `<ul class="toc">${byGroup.map(([, t, l], i) => `<li><b>${i + 1}</b> ${esc(t)} (${l.length})</li>`).join('')}</ul>`;
-  const fix = mode !== 'full' ? '' : `<div class="fix"><b>이번 판에서 고친 것</b> · かわいい 활용 (かわよく ✕ → かわいく) · でる 그룹 (1그룹 ✕ → 2그룹) ·
-かっこいい 활용 (かっこいく ✕ → かっこよく) · いらっしゃる ます형 (いらっしゃります ✕ → いらっしゃいます) ·
-예외 1그룹 설명 (교과서 밖 ✕ → 6과 활동지) · キャラべん 뜻 (갸라벤 ✕ → 캬라벤) · てるてるぼうず · にちようび 설명 보강</div>`;
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${kind[0]}</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body>
-<div class="cover">${mode === 'full' ? '' : `<span class="name">이름 ____________ 점수 ______ / ${W.length}</span>`}
-<div class="kicker">일본어Ⅰ 3~6과 · 품사별 · 각 묶음 안은 교과서 순서</div><h1>${kind[0]}</h1>
-<p class="sub">${kind[1]} · 총 ${W.length}단어${mode === 'full' ? '' : ' · 정답은 「단어장」 PDF에서 확인하세요 (번호가 같아요)'}</p>${toc}${fix}</div>
+<h1>${kind[0]}${mode === 'full' ? '' : `<span class="name">이름 ____________ 점수 ______ / ${W.length}</span>`}</h1>
 ${html}</body></html>`;
 }
 
