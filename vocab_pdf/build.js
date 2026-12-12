@@ -170,11 +170,11 @@ th { font-size: 8pt; font-weight: 700; text-align: center; padding: 3px 4px; bor
 td { padding: 4px 5px; border: 1px solid #555; vertical-align: top; line-height: 1.4; }
 tr { break-inside: avoid; }
 td.no { text-align: center; font-size: 8pt; }
-.w { font-size: 11pt; font-weight: 700; word-break: keep-all; }
+.w { font-size: 11pt; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .w.long { font-size: 9.2pt; }
 .k { display: block; font-size: 8.2pt; }
 .p { display: block; font-size: 7.6pt; }
-.m { word-break: keep-all; }
+.m { word-break: keep-all; overflow-wrap: anywhere; }
 .tag { font-size: 7.8pt; font-weight: 700; }
 .fm { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; margin: 2px 0; }
 .fm div { font-size: 7.9pt; }
@@ -236,9 +236,23 @@ if (require.main === module) (async () => {
   for (const [mode, file, foot] of out) {
     const htmlPath = path.join(__dirname, mode + '.html');
     fs.writeFileSync(htmlPath, page(mode));
-    const p = await b.newPage();
+    const p = await b.newPage({ viewport: { width: 718, height: 1000 } }); // A4 폭 210mm − 여백 20mm ≈ 718px
+    await p.emulateMedia({ media: 'print' });
     await p.goto('file://' + htmlPath, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
+    // 칸 밖으로 넘치는 글자가 있는지 검사 (있으면 멈춤)
+    const over = await p.evaluate(() => {
+      const bad = [];
+      for (const td of document.querySelectorAll('td')) {
+        const box = td.getBoundingClientRect(), w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+        for (let n; (n = w.nextNode());) {
+          const r = document.createRange(); r.selectNodeContents(n);
+          for (const q of r.getClientRects()) if (q.right > box.right + 0.5 || q.left < box.left - 0.5) { bad.push(td.closest('tr').innerText.split('\n').slice(0, 2).join(' ')); break; }
+        }
+      }
+      return bad;
+    });
+    if (over.length) throw new Error(file + ' 넘치는 칸: ' + [...new Set(over)].join(' / '));
     await p.pdf({ path: path.join(__dirname, file), format: 'A4', printBackground: true, displayHeaderFooter: true, headerTemplate: '<span></span>',
       footerTemplate: `<div style="width:100%;font-size:8px;color:#6b7280;text-align:center;font-family:sans-serif">${foot} · <span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
       margin: { top: '11mm', bottom: '13mm', left: '9mm', right: '9mm' } });
